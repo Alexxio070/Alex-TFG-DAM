@@ -1,12 +1,13 @@
 """Sección «Emparejamiento»: subpestañas Dispositivo, Seguridad y Servicio."""
 
 from textual.app import ComposeResult
-from textual.containers import Container, Horizontal, Vertical
+from textual.containers import Container, Horizontal
 from textual.widgets import Button, ContentSwitcher
 
 from sysmote.tui.sections import select_section
 from sysmote.tui.widgets.device_tab import DeviceTab
 from sysmote.tui.widgets.security_tab import SecurityTab
+from sysmote.tui.widgets.service_tab import ServiceTab
 
 POLL_SEGUNDOS = 1
 
@@ -64,12 +65,5 @@ class PairingSection(Container):
         select_section(self, TAB_IDS, "#pairing-tabs", "#tabs Button", event.button)
         if event.button.id in TAB_IDS:
             self._sondear()
-
-
-class ServiceTab(Vertical):
-    """Instalar, quitar y consultar el estado del servicio systemd (fase 4)."""
-
-    def compose(self) -> ComposeResult:
-        yield Button("Instalar servicio", id="install-service", disabled=True)
-        yield Button("Quitar servicio", id="remove-service", disabled=True)
-        yield Button("Estado", id="service-status", disabled=True)
+        if event.button.id == "tab-service":
+            self.query_one(ServiceTab).refrescar()

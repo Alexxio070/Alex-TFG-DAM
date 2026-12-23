@@ -1,8 +1,8 @@
 """Aplicación Textual de la TUI `sysmote`.
 
 El comando `sysmote` (`cli.py`) abre la TUI y arranca por debajo los servidores del agente
-(`server.py`); al salir de la TUI se paran. La TUI lee y escribe en la misma base de datos SQLite
-que la API.
+(`server.py`), salvo que ya haya un agente en marcha; al salir de la TUI se paran. La TUI lee y
+escribe en la misma base de datos SQLite que la API.
 """
 
 import sqlite3
@@ -11,6 +11,7 @@ from datetime import UTC, datetime
 from textual.app import App
 
 from sysmote import database
+from sysmote.services import servicio_service
 from sysmote.tui.screens.main_screen import MainScreen
 from sysmote.tui.widgets.formato import ETIQUETAS_SERVIDORES
 
@@ -22,7 +23,8 @@ class SysmoteApp(App):
 
     Args:
         connection: conexión a SQLite; si no se pasa, abre la del agente y la cierra al salir.
-        servidores: un `sysmote.server.Servidores` que arrancar y parar con la TUI, o `None` (tests).
+        servidores: un `sysmote.server.Servidores` que arrancar y parar con la TUI, o `None` si ya
+            hay un agente en marcha.
     """
 
     TITLE = "Sysmote"
@@ -40,6 +42,8 @@ class SysmoteApp(App):
         if self.servidores is not None:
             self.servidores.iniciar()
             self.set_timer(ESPERA_AVISO_SEGUNDOS, self._avisar_errores)
+        elif servicio_service.agente_en_marcha():
+            self.notify("El agente ya está en marcha: la TUI no arranca otro.")
 
     def on_unmount(self) -> None:
         if self.servidores is not None:
@@ -54,6 +58,8 @@ class SysmoteApp(App):
         return None
 
     def _avisar_errores(self) -> None:
+        if self.servidores is None:
+            return
         for nombre, estado in self.servidores.estado().items():
             if estado.startswith("error"):
                 self.notify(
@@ -62,11 +68,12 @@ class SysmoteApp(App):
 
 
 def main() -> None:
-    """Abre la TUI con los servidores del agente en marcha (comando `sysmote`)."""
+    """Abre la TUI y, si no hay ya un agente en marcha, arranca sus servidores."""
     # Se importa aquí para que importar la TUI (por ejemplo, en los tests) no cargue los servidores.
     from sysmote.server import Servidores
 
-    SysmoteApp(servidores=Servidores()).run()
+    servidores = None if servicio_service.agente_en_marcha() else Servidores()
+    SysmoteApp(servidores=servidores).run()
 
 
 if __name__ == "__main__":
