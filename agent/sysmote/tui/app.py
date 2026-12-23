@@ -1,7 +1,8 @@
-"""Aplicación Textual de la TUI `sysmote` y punto de entrada del comando `sysmote`.
+"""Aplicación Textual de la TUI `sysmote`.
 
-El comando abre la TUI y arranca por debajo los servidores del agente (`server.py`); al salir
-de la TUI se paran. La TUI lee y escribe en la misma base de datos SQLite que la API.
+El comando `sysmote` (`cli.py`) abre la TUI y arranca por debajo los servidores del agente
+(`server.py`); al salir de la TUI se paran. La TUI lee y escribe en la misma base de datos SQLite
+que la API.
 """
 
 import sqlite3
