@@ -61,7 +61,7 @@ The Home, Terminal and Notes screens currently show sample data: they are not co
 
 </div>
 
-The TUI has its complete structure. Pairing (Security and Device) already works; the remaining buttons stay disabled until their features are implemented.
+The TUI has its complete structure. Pairing (Device, Security and Service) already works; the remaining buttons stay disabled until their features are implemented.
 
 ## Features
 
@@ -77,7 +77,7 @@ The TUI has its complete structure. Pairing (Security and Device) already works;
 
 ## Current status
 
-November 2026. The app and the agent now have a login: the account is created with a one-time code given by the TUI, and the PC's real metrics only show with a session open, both over the local network (USB, with HTTPS) and from another network through iroh. The app has been tested against the real agent over HTTPS; **it has not yet been tested on a physical phone with this version, nor the iroh path with the login**. The iroh connection was tested, before the login, at home, over mobile data and from a real restrictive network. The rest of the screens have the final interface with sample data. The agent does not have an installer yet: it is started by hand from the source code (see below).
+December 2026. The app and the agent now have a login: the account is created with a one-time code given by the TUI, and the PC's real metrics only show with a session open, both over the local network (with HTTPS) and from another network through iroh. Both paths have been tested with the login on a physical phone. The rest of the screens have the final interface with sample data. The agent is installed with `pipx` and can keep running as a user service (see below); the service has not been tested on a clean machine yet.
 
 > [!IMPORTANT]
 > The APK in the `v0.1-beta` release **predates the login** and does not work with the current agent. Until a new one is published, build the app from the source code (see below).
@@ -88,7 +88,7 @@ November 2026. The app and the agent now have a login: the account is created wi
 - [x] Agent with real metrics and TUI
 - [x] Remote access through iroh
 - [x] Login, secure pairing and encryption (TLS)
-- [ ] Agent installation as a system service
+- [x] Agent installation as a user service
 - [ ] Real remote terminal and quick actions
 - [ ] Notifications and alert rules
 - [ ] Processes
@@ -103,41 +103,46 @@ November 2026. The app and the agent now have a login: the account is created wi
 
 ## Installation and usage
 
-> [!NOTE]
-> **This is not the final installation.** There is no agent installer yet. This guide is for trying out the project's current state.
+**Requirements:** a 64-bit Linux PC (glibc 2.28 or later) with Python 3.11 or later, Git and [pipx](https://pipx.pypa.io/), and an Android 7 or later phone (arm64). Keeping the agent running as a service requires systemd. The remote terminal, once available, will need `tmux` and a graphical terminal (kitty, Konsole…), installed with your distribution's package manager.
 
-### Quick installation
-
-The app is installed from an APK and the agent is started from the source code.
-
-> [!IMPORTANT]
-> The APK in the `v0.1-beta` release predates the login and does not work with the current agent. Until a new one is published in [Releases](https://github.com/Alexxio070/Alex-TFG-DAM/releases), build the app (see "Building from source"). The agent is installed as described here.
-
-**Requirements:** a 64-bit Linux PC (glibc 2.28 or later) with Python 3.11 or later and Git, and an Android 7 or later phone (arm64). To connect them over USB, `adb` and USB debugging enabled.
-
-**1. The app.** Once there is an APK with the login in Releases, download it and install it on your phone. Android will warn you because the APK is signed with the debug key and comes from outside the store: you need to allow installation from that source.
-
-**2. The agent.** On the PC:
+### 1. Install the agent
 
 ```bash
-git clone https://github.com/Alexxio070/Alex-TFG-DAM.git && cd Alex-TFG-DAM/agent
-python3 -m venv .venv && .venv/bin/pip install -e ".[dev]"
-.venv/bin/sysmote
+git clone https://github.com/Alexxio070/Alex-TFG-DAM.git
+pipx install ./Alex-TFG-DAM/agent
+sysmote
 ```
 
+> [!NOTE]
+> The agent is also on PyPI (`pipx install sysmote`), but the published version, 0.1.0, predates the service: with it, the TUI must stay open while you use the app.
+
+`sysmote` opens the TUI and starts the agent: HTTPS on port 8443, an internal HTTP only on `127.0.0.1:8444`, and the iroh tunnel. It stops when you leave the TUI, unless you install the service.
+
+### 2. Keep it running (optional)
+
+In **Emparejamiento → Servicio** (Pairing → Service), press **Instalar servicio** (Install service). It is a systemd service of your own user, without root or sudo: it starts when you log in, restarts if it fails, and the TUI no longer needs to be open.
+
+- **Arrancar sin iniciar sesión** (Start without logging in, *linger*): the agent starts when the PC boots, before anyone logs in. It is needed to connect after a remote reboot.
+- **Estado** (Status): shows whether the service is running and which dependencies are missing. The log is available with `journalctl --user -u sysmote`.
+- **Quitar servicio** (Remove service): stops and deletes it, without touching your account. The app gets no notice: if you want it to forget the PC, press «Desemparejar» (Unpair) in its settings first. Remove the service before uninstalling the agent with `pipx uninstall sysmote`.
+
+### 3. Install the app
+
 > [!IMPORTANT]
-> The command `.venv/bin/sysmote` opens the TUI and **starts the agent's service**: HTTPS on port 8443, an internal HTTP only on `127.0.0.1:8444`, and the iroh tunnel. It must stay open while you use the app; when you leave the TUI the servers stop.
+> The APK in the `v0.1-beta` release predates the login and does not work with the current agent. Until a new one is published in [Releases](https://github.com/Alexxio070/Alex-TFG-DAM/releases), build the app (see "Building from source").
 
-**3. Create the account and connect the app.**
+Once there is an APK with the login in Releases, download it and install it on your phone. Android will warn you because the APK is signed with the debug key and comes from outside the store: you need to allow installation from that source.
 
-1. In the TUI, go to **Emparejamiento → Seguridad** (Pairing → Security) and press **Configuración inicial** (Initial setup). It shows a one-time registration code that expires after 10 minutes. The certificate fingerprint and the iroh identifier appear in the text under the QR in **Dispositivo** (Device).
-2. Connect the app to the agent. On the login screen, **Conexión con el PC** (Connection to the PC, or Ajustes/Settings) asks for the address, the fingerprint and the iroh identifier:
-   - **Over USB (local network):** with the phone connected, run `adb reverse tcp:8443 tcp:8443`. The default address is `127.0.0.1:8443`. Type the 64-character fingerprint, comparing it with the one in the TUI.
-   - **From another network, through iroh:** in Ajustes (Settings) choose the **iroh** mode and paste the identifier.
-3. In the app, register with the code, a username and a password (at least 5 characters, a number and a capital letter). Then you can log in.
+### 4. Create the account and test the connection
+
+1. In the TUI, go to **Emparejamiento → Seguridad** (Pairing → Security) and press **Configuración inicial** (Initial setup). It shows a one-time registration code that expires after 10 minutes, next to the PC's address, the certificate fingerprint and the iroh identifier.
+2. In the app, under **Conexión con el PC** (Connection to the PC, on the login screen or in Ajustes/Settings), choose how to connect:
+   - **Over the local network:** **Local** mode, with the phone on the same network as the PC. Type the address shown in the TUI (for example, `192.168.1.20:8443`) and the 64-character fingerprint. If it does not connect, check that the PC's firewall allows port 8443.
+   - **From any network, through iroh:** **iroh** mode, and paste the identifier. To test it, turn off the phone's Wi-Fi and use mobile data.
+3. Register with the code, a username and a password (at least 5 characters, a number and a capital letter). Once logged in, **Métricas** (Metrics) shows the PC's real data.
 
 > [!NOTE]
-> This flow is taken from the code and the documentation, and the app has been tested against the real agent over HTTPS. On 19/11/2026 it was tested with a physical phone (Xiaomi Redmi 13C, Android 15): registration, login and metrics over the local network, and a full login over iroh with mobile data. The USB connection (`adb reverse`) has not been tested yet.
+> On 19/11/2026 this was tested with a physical phone (Xiaomi Redmi 13C, Android 15) and the TUI open: registration, login and metrics over the local network, and a full login over iroh with mobile data.
 
 ### Building from source
 
@@ -150,15 +155,15 @@ flutter run                                          # phone connected or emulat
 flutter build apk --release --target-platform android-arm64   # builds the APK
 ```
 
-The agent is started and connected the same way as in the quick installation. Tests are run with `.venv/bin/pytest` (in `agent/`) and `flutter test` (in `App-movil/`). Code is formatted with `.venv/bin/ruff format` (Python, in `agent/`) and `dart format -l 100` (Dart); `agent/uv.lock` pins the development versions for anyone using `uv`.
+To work on the agent, install it in a virtual environment with the development tools:
 
-> [!NOTE]
-> If you want the `sysmote` command without a virtual environment, from the repository root:
->
-> ```bash
-> pipx install ./agent
-> sysmote
-> ```
+```bash
+cd agent
+python3 -m venv .venv && .venv/bin/pip install -e ".[dev]"
+.venv/bin/sysmote
+```
+
+Tests are run with `.venv/bin/pytest` (in `agent/`) and `flutter test` (in `App-movil/`). Code is formatted with `.venv/bin/ruff format` (Python, in `agent/`) and `dart format -l 100` (Dart); `agent/uv.lock` pins the development versions for anyone using `uv`.
 
 ## How it works
 
