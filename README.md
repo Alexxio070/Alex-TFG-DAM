@@ -40,7 +40,7 @@ Es un proyecto de fin de grado de Desarrollo de Aplicaciones Multiplataforma (DA
 
 </div>
 
-Las pantallas de Inicio, Terminal y Notas muestran hoy datos de ejemplo: todavía no están conectadas al agente. La de Métricas sí funciona con el agente real, tras iniciar sesión.
+La pantalla de Notas muestra hoy datos de ejemplo: todavía no está conectada al agente. Las de Inicio, Métricas y Terminal sí funcionan con el agente real, tras iniciar sesión.
 
 ### TUI del PC (`sysmote`)
 
@@ -59,7 +59,7 @@ Las pantallas de Inicio, Terminal y Notas muestran hoy datos de ejemplo: todaví
 
 </div>
 
-La TUI tiene la estructura completa. Emparejamiento (Dispositivo, Seguridad y Servicio) ya funciona; el resto de botones siguen deshabilitados hasta que se implementen sus funciones.
+La TUI tiene la estructura completa. Funcionan Emparejamiento (Dispositivo, Seguridad y Servicio), Historial y Base de datos (ver las tablas y exportarlas); falta Notas.
 
 ## Funciones
 
@@ -69,13 +69,13 @@ La TUI tiene la estructura completa. Emparejamiento (Dispositivo, Seguridad y Se
 | Acceso desde fuera de casa por iroh (relé y conexión directa) | Disponible |
 | Login, registro con código de un solo uso, sesión única y desemparejar | Disponible; probado en un móvil físico por red local y por iroh |
 | Ajustes de la app (unidades, tema, modo de conexión) | Disponible |
-| Terminal remota con la shell real del usuario (sesiones persistentes con tmux) | Interfaz hecha, falta conectarla al agente |
-| Acciones rápidas (comandos guardados, con historial) | Interfaz hecha, falta conectarla al agente |
+| Terminal remota con la shell real del usuario (sesiones persistentes con tmux) | Disponible; probada en un móvil físico por red local y por iroh |
+| Acciones rápidas (comandos guardados, con historial) | Disponible; probada en un móvil físico por red local y por iroh |
 | Espacio compartido de notas y enlaces entre móvil y PC | Interfaz hecha, falta conectarla al agente |
 
 ## Estado actual
 
-Diciembre de 2026. La app y el agente ya tienen login: se crea la cuenta con un código de un solo uso que da la TUI, y las métricas reales del PC solo se ven con la sesión iniciada, tanto por red local (con HTTPS) como desde otra red a través de iroh. Las dos vías se han probado con el login en un móvil físico. El resto de pantallas tienen la interfaz definitiva con datos de ejemplo. El agente se instala con `pipx` y puede quedarse en marcha como servicio de usuario (ver más abajo); el servicio todavía no se ha probado en un equipo limpio.
+Diciembre de 2026. La app y el agente ya tienen login: se crea la cuenta con un código de un solo uso que da la TUI, y las métricas reales del PC solo se ven con la sesión iniciada, tanto por red local (con HTTPS) como desde otra red a través de iroh. Las dos vías se han probado con el login en un móvil físico. La terminal remota abre la shell real del PC por las dos vías, y sus sesiones siguen en marcha aunque se cierre la app. Las acciones rápidas ejecutan comandos guardados con un toque y conservan su historial. La pantalla de Notas tiene la interfaz definitiva con datos de ejemplo. El agente se instala con `pipx` y puede quedarse en marcha como servicio de usuario (ver más abajo); el servicio todavía no se ha probado en un equipo limpio.
 
 > [!IMPORTANT]
 > El APK de la release `v0.1-beta` es **anterior al login** y no funciona con el agente actual. Hasta que se publique uno nuevo, compila la app desde el código fuente (ver más abajo).
@@ -87,7 +87,8 @@ Diciembre de 2026. La app y el agente ya tienen login: se crea la cuenta con un 
 - [x] Acceso remoto por iroh
 - [x] Login, emparejamiento seguro y cifrado (TLS)
 - [x] Instalación del agente como servicio de usuario
-- [ ] Terminal remota real y acciones rápidas
+- [x] Terminal remota real
+- [x] Acciones rápidas
 - [ ] Notificaciones y reglas de alerta
 - [ ] Procesos
 - [ ] Notas compartidas entre móvil y PC
@@ -101,7 +102,7 @@ Diciembre de 2026. La app y el agente ya tienen login: se crea la cuenta con un 
 
 ## Instalación y uso
 
-**Requisitos:** un PC Linux de 64 bits (glibc 2.28 o superior) con Python 3.11 o superior, Git y [pipx](https://pipx.pypa.io/), y un móvil Android 7 o superior (arm64). Para dejar el agente como servicio hace falta systemd. La terminal remota, cuando esté disponible, necesitará `tmux` y una terminal gráfica (kitty, Konsole…), que se instalan con el gestor de paquetes de tu distribución.
+**Requisitos:** un PC Linux de 64 bits (glibc 2.28 o superior) con Python 3.11 o superior, Git y [pipx](https://pipx.pypa.io/), y un móvil Android 7 o superior (arm64). Para dejar el agente como servicio hace falta systemd. La terminal remota necesita `tmux` 3.2 o superior y, solo para verla también en una ventana del PC, una terminal gráfica (kitty, Konsole…); se instalan con el gestor de paquetes de tu distribución.
 
 ### 1. Instalar el agente
 
@@ -181,6 +182,7 @@ Todo el diseño está en [`doc/`](doc/):
 - [`doc/ui/`](doc/ui/): especificación de la interfaz y estructura de la app.
 - [`doc/agente/`](doc/agente/): especificación del agente y de su TUI, y sus tests.
 - [`doc/iroh/`](doc/iroh/): qué es iroh, cómo está implementado, los problemas encontrados y las pruebas.
+- [`doc/terminal/`](doc/terminal/): la terminal remota y las acciones rápidas.
 
 ## Estructura del repositorio
 
