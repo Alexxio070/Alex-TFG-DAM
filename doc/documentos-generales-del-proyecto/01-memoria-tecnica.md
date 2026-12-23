@@ -41,7 +41,7 @@ Las herramientas existentes cubren partes del problema, pero ninguna lo resuelve
 - **Varias pestañas** (hasta seis), como las de un navegador: cada una es una terminal independiente con su propia sesión; cerrar una pestaña cierra su terminal en el PC. Al volver a la app se recuperan todas las que sigan abiertas.
 - **Requisitos en el PC:** `tmux` 3.2 o posterior y, solo para la ventana, una terminal gráfica. Sin `tmux` no hay terminal y la app avisa.
 - La app muestra la terminal con **xterm.dart** (secuencias ANSI, color de 24 bits), con barra de teclas especiales (Ctrl, Alt, Tab, Esc, flechas) y redimensionado dinámico. Usa la fuente monoespaciada del sistema Android, no una Nerd Font (ver `../ui/xterm-dart.md`).
-- **Shells:** el agente lanza `$SHELL` de forma genérica; Bash, Zsh y Fish deberían funcionar igual. **La shell probada oficialmente es Zsh.**
+- **Shells:** el agente lanza `$SHELL` de forma genérica; probado con Bash, Zsh y Fish en el PC (23/12/2026). **La shell probada en el móvil es Zsh.**
 - No se guarda ni se registra lo que se teclea.
 - Detalle en [`../terminal/`](../terminal/README.md).
 
@@ -51,11 +51,7 @@ Las herramientas existentes cubren partes del problema, pero ninguna lo resuelve
 - Ampliación opcional: CPU por núcleo, swap, carga del sistema y tiempo encendido (psutil ya los da, pero ni el endpoint ni la pantalla los muestran hoy).
 
 ### Módulo C — Energía y sesión
-- **Estado: pendiente de decidir si entra en el proyecto.** Motivos y contexto: `07` §3.8.
-- Apagar, reiniciar, suspender e hibernar mediante **systemd-logind por D-Bus**.
-- Bloquear la sesión gráfica abierta, por si se dejó el PC desbloqueado. Se usa `Session.Lock()` (o `LockSession(id)`) sobre la sesión del propio usuario, que no pide autorización; `LockSessions()` bloquea todas las sesiones y polkit exige permisos de administrador.
-- Todas las acciones destructivas piden confirmación en la app.
-- **Limitación sin sesión activa:** ver §10. Posible solución y sus riesgos de seguridad: pendiente de investigar, ver `07` §3.8.
+**Fuera del proyecto desde el 27/11/2026** (motivos: `07` §3.10; como idea: `06`). Solo queda un aviso al crear o ejecutar una acción rápida que apague o reinicie el PC (Módulo E).
 
 ### Módulo D — Gestión de procesos
 - Sección propia de la app, «Procesos», en el menú lateral.
@@ -68,44 +64,36 @@ Comandos guardados, organizados en grupos, que se ejecutan con un toque desde el
 - grupo "Proyecto" → acción "Actualizar repo" (`cd ~/proyecto && git pull`);
 - grupo "Mantenimiento" → acción "Copia de seguridad" (`~/scripts/backup.sh`).
 
-En la app, las acciones aparecen como una **cuadrícula de botones** en la pantalla de inicio y los grupos son **carpetas** que se abren con un toque. Es una cuadrícula de iconos grandes, pensada para ejecutar con un toque y no para buscar en una lista.
+En la app se llaman **macros** y aparecen como una **cuadrícula de botones** en la pantalla de inicio; los grupos son **carpetas** que se abren con un toque.
 
 **Funciones:**
 - **CRUD completo de grupos y de acciones:** crear, consultar, editar y borrar.
-- **Ejecución en segundo plano** en el PC:
-  - con tiempo máximo (al superarlo se corta con SIGTERM → SIGKILL). El comando se lanza en su propio grupo de procesos y la señal se envía a todo el grupo, porque la shell que lo ejecuta puede tener procesos hijos que, si no, seguirían vivos;
-  - con una sola ejecución simultánea por acción;
-  - con la salida recortada a un tamaño máximo.
-- **Historial de ejecuciones** con estado (en curso, éxito, error, cortada por tiempo, cancelada), código de salida y salida del comando. Filtros por acción, estado y fechas; borrado individual o completo.
-- **Estadísticas por acción:** número de ejecuciones, tasa de éxito, duración media y fecha de la última ejecución.
+- **Ejecutar una acción es abrir una terminal con su comando** (Módulo A), sin un motor de ejecución aparte: el comando sigue en el PC aunque la app se cierre o pierda la red. Usa la shell y la configuración del usuario.
+  - Si termina bien enseguida, la app se queda en Inicio y enseña lo que ha escrito.
+  - Si tarda, abre su terminal, donde se ve en directo y se puede escribir o cortar con Ctrl+C. Se cierra sola al acabar y la app enseña su salida.
+  - Si falla, la terminal se queda abierta para leer el error.
+- **Historial de ejecuciones:** comando, inicio, fin, estado (en curso, correcta, error, cancelada o interrumpida), código de salida y los últimos 2000 caracteres de la salida. De una acción o de todas, con borrado individual o completo.
 - **Organización por arrastre** en la cuadrícula:
   - mantener pulsado un botón lo levanta y permite **reordenarlo**;
   - soltarlo sobre otro botón **crea una carpeta** con los dos;
   - soltarlo sobre una carpeta lo **añade** a ella;
   - arrastrarlo a la papelera lo **elimina**;
-  - mantener pulsada una carpeta abre su edición (nombre y color de entre seis).
-- **Orden persistente:** el orden de la cuadrícula y el de cada carpeta se guardan en el agente, de modo que son los mismos en cualquier momento y desde cualquier sesión.
+  - mantenerlo pulsado sin moverlo abre su edición.
+- **Orden persistente:** se guarda en el agente, así que es el mismo desde cualquier sesión.
 
 **Reglas de negocio y validaciones** (en la app, para respuesta inmediata, y en el agente, para la seguridad real):
-- el nombre de una acción es único dentro de su grupo, obligatorio y de 1 a 50 caracteres;
-- comando obligatorio; tiempo máximo entre 1 y 3600 s; el directorio de trabajo debe existir y ser accesible;
-- al borrar un grupo con acciones, el usuario elige entre moverlas a "Sin grupo" o borrarlas;
+- nombre obligatorio, de 1 a 50 caracteres y único dentro de su grupo, sin distinguir mayúsculas;
+- comando obligatorio, de hasta 4000 caracteres;
+- al borrar un grupo con acciones, el usuario elige entre dejarlas sueltas o borrarlas;
 - al borrar una acción se borra su historial;
 - una carpeta solo contiene acciones (no hay carpetas dentro de carpetas);
 - la cuadrícula admite como máximo 40 elementos de primer nivel (carpetas y acciones sin carpeta).
 
-**Creación rápida:** desde la cuadrícula, el botón «+» abre un diálogo con solo **nombre, comando y «pedir confirmación»**. El resto de campos (directorio de trabajo, tiempo máximo y «notificar al terminar») toman sus valores por defecto y se editan después desde la ficha de la acción.
+**Aviso de apagado:** si el comando parece apagar o reiniciar el PC (`shutdown`, `poweroff`, `reboot`, `halt`, `init 0` o `init 6`), la app avisa al escribirlo y pide siempre confirmación, porque no podrá volver a encenderlo. No detecta lo que haga un script.
 
 **Seguridad:** una acción ejecuta comandos con los permisos del usuario, igual que la terminal. No amplía lo que puede hacer quien ya tiene acceso a la app.
 
-**Pantallas de la app:**
-1. **Inicio (cuadrícula):** botones de acción y carpetas, ejecución con un toque (con confirmación opcional), reordenado por arrastre, papelera y botón «+». Un aviso inferior muestra el nombre y el comando mientras se ejecuta.
-2. **Carpeta:** diálogo con sus acciones, que también se ejecutan con un toque.
-3. **Edición de carpeta** (nombre y color) y **creación rápida de acción** (nombre, comando y confirmación).
-4. **Ficha de la acción** (pantalla secundaria; el acceso se define en la fase 5): todos sus datos editables, estadísticas, botón "Ejecutar" e historial reciente.
-5. **Historial de ejecuciones** con filtros, y **detalle de ejecución** con estado, duración y salida del comando (opcionalmente mostrada con xterm.dart para conservar los colores).
-
-Rutas de la API: ver «API REST (resumen)» al final de esta sección.
+**Pantallas de la app:** Inicio (cuadrícula), carpeta, edición de carpeta, creación de acción, ficha de la acción (editar, historial y eliminar), historial y detalle de una ejecución. Detalle en [`../ui/interfaz-app.md`](../ui/interfaz-app.md) §3; el funcionamiento por dentro, en [`../terminal/05-acciones-rapidas.md`](../terminal/05-acciones-rapidas.md).
 
 ### Módulo F — Espacio compartido
 - Un **espacio común entre el móvil y el PC** donde dejar **notas de texto y enlaces**, accesible desde los dos lados, para pasar información de uno a otro. Ejemplos: guardar un enlace en el móvil para abrirlo luego en el PC, o dejar desde el PC un texto o un comando para consultarlo fuera de casa.
@@ -144,23 +132,22 @@ Rutas de la API: ver «API REST (resumen)» al final de esta sección.
 La app se organiza con un **menú lateral (drawer)** con cinco secciones: **Inicio** (cuadrícula de acciones rápidas, Módulo E), **Métricas** (Módulo B), **Procesos** (Módulo D), **Terminal** (Módulo A) y **Notas** (espacio compartido, Módulo F). En el pie del menú están el botón de **Ajustes** (engranaje) y el estado de conexión ("Conectado" / "Sin emparejar").
 
 - **Ajustes:** unidades de temperatura (°C / °F) y de almacenamiento (GB / GiB), alerta de temperatura, tamaño de fuente de la terminal, tema claro u oscuro, color de acento (uno de seis), modo de conexión **Local / iroh** con la dirección del agente (`host:puerto` en Local, identificador a mano en iroh) y emparejar o desemparejar el móvil. Se guardan en el propio móvil. La alerta de temperatura de Ajustes solo resalta el valor en la pantalla de métricas cuando supera el límite elegido (60–95 °C); no es una regla de alerta del agente (Módulo G) ni genera notificaciones. Cerrar sesión y los datos del servidor se añaden cuando exista el login.
-- **Pantallas secundarias de Inicio:** carpeta, edición de carpeta, creación rápida, ficha de la acción e historial de ejecuciones (ver Módulo E). El acceso a la ficha y al historial se define en la fase 5.
-- **Aún sin ubicación decidida:** energía (Módulo C), reglas de alerta e historial de notificaciones (Módulo G), y las pantallas de login, conexión y escaneo del QR (Módulo H y §5). *Ubicación pendiente de revisión.*
+- **Pantallas secundarias de Inicio:** carpeta, edición de carpeta, creación rápida, ficha de la acción e historial de ejecuciones (ver Módulo E). A la ficha se llega manteniendo pulsada la acción, y al historial, desde el icono de Inicio o desde la ficha.
+- **Aún sin ubicación decidida:** reglas de alerta e historial de notificaciones (Módulo G), y las pantallas de login, conexión y escaneo del QR (Módulo H y §5). *Ubicación pendiente de revisión.*
 
 ### API REST (resumen)
-Rutas ya definidas para los módulos con CRUD completo (grupos y acciones rápidas, notas, reglas y notificaciones). El resto de módulos aún no tiene rutas concretas documentadas.
+Rutas de los módulos con CRUD completo. Las de grupos, acciones y ejecuciones están implementadas (detalle en [`../terminal/05-acciones-rapidas.md`](../terminal/05-acciones-rapidas.md)); las de notas, reglas y notificaciones son diseño. El resto de módulos aún no tiene rutas concretas documentadas.
 
 ```
 GET    /grupos                         POST   /grupos
 PUT    /grupos/{id}                    DELETE /grupos/{id}?modo=mover|borrar
 
-GET    /acciones?grupo=                POST   /acciones
+GET    /acciones                       POST   /acciones
 PUT    /orden                          (guarda el orden de la cuadrícula y de cada carpeta)
-GET    /acciones/{id}                  (incluye estadísticas)
 PUT    /acciones/{id}                  DELETE /acciones/{id}
-POST   /acciones/{id}/ejecutar         POST   /ejecuciones/{id}/cancelar
+POST   /acciones/{id}/ejecutar
 
-GET    /ejecuciones?accion=&estado=&desde=&hasta=
+GET    /ejecuciones?accion=
 GET    /ejecuciones/{id}               DELETE /ejecuciones/{id}
 DELETE /ejecuciones?accion=            (limpiar historial)
 
@@ -306,8 +293,8 @@ Los comandos escritos en la terminal remota no se guardan, ni en esta base de da
 | **codigo_registro** (efímera) | id, hash_codigo (SHA-256), creado, caduca_en, usado. Código de 16 caracteres en base32, un solo uso, 10 minutos | — |
 | **intento_login** | id, usuario_id (nulo si el usuario no existe), nombre_usuario, origen, fecha, exito | N:1 usuario |
 | **grupo** | id, usuario_id, nombre, color, orden, creado_en · único (usuario_id, nombre) | N:1 usuario · 1:N accion_rapida |
-| **accion_rapida** | id, usuario_id, grupo_id (nulo = "Sin grupo"), nombre, comando, icono, orden, directorio, timeout_seg, confirmar, notificar_al_terminar, creado_en, actualizado_en | N:1 usuario · N:1 grupo · 1:N ejecucion |
-| **ejecucion** | id, accion_id, inicio, fin, estado, codigo_salida, salida | N:1 accion_rapida (borrado en cascada) |
+| **accion_rapida** | id, usuario_id, grupo_id (nulo = "Sin grupo"), nombre, comando, icono, confirmar, orden, creado_en, actualizado_en · nombre único en su grupo | N:1 usuario · N:1 grupo · 1:N ejecucion |
+| **ejecucion** | id, accion_id, terminal_id (único), comando (el que se ejecutó, aunque la acción se edite después), inicio, fin, estado, codigo_salida, salida (los últimos 2000 caracteres) | N:1 accion_rapida (borrado en cascada) |
 | **regla_alerta** | id, usuario_id, nombre, metrica, operador, umbral, duracion_seg, cooldown_seg, activa, creado_en | N:1 usuario · 1:N notificacion |
 | **notificacion** | id, usuario_id, origen (manual / regla / acción), regla_id (nulo), ejecucion_id (nulo), titulo, mensaje, fecha, leida | N:1 usuario · N:1 regla_alerta · N:1 ejecucion |
 | **nota** | id, usuario_id, tipo (texto / enlace), contenido, origen (móvil / PC), creado_en, actualizado_en | N:1 usuario |
@@ -315,17 +302,17 @@ Los comandos escritos en la terminal remota no se guardan, ni en esta base de da
 **Entidades con CRUD completo desde la app:** grupo, accion_rapida, regla_alerta y nota.
 
 **Campos que sostienen la cuadrícula de inicio:**
-- `grupo.color`: color de la carpeta, uno de los seis de la paleta de la app;
+- `grupo.color`: color de la carpeta, como posición (0 a 5) en la paleta de la app;
 - `accion_rapida.icono`: icono del botón (`volume`, `lock`, `moon` o `bolt`, por defecto `bolt`);
 - `orden`: posición. En `grupo` y en las `accion_rapida` sin grupo comparten una misma secuencia (el primer nivel de la cuadrícula); en las acciones con grupo es la posición dentro de la carpeta.
 
-**Entidades de historial:** ejecucion y notificacion (creación automática, consulta, filtrado, marcado y borrado).
+**Entidades de historial:** ejecucion (creación automática, consulta y borrado) y notificacion (además, filtrado y marcado).
 
 La configuración editable a mano (puertos, relés, umbrales por defecto) se guarda aparte en `~/.config/sysmote/config.toml`.
 
 ### 6.3 Exportación desde la TUI
-La TUI tiene dos botones de exportación (fase 5). Los archivos se guardan en el escritorio del usuario (`XDG_DESKTOP_DIR`, normalmente `~/Escritorio`) o, si no está definido, en la carpeta personal, con la fecha y la hora en el nombre para no sobrescribir exportaciones anteriores.
-- **Exportar datos:** un único archivo JSON, `sysmote-datos-AAAAMMDD-HHMM.json`, con una sección por tabla. Se excluyen las tablas `sesion` e `intento_login` (datos de seguridad sin utilidad fuera del agente) y el hash de la contraseña. Alternativas descartadas: CSV (un archivo por tabla y se pierden los tipos) y SQL con `INSERT` (mezcla datos y estructura).
+La TUI tiene dos botones de exportación (fase 5). Los archivos se guardan en el escritorio del usuario (`XDG_DESKTOP_DIR`, normalmente `~/Escritorio`) o, si no está definido, en la carpeta personal, con la fecha y la hora en el nombre. Si ya hay una exportación del mismo minuto, no se sobrescribe: la TUI avisa. Solo puede leerlos el usuario, porque los datos incluyen los comandos guardados y su salida.
+- **Exportar datos:** un único archivo JSON, `sysmote-datos-AAAAMMDD-HHMM.json`, con una sección por tabla. Se excluyen las tablas `sesion`, `intento_login`, `solicitud_login` y `codigo_registro` (datos de seguridad sin utilidad fuera del agente) y el hash de la contraseña. Alternativas descartadas: CSV (un archivo por tabla y se pierden los tipos) y SQL con `INSERT` (mezcla datos y estructura).
 - **Exportar estructura:** una carpeta `sysmote-estructura-AAAAMMDD-HHMM/` con `tablas.sql`, `indices.sql`, `vistas.sql` y `triggers.sql`, generados a partir de la tabla `sqlite_schema` de SQLite, que guarda la sentencia de creación de cada tabla, índice, vista y trigger. Los índices que SQLite crea automáticamente no tienen sentencia y no aparecen. Los *joins* no se guardan en la base de datos, porque forman parte de las consultas; las relaciones están como claves foráneas dentro de `tablas.sql`. Si un archivo no tiene contenido (el diseño actual no tiene vistas ni triggers), lleva un comentario que lo explica.
 
 ---
@@ -344,12 +331,11 @@ La TUI tiene dos botones de exportación (fase 5). Los archivos se guardan en el
 | Emparejar el móvil (QR) | Usuario | Conectividad |
 | Iniciar y cerrar sesión | Usuario | Seguridad |
 | Consultar métricas del sistema | Usuario | B |
-| Apagar, reiniciar, suspender o bloquear | Usuario | C |
 | Buscar, congelar y finalizar procesos | Usuario | D |
 | Gestionar grupos (crear, editar, borrar) | Usuario | E |
 | Gestionar acciones rápidas (crear, editar, borrar) | Usuario | E |
 | Ejecutar una acción rápida y ver su salida | Usuario | E |
-| Consultar historial y estadísticas de ejecuciones | Usuario | E |
+| Consultar y borrar el historial de ejecuciones | Usuario | E |
 | Usar la terminal remota | Usuario | A |
 | Gestionar notas del espacio compartido (crear, editar, borrar, buscar) | Usuario (en el móvil o en el PC) | F |
 | Gestionar reglas de alerta | Usuario | G |

@@ -59,7 +59,7 @@ Este documento complementa a los archivos 01–06, 08 y 09. Aquellos describen *
 - **El agente nunca usa root ni sudo.** Para operaciones de root, la app avisa de que hay que usar la terminal.
 
 ### 3.3 Terminal
-- Se lanza `$SHELL -l` de forma genérica. **No hay que programar soporte por shell**: el agente no distingue entre Bash, Zsh y Fish. **Shell probada oficialmente: Zsh.**
+- Se lanza `$SHELL -l` de forma genérica. **No hay que programar soporte por shell**: el agente no distingue entre Bash, Zsh y Fish. **Shell probada en el móvil: Zsh**; Bash y Fish, solo en el PC (23/12/2026).
 - La paleta y la fuente las pone el móvil, no la shell. **Decisión del 15/10/2026:** se descarta la Nerd Font; la app usa la fuente monoespaciada del sistema Android.
 - Temas de terminal: "si da tiempo".
 - **Sesiones persistentes con tmux (14/10/2026):** la sesión es del agente y no de la conexión, así que un comando sigue en el PC aunque se cierre la app o se pierda la red. Detalle en `01` §3 (Módulo A) y [`../terminal/`](../terminal/README.md).
@@ -123,9 +123,9 @@ Con su fecha límite para resolverlas. Cuando una se cierre, se pasa a la secci�
 ### 3.10 Plan de fases: terminal y acciones rápidas, y la energía fuera (27/11/2026)
 
 - **Fases en orden de ejecución.** Se renumeran de modo que el número de fase es el orden en que se hacen: 4 Instalación y servicio, 5 Terminal y acciones rápidas, 6 Notificaciones, 7 Procesos, 8 Descubrimiento, emparejamiento y espacio compartido, 9 Pulido. Detalle y fechas: `04`.
-- **Terminal y acciones rápidas, en una sola fase.** Ejecutar una acción rápida es abrir una sesión de terminal con su comando, así que no hay un motor de ejecución aparte (ni `os.killpg` propio). Al pulsar una acción (y confirmar, si lo pide), la app abre la pantalla de Terminal con una pestaña nueva con su salida en directo; la pestaña se cierra sola cuando el comando termina.
-- **Historial de acciones (tabla `ejecucion`).** Recoge el comando ejecutado, la fecha y hora y, si es posible, un pequeño resumen de la salida. No se promete código de salida, tasa de éxito ni duración media. Sustituye al diseño de `01` §3 (Módulo E), que queda pendiente de actualizar.
-- **Notificar al terminar.** Es una opción global de Ajustes, «Enviar notificación cuando un comando termine», no una casilla por acción. Se guarda desde la fase 5 y empieza a funcionar en la fase 6, cuando existe el sistema de notificaciones. Queda por fijar si solo cubre las acciones rápidas o también los comandos de la terminal.
+- **Terminal y acciones rápidas, en una sola fase.** Ejecutar una acción rápida es abrir una sesión de terminal con su comando, así que no hay un motor de ejecución aparte (ni `os.killpg` propio). Cómo ha quedado: §3.12.
+- **Historial de acciones (tabla `ejecucion`).** Sin tasa de éxito ni duración media. Qué guarda: §3.12.
+- **Notificar al terminar.** Es una opción global de Ajustes, no una casilla por acción. Se guarda desde la fase 5 y empieza a funcionar en la fase 6, cuando existe el sistema de notificaciones.
 - **Ventana en el PC, opcional.** Abrir una ventana en el PC por cada sesión no compensa; se decide en Ajustes (§3.3).
 - **El control de energía queda fuera del proyecto** (apagar, reiniciar, suspender, hibernar, bloquear). Motivos: una vez apagado el PC no se puede volver a encender desde el móvil (Wake-on-LAN descartado); sin sesión activa polkit puede denegarlo y exigiría una regla manual con sudo; hibernar suele no estar configurado. Solo hay un aviso al crear o ejecutar una acción rápida que apague o reinicie el PC. Pasa a `06`.
 
@@ -136,6 +136,16 @@ Con su fecha límite para resolverlas. Cuando una se cierre, se pasa a la secci�
 - **Linger opcional, con un interruptor.** Afecta a todos los servicios del usuario, por eso no se activa al instalar.
 - **«Quitar servicio» no avisa a la app.** Se recomienda desemparejar antes desde ella.
 - **Fase cerrada con pruebas pendientes.** La instalación en un equipo limpio no se puede hacer por falta de equipo; las otras tres pruebas están en `04` (fase 4).
+
+### 3.12 Acciones rápidas (fase 5, 23/12/2026)
+
+- **La salida se enseña al terminar.** Si el comando acaba bien enseguida, la app se queda en Inicio y muestra lo que ha escrito en una hoja; si tarda, abre su terminal y la hoja sale al cerrarse. Con solo un aviso breve no se veía el resultado.
+- **Si falla, su terminal se queda abierta** para leer el error. Si termina bien o se corta con Ctrl+C, se cierra.
+- **Solo nombre, comando, icono, carpeta y confirmación.** Sin tiempo máximo ni carpeta de trabajo: el comando puede hacer lo mismo con `timeout` y `cd`.
+- **La ficha se abre manteniendo pulsada la acción**, igual que la edición de una carpeta. El historial, desde un icono en Inicio, y el de una acción, desde su ficha.
+- **El historial guarda** el comando ejecutado, inicio, fin, estado, código de salida y los últimos 2000 caracteres de la salida. tmux ya da el código de salida, así que se guarda, aunque el plan no lo prometía.
+- **«Notificar al terminar» solo cubre las acciones rápidas**, no los comandos escritos en la terminal.
+- **La cuadrícula empieza vacía**, sin acciones de ejemplo.
 
 ---
 

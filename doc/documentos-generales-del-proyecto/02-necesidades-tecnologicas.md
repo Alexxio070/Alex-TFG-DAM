@@ -97,6 +97,8 @@ Cada bloque sigue el mismo esquema:
 - **Alternativas descartadas:** *leer `/proc` a mano:* más trabajo y más errores sin ventaja real.
 
 ### 2.4 Energía y sesión
+*Fuera del proyecto desde el 27/11/2026 (`07` §3.10). Se conserva como referencia.*
+
 - **Necesidad:** apagar, reiniciar, suspender, hibernar y bloquear la sesión sin privilegios de root.
 - **Tipo de tecnología:** comunicación entre procesos del sistema (IPC).
 - **Elección:** **D-Bus con la librería dbus-fast**, hablando con **systemd-logind**. Es la interfaz oficial para estas acciones desde un usuario normal y respeta las políticas de polkit.
@@ -105,12 +107,11 @@ Cada bloque sigue el mismo esquema:
   - *dbus-python:* más antiguo, no asíncrono.
 
 ### 2.5 Ejecutar acciones rápidas
-- **Necesidad:** lanzar comandos guardados en segundo plano sin bloquear el agente, con tiempo máximo, captura de la salida y posibilidad de cancelarlos.
-- **Tipo de tecnología:** ejecución asíncrona de procesos.
-- **Elección:** **`asyncio.create_subprocess_shell`** (biblioteca estándar). Se integra con el resto del agente asíncrono, permite leer la salida mientras se ejecuta y cortar el proceso (SIGTERM → SIGKILL) si supera el tiempo máximo, reutilizando la lógica del gestor de procesos.
-  - **Importante:** el proceso que devuelve es la shell (`/bin/sh`), no el comando, así que `terminate()` y `kill()` solo matarían la shell y sus procesos hijos podrían seguir vivos. Por eso el comando se lanza con `start_new_session=True` (su propio grupo de procesos) y las señales se envían a todo el grupo con `os.killpg`.
+- **Necesidad:** lanzar comandos guardados sin bloquear el agente, ver su salida en directo, poder cortarlos y guardar cómo han acabado, aunque la app se cierre o el agente se reinicie.
+- **Tipo de tecnología:** ejecución de procesos en sesiones persistentes.
+- **Elección (23/12/2026):** **las mismas sesiones de tmux que la terminal** (§2.2). El comando se ejecuta en el shell del usuario y, al terminar, un aviso de tmux (*hook* `pane-died`) lanza un proceso que guarda el código de salida y el final de la salida en SQLite. Detalle en [`../terminal/05-acciones-rapidas.md`](../terminal/05-acciones-rapidas.md).
 - **Alternativas descartadas:**
-  - *`subprocess.run`:* bloquea el agente mientras dura el comando.
+  - *`asyncio.create_subprocess_shell`:* era la elección inicial. Obligaba a un motor de ejecución propio (salida, cancelación y grupos de procesos) que repetía lo que ya hace la terminal, y el comando no sobrevivía a un reinicio del agente.
   - *Colas de tareas (Celery, RQ):* requieren un broker externo; excesivo para ejecuciones de un solo usuario.
 
 ### 2.6 Interfaz del agente en el PC (TUI y comandos)

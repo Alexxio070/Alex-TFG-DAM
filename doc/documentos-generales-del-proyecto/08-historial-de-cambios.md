@@ -849,3 +849,19 @@ Correcciones aplicadas tras revisar todos los documentos frente al código:
 - **Por qué:** la terminal ya no es solo del agente: incluye la app y el paso por iroh.
 - **Afecta a:** los enlaces de `01`, `02`, `04`, `06`, `07`, `09`, `doc/agente/` y `doc/ui/`, y esta entrada.
 - **Estado:** aplicado.
+
+### 23/12/2026 — Acciones rápidas implementadas
+
+- **Qué era:** la cuadrícula de Inicio usaba datos de ejemplo. `01` conservaba el diseño inicial, con tiempo máximo, carpeta de trabajo, «notificar al terminar» por acción, estadísticas, filtros y una ruta para cancelar.
+- **Qué es ahora:** grupos, acciones, orden e historial se guardan en el agente. Ejecutar una acción abre una terminal con su comando; al terminar, un aviso de tmux guarda el resultado. La app enseña la salida en una hoja y, si el comando tarda o falla, abre su terminal. Hay ficha, historial y aviso al apagar o reiniciar el PC.
+- **Por qué:** con la terminal hecha, un motor de ejecución aparte duplicaba trabajo. Los campos que se quitan se pueden conseguir dentro del propio comando.
+- **Afecta a:** `01` (§3, §6), `02` §2.4 y §2.5, `03`, `04`, `06`, `07` (§3.10 y §3.12), `09`, `doc/terminal/`, `doc/agente/`, `doc/ui/`, `doc/iroh/`, los README y esta entrada. Código: `agent/sysmote/` (`api/acciones.py`, `services/`, `repositories/`, `fin_accion.py`) y `App-movil/lib/` (`data/` y `features/home/`).
+- **Estado:** aplicado en la rama `feature/acciones-rapidas`. Probado en un móvil físico, por red local y por iroh con datos móviles (24/12/2026).
+
+### 23/12/2026 — Historial y exportaciones en la TUI
+
+- **Qué era:** la sección Historial estaba vacía y los botones «Exportar datos» y «Exportar estructura», deshabilitados.
+- **Qué es ahora:** el historial muestra las ejecuciones de las acciones rápidas y los dos botones dejan sus archivos en el escritorio. De los datos se excluyen también `solicitud_login` y `codigo_registro`, que no existían cuando se diseñó la exportación.
+- **Por qué:** estaba previsto para la fase 5. Las dos tablas añadidas a la exclusión son de seguridad y no sirven fuera del agente.
+- **Afecta a:** `01` §6.3, `doc/agente/` y esta entrada. Código: `agent/sysmote/` (`services/exportacion_service.py`, `repositories/esquema_repository.py` y la TUI).
+- **Estado:** aplicado en la rama `feature/acciones-rapidas`. El navegador de tablas de «Base de datos» sigue sin hacerse.
