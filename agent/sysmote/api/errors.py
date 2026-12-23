@@ -10,6 +10,7 @@ from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from sysmote.repositories.terminal_error import TerminalError
+from sysmote.services.accion_error import AccionError
 from sysmote.services.auth_error import AuthError
 
 _ESTADO_DE_AUTH = {
@@ -29,6 +30,14 @@ _ESTADO_DE_TERMINAL = {
     "demasiadas_terminales": 409,
     "terminal_fallida": 500,
     "tmux_no_disponible": 503,
+}
+_ESTADO_DE_ACCION = {
+    "accion_desconocida": 404,
+    "grupo_desconocido": 404,
+    "ejecucion_desconocida": 404,
+    "nombre_repetido": 409,
+    "cuadricula_llena": 409,
+    "cuadricula_cambiada": 409,
 }
 _CODIGO_DE_HTTP = {404: "no_encontrado", 405: "metodo_no_permitido"}
 
@@ -50,6 +59,10 @@ def registrar_manejadores(app: FastAPI) -> None:
     @app.exception_handler(TerminalError)
     async def _terminal(request: Request, exc: TerminalError) -> JSONResponse:
         return _respuesta(_ESTADO_DE_TERMINAL[exc.codigo], exc.codigo, exc.mensaje)
+
+    @app.exception_handler(AccionError)
+    async def _accion(request: Request, exc: AccionError) -> JSONResponse:
+        return _respuesta(_ESTADO_DE_ACCION[exc.codigo], exc.codigo, exc.mensaje)
 
     @app.exception_handler(RequestValidationError)
     async def _validacion(request: Request, exc: RequestValidationError) -> JSONResponse:

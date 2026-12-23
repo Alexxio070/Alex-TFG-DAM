@@ -27,7 +27,7 @@ Las fases van numeradas en el orden en que se hacen.
 | **Beta v0.1** | Interfaz + métricas por iroh, sin login | | **Publicada el 16/11/2026** |
 | 3 | Seguridad (login, dentro de la TUI ya construida en la fase 1) | 🔴 | Dic – Ene (cerrada el 19/11/2026) |
 | 4 | Instalación y servicio | 🟡 | Dic (cerrada el 23/12/2026, con tres pruebas pendientes) |
-| 5 | Terminal y acciones rápidas (v0.2) | 🔴 | Mediados de dic – principios de feb |
+| 5 | Terminal y acciones rápidas (v0.2) | 🔴 | Dic (cerrada el 24/12/2026, con pruebas pendientes) |
 | **Hito** | iroh + terminal + gráficas | | **Febrero** |
 | 6 | Notificaciones, reglas de alerta y servicio en primer plano | 🟡🔴 | Mediados de feb – principios de mar |
 | 7 | Procesos | 🟢 | Mediados – finales de mar (segunda evaluación en la segunda semana) |
@@ -39,13 +39,13 @@ Las fases van numeradas en el orden en que se hacen.
 
 ---
 
-## Estado actual (23/12/2026)
+## Estado actual (24/12/2026)
 
-- **Cerradas:** fases 0 a 4; la 4, con tres pruebas manuales pendientes (ver su apartado). Beta v0.1 publicada el 16/11/2026; agente publicado en PyPI como `sysmote` 0.1.0 (19/11/2026).
+- **Cerradas:** fases 0 a 5; la 4 y la 5, con pruebas pendientes (ver sus apartados). Beta v0.1 publicada el 16/11/2026; agente publicado en PyPI como `sysmote` 0.1.0 (19/11/2026).
 - **Interfaz:** pantalla de bienvenida del primer inicio y avisos de sesión caducada y no válida, implementados (27/11/2026).
 - **Agente:** caducidad de la sesión a 7 días y error `sesion_caducada`, fusionados (PR 25).
-- **En curso:** fase 5. La terminal remota está implementada y probada en un móvil físico, por red local y por iroh con datos móviles (23/12/2026).
-- **Siguiente:** las acciones rápidas, la otra parte de la fase 5.
+- **Fase 5:** la terminal remota y las acciones rápidas funcionan en un móvil físico, por red local y por iroh con datos móviles.
+- **Siguiente:** la fase 6.
 - **Sin probar de punta a punta:** el aviso de `sesion_caducada` con el agente real; el cliente HTTPS tras dejar la app parada más de 5 s; qué camino usa iroh (directo o relé) y el cambio de Wi-Fi a datos con la app abierta.
 
 ---
@@ -188,17 +188,23 @@ Detalle técnico: `01` §8 (Despliegue) y `02` §7.
 - Pruebas con Zsh y programas a pantalla completa, por red local y por iroh. `vim` funciona; `btop` necesita una configuración con menos paneles, porque con todos pide 80×24 (`doc/terminal/03-problemas-y-soluciones.md` §9).
 - Pruebas de persistencia: un comando largo sigue tras cerrar la app y cortar la red, y se recupera al volver.
 
-**Objetivos, acciones rápidas:**
-- BD: tablas `grupo`, `accion_rapida` y `ejecucion`, con repositorios. El historial recoge solo el comando ejecutado, la fecha y hora y, si es posible, un pequeño resumen de la salida.
-- Agente: CRUD completo de grupos y acciones. Ejecutar una acción es crear una sesión de terminal con su comando; cuando el comando termina, la pestaña se cierra sola.
-- App: cuadrícula de inicio conectada al agente (crear, editar, borrar, reordenar), ficha de acción e historial. Al pulsar una acción (y confirmar, si lo pide), la app abre la pantalla de Terminal con una pestaña nueva con el trabajo de la macro, para ver su salida en directo.
+**Objetivos, acciones rápidas** (implementados el 23/12/2026 y probados en el móvil el 24/12/2026)**:**
+- BD: tablas `grupo`, `accion_rapida` y `ejecucion`, con repositorios. El historial recoge el comando ejecutado, el inicio y el fin, el estado, el código de salida y el final de la salida.
+- Agente: CRUD completo de grupos y acciones. Ejecutar una acción es crear una sesión de terminal con su comando; cuando el comando termina bien, la pestaña se cierra sola; si falla, se queda abierta.
+- App: cuadrícula de inicio conectada al agente (crear, editar, borrar, reordenar), ficha de acción e historial. Al pulsar una acción (y confirmar, si lo pide), la app enseña su salida si termina enseguida; si tarda o falla, abre su pestaña en Terminal.
 - Aviso al crear o ejecutar una acción que apague o reinicie el PC: no se podrá volver a encender desde el móvil.
-- Ajustes: la opción «Enviar notificación cuando un comando termine» se guarda aquí; empieza a funcionar en la fase 6.
+- Ajustes: la opción «Notificar al terminar», solo para las acciones rápidas, se guarda aquí; empieza a funcionar en la fase 6.
 - Exportaciones desde la TUI (datos y estructura de la BD).
 
-Detalle técnico: `01` §3 (Módulos A y E, el E pendiente de actualizar al nuevo diseño) y §6.3 (exportaciones), `doc/terminal/` y `07` §3.3 y §3.10.
+Detalle técnico: `01` §3 (Módulos A y E) y §6.3 (exportaciones), `doc/terminal/` y `07` §3.3 y §3.10.
 
 **Terminada cuando:** puedes trabajar con tu shell real desde el móvil, incluidos `htop` y `vim`, desde fuera de casa, y un comando largo sigue ejecutándose tras cerrar la app y se recupera al volver a abrirla; y puedes crear el grupo "Proyecto", añadirle la acción "Actualizar repo", pulsarla y ver su salida en directo en una pestaña de la terminal que se cierra sola al terminar, consultar el historial, editarla y borrarla, y los dos botones de exportación dejan sus archivos en el escritorio.
+
+**Estado (24/12/2026): fase cerrada, con pruebas pendientes.** La terminal, las acciones rápidas con su historial y la sección «Base de datos» de la TUI están hechas.
+
+- **Probado por el autor** en un móvil físico (Xiaomi), por red local y por iroh con datos móviles: la terminal, recuperar un comando largo tras cerrar la app, y las acciones rápidas con su ficha e historial.
+- **Pendiente:** las pruebas de «Pendientes de cada fase» y las sueltas de conexión, que pasan a la ronda 1. Entre ellas hay un fallo sin resolver: Métricas a veces no recupera la conexión sola.
+- **Se publica después:** la versión 0.2 del agente y el APK salen con el hito de febrero.
 
 **Nunca se recorta:** la terminal (función estrella del proyecto) ni el CRUD de acciones rápidas (requisito mínimo).
 
@@ -307,11 +313,11 @@ Lo que no entra estrictamente en ninguna fase (pulidos, auditorías, pruebas pen
 | Suelta | Se hace con |
 |---|---|
 | Indicador de conexión real del menú lateral («Conectado» / «Desconectado»; hoy no es funcional) | Fase 6, cuando el servicio en primer plano mantiene la conexión |
-| Pruebas pendientes del servicio (fase 4): TUI con el servicio en marcha, reinicio del PC sin y con *linger*, y «Quitar servicio» | Antes de cerrar la fase 5 |
-| Métricas a veces no recupera la conexión sola (visto una vez por iroh y otra en red local el 23/12/2026; volvió al salir de la pantalla y entrar). Causa sin determinar | Fase 5 |
-| Probar de punta a punta `sesion_caducada` con el agente real | Fase 5 |
-| Probar el cliente HTTPS tras dejar la app parada más de 5 s | Fase 5 |
-| Comprobar qué camino usa iroh (directo o relé) y el cambio de Wi-Fi a datos con la app abierta | Fase 5 |
+| Pruebas pendientes del servicio (fase 4): TUI con el servicio en marcha, reinicio del PC sin y con *linger*, y «Quitar servicio» | Ronda 1 |
+| Métricas a veces no recupera la conexión sola (visto una vez por iroh y otra en red local el 23/12/2026; volvió al salir de la pantalla y entrar). Causa sin determinar | Ronda 1 |
+| Probar de punta a punta `sesion_caducada` con el agente real | Ronda 1 |
+| Probar el cliente HTTPS tras dejar la app parada más de 5 s | Ronda 1 |
+| Comprobar qué camino usa iroh (directo o relé) y el cambio de Wi-Fi a datos con la app abierta | Ronda 1 |
 | Barrido de menciones al USB con `adb reverse`, obsoleto desde el 19/11/2026 | Ronda 1 |
 | Comprobación legal del nombre «Sysmote» (`07` §3.8) | Antes de publicar la primera versión |
 | Limpieza del historial de git (autores, etiqueta `v0.1-beta`) | Ronda 3 |
@@ -325,7 +331,6 @@ Lo que no entra estrictamente en ninguna fase (pulidos, auditorías, pruebas pen
 | Fase 5 (Terminal) | Probar la ventana del PC con otras terminales gráficas: solo se ha probado kitty |
 | Fase 5 (Terminal) | Medir desde el móvil lo que tarda en abrirse una terminal, en red local y por relé |
 | Fase 5 (Terminal) | Comprobar en el móvil que el teclado no pierde letras mientras se abre una terminal |
-| Fase 5 (Acciones rápidas) | Cómo saber cuándo termina el comando de una acción, cerrar su pestaña y guardar el resumen de la salida (prototipo); alcance de «Enviar notificación cuando un comando termine» (solo acciones rápidas o también la terminal); acceso a la ficha y al historial; valores por defecto de la creación rápida |
 | Agente (general) | Documentar la API, el esquema, la seguridad y la instalación en `doc/agente/` |
 
 ---

@@ -42,7 +42,7 @@ The app interface is currently in Spanish.
 
 </div>
 
-The Home and Notes screens currently show sample data: they are not connected to the agent yet. The Metrics and Terminal screens do work with the real agent, after logging in.
+The Notes screen currently shows sample data: it is not connected to the agent yet. The Home, Metrics and Terminal screens do work with the real agent, after logging in.
 
 ### PC TUI (`sysmote`)
 
@@ -61,7 +61,7 @@ The Home and Notes screens currently show sample data: they are not connected to
 
 </div>
 
-The TUI has its complete structure. Pairing (Device, Security and Service) already works; the remaining buttons stay disabled until their features are implemented.
+The TUI has its complete structure. Pairing (Device, Security and Service), History and Database (browsing and exporting the tables) work; Notes is still missing.
 
 ## Features
 
@@ -72,12 +72,12 @@ The TUI has its complete structure. Pairing (Device, Security and Service) alrea
 | Login, one-time registration code, single session and unpairing | Available; tested on a physical phone over the local network and over iroh |
 | App settings (units, theme, connection mode) | Available |
 | Remote terminal with the user's real shell (persistent tmux sessions) | Available; tested on a physical phone over the local network and over iroh |
-| Quick actions (saved commands, with history) | Interface done, not connected to the agent yet |
+| Quick actions (saved commands, with history) | Available; tested on a physical phone over the local network and over iroh |
 | Shared space for notes and links between phone and PC | Interface done, not connected to the agent yet |
 
 ## Current status
 
-December 2026. The app and the agent now have a login: the account is created with a one-time code given by the TUI, and the PC's real metrics only show with a session open, both over the local network (with HTTPS) and from another network through iroh. Both paths have been tested with the login on a physical phone. The remote terminal opens the PC's real shell over both paths, and its sessions keep running even if the app is closed. The rest of the screens have the final interface with sample data. The agent is installed with `pipx` and can keep running as a user service (see below); the service has not been tested on a clean machine yet.
+December 2026. The app and the agent now have a login: the account is created with a one-time code given by the TUI, and the PC's real metrics only show with a session open, both over the local network (with HTTPS) and from another network through iroh. Both paths have been tested with the login on a physical phone. The remote terminal opens the PC's real shell over both paths, and its sessions keep running even if the app is closed. Quick actions run saved commands with one tap and keep their history. The Notes screen has the final interface with sample data. The agent is installed with `pipx` and can keep running as a user service (see below); the service has not been tested on a clean machine yet.
 
 > [!IMPORTANT]
 > The APK in the `v0.1-beta` release **predates the login** and does not work with the current agent. Until a new one is published, build the app from the source code (see below).
@@ -90,7 +90,7 @@ December 2026. The app and the agent now have a login: the account is created wi
 - [x] Login, secure pairing and encryption (TLS)
 - [x] Agent installation as a user service
 - [x] Real remote terminal
-- [ ] Quick actions
+- [x] Quick actions
 - [ ] Notifications and alert rules
 - [ ] Processes
 - [ ] Shared notes between phone and PC
@@ -184,6 +184,7 @@ The whole design is in [`doc/`](doc/) (written in Spanish):
 - [`doc/ui/`](doc/ui/): interface specification and app structure.
 - [`doc/agente/`](doc/agente/): agent and TUI specification, and its tests.
 - [`doc/iroh/`](doc/iroh/): what iroh is, how it is implemented, the problems found and the tests.
+- [`doc/terminal/`](doc/terminal/): the remote terminal and quick actions.
 
 ## Repository structure
 

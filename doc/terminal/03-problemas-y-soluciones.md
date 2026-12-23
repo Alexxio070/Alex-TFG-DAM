@@ -48,7 +48,7 @@ Los problemas de la terminal remota, todos del 23/12/2026. Los tres primeros se 
 
 **Causa:** en el PC estaba en marcha el `sysmote` instalado, anterior a la terminal, que responde 404 a esas rutas.
 
-**Solución:** no era un fallo del código. La app y el agente se actualizan juntos; con un agente antiguo, la app avisa: «Actualiza el agente del PC para usar la terminal».
+**Solución:** no era un fallo del código. La app y el agente se actualizan juntos; con un agente antiguo, la app avisa: «Actualiza el agente del PC para usar esta función».
 
 ## 8. La ventana del PC se llenaba de puntos
 

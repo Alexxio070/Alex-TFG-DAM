@@ -32,6 +32,12 @@ class TerminalViewModel extends ChangeNotifier {
   /// Trata un error de sesión del agente; devuelve `true` si lo era.
   final bool Function(Object error) onSessionError;
 
+  /// Nombre de la macro que ejecuta, si la terminal es de una.
+  String? macroLabel;
+
+  /// Se llama si la macro termina y su terminal se cierra sola.
+  VoidCallback? onMacroFinished;
+
   late Terminal terminal;
   String? _id;
   TerminalLink? _link;

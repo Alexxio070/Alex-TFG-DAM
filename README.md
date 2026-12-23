@@ -40,7 +40,7 @@ Es un proyecto de fin de grado de Desarrollo de Aplicaciones Multiplataforma (DA
 
 </div>
 
-Las pantallas de Inicio y Notas muestran hoy datos de ejemplo: todavía no están conectadas al agente. Las de Métricas y Terminal sí funcionan con el agente real, tras iniciar sesión.
+La pantalla de Notas muestra hoy datos de ejemplo: todavía no está conectada al agente. Las de Inicio, Métricas y Terminal sí funcionan con el agente real, tras iniciar sesión.
 
 ### TUI del PC (`sysmote`)
 
@@ -59,7 +59,7 @@ Las pantallas de Inicio y Notas muestran hoy datos de ejemplo: todavía no está
 
 </div>
 
-La TUI tiene la estructura completa. Emparejamiento (Dispositivo, Seguridad y Servicio) ya funciona; el resto de botones siguen deshabilitados hasta que se implementen sus funciones.
+La TUI tiene la estructura completa. Funcionan Emparejamiento (Dispositivo, Seguridad y Servicio), Historial y Base de datos (ver las tablas y exportarlas); falta Notas.
 
 ## Funciones
 
@@ -70,12 +70,12 @@ La TUI tiene la estructura completa. Emparejamiento (Dispositivo, Seguridad y Se
 | Login, registro con código de un solo uso, sesión única y desemparejar | Disponible; probado en un móvil físico por red local y por iroh |
 | Ajustes de la app (unidades, tema, modo de conexión) | Disponible |
 | Terminal remota con la shell real del usuario (sesiones persistentes con tmux) | Disponible; probada en un móvil físico por red local y por iroh |
-| Acciones rápidas (comandos guardados, con historial) | Interfaz hecha, falta conectarla al agente |
+| Acciones rápidas (comandos guardados, con historial) | Disponible; probada en un móvil físico por red local y por iroh |
 | Espacio compartido de notas y enlaces entre móvil y PC | Interfaz hecha, falta conectarla al agente |
 
 ## Estado actual
 
-Diciembre de 2026. La app y el agente ya tienen login: se crea la cuenta con un código de un solo uso que da la TUI, y las métricas reales del PC solo se ven con la sesión iniciada, tanto por red local (con HTTPS) como desde otra red a través de iroh. Las dos vías se han probado con el login en un móvil físico. La terminal remota abre la shell real del PC por las dos vías, y sus sesiones siguen en marcha aunque se cierre la app. El resto de pantallas tienen la interfaz definitiva con datos de ejemplo. El agente se instala con `pipx` y puede quedarse en marcha como servicio de usuario (ver más abajo); el servicio todavía no se ha probado en un equipo limpio.
+Diciembre de 2026. La app y el agente ya tienen login: se crea la cuenta con un código de un solo uso que da la TUI, y las métricas reales del PC solo se ven con la sesión iniciada, tanto por red local (con HTTPS) como desde otra red a través de iroh. Las dos vías se han probado con el login en un móvil físico. La terminal remota abre la shell real del PC por las dos vías, y sus sesiones siguen en marcha aunque se cierre la app. Las acciones rápidas ejecutan comandos guardados con un toque y conservan su historial. La pantalla de Notas tiene la interfaz definitiva con datos de ejemplo. El agente se instala con `pipx` y puede quedarse en marcha como servicio de usuario (ver más abajo); el servicio todavía no se ha probado en un equipo limpio.
 
 > [!IMPORTANT]
 > El APK de la release `v0.1-beta` es **anterior al login** y no funciona con el agente actual. Hasta que se publique uno nuevo, compila la app desde el código fuente (ver más abajo).
@@ -88,7 +88,7 @@ Diciembre de 2026. La app y el agente ya tienen login: se crea la cuenta con un 
 - [x] Login, emparejamiento seguro y cifrado (TLS)
 - [x] Instalación del agente como servicio de usuario
 - [x] Terminal remota real
-- [ ] Acciones rápidas
+- [x] Acciones rápidas
 - [ ] Notificaciones y reglas de alerta
 - [ ] Procesos
 - [ ] Notas compartidas entre móvil y PC
@@ -182,6 +182,7 @@ Todo el diseño está en [`doc/`](doc/):
 - [`doc/ui/`](doc/ui/): especificación de la interfaz y estructura de la app.
 - [`doc/agente/`](doc/agente/): especificación del agente y de su TUI, y sus tests.
 - [`doc/iroh/`](doc/iroh/): qué es iroh, cómo está implementado, los problemas encontrados y las pruebas.
+- [`doc/terminal/`](doc/terminal/): la terminal remota y las acciones rápidas.
 
 ## Estructura del repositorio
 

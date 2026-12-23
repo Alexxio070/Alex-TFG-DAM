@@ -29,6 +29,7 @@ Future<void> showConfirmCard(
         label: semanticsLabel ?? title,
         child: ModalCard(
           child: Column(
+            mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: 12,
             children: [

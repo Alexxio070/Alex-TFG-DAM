@@ -69,6 +69,7 @@ class TerminalTabsViewModel extends ChangeNotifier {
       if (token != _auth.token) return;
       _restored = true;
       for (final id in ids) {
+        if (_tabs.any((tab) => tab.id == id)) continue;
         _add(TerminalViewModel(_repository, id: id, onSessionError: _auth.handleSessionError));
       }
     } catch (error) {
@@ -77,6 +78,20 @@ class TerminalTabsViewModel extends ChangeNotifier {
       _restoring = false;
       notifyListeners();
     }
+  }
+
+  /// Muestra la pestaña de una macro que se acaba de ejecutar en la sesión [id].
+  /// [onFinished] se llama si la terminal se cierra sola.
+  Future<void> openMacro(String id, String label, {VoidCallback? onFinished}) async {
+    await restore();
+    if (!_tabs.any((tab) => tab.id == id)) {
+      _add(TerminalViewModel(_repository, id: id, onSessionError: _auth.handleSessionError));
+    }
+    _activeIndex = _tabs.indexWhere((tab) => tab.id == id);
+    active
+      ..macroLabel = label
+      ..onMacroFinished = onFinished;
+    notifyListeners();
   }
 
   /// Abre una pestaña nueva ya creando la sesión, o avisa si no caben más.
@@ -109,6 +124,8 @@ class TerminalTabsViewModel extends ChangeNotifier {
       // Se libera después: no se puede liberar un ChangeNotifier desde su
       // propio listener.
       scheduleMicrotask(vm.dispose);
+      if (vm.macroLabel case final label?) _showNotice('«$label» ha terminado');
+      vm.onMacroFinished?.call();
     }
     notifyListeners();
   }

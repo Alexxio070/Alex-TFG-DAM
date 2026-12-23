@@ -33,7 +33,7 @@ class TerminalTabsBar extends StatelessWidget {
               itemBuilder: (context, index) {
                 final tab = vm.tabs[index];
                 return _TabChip(
-                  label: 'Terminal ${index + 1}',
+                  label: tab.macroLabel ?? 'Terminal ${index + 1}',
                   active: index == vm.activeIndex,
                   onTap: () => vm.selectTab(index),
                   onClose: () => showConfirmCard(

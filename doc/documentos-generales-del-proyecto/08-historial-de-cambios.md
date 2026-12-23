@@ -90,6 +90,9 @@ Este documento recoge, por orden cronológico, las cosas que **originalmente era
 | 23/12/2026 | Agente | El historial de los comandos escritos en la terminal se descarta | Aplicado en la documentación |
 | 23/12/2026 | Agente | Lo que sobra en la ventana del PC queda vacío en vez de lleno de puntos | Aplicado en código y en la documentación |
 | 23/12/2026 | Documentación | Carpeta `doc/terminal/` para la terminal remota, que sustituye a `doc/agente/terminal-sesiones-tmux.md` | Aplicado |
+| 23/12/2026 | Agente / Interfaz | Acciones rápidas implementadas sobre las sesiones de la terminal, con historial y sin tiempo máximo, estadísticas ni filtros | Aplicado en código y en la documentación |
+| 23/12/2026 | Agente | Historial y base de datos en la TUI, con la exportación de los datos y la estructura | Aplicado en código y en la documentación |
+| 24/12/2026 | Plan | Fase 5 (terminal y acciones rápidas) cerrada con pruebas pendientes, que pasan a la ronda 1 | Aplicado en la documentación; pruebas pendientes en `04` |
 
 ---
 
@@ -849,3 +852,27 @@ Correcciones aplicadas tras revisar todos los documentos frente al código:
 - **Por qué:** la terminal ya no es solo del agente: incluye la app y el paso por iroh.
 - **Afecta a:** los enlaces de `01`, `02`, `04`, `06`, `07`, `09`, `doc/agente/` y `doc/ui/`, y esta entrada.
 - **Estado:** aplicado.
+
+### 23/12/2026 — Acciones rápidas implementadas
+
+- **Qué era:** la cuadrícula de Inicio usaba datos de ejemplo. `01` conservaba el diseño inicial, con tiempo máximo, carpeta de trabajo, «notificar al terminar» por acción, estadísticas, filtros y una ruta para cancelar.
+- **Qué es ahora:** grupos, acciones, orden e historial se guardan en el agente. Ejecutar una acción abre una terminal con su comando; al terminar, un aviso de tmux guarda el resultado. La app enseña la salida en una hoja y, si el comando tarda o falla, abre su terminal. Hay ficha, historial y aviso al apagar o reiniciar el PC.
+- **Por qué:** con la terminal hecha, un motor de ejecución aparte duplicaba trabajo. Los campos que se quitan se pueden conseguir dentro del propio comando.
+- **Afecta a:** `01` (§3, §6), `02` §2.4 y §2.5, `03`, `04`, `06`, `07` (§3.10 y §3.12), `09`, `doc/terminal/`, `doc/agente/`, `doc/ui/`, `doc/iroh/`, los README y esta entrada. Código: `agent/sysmote/` (`api/acciones.py`, `services/`, `repositories/`, `fin_accion.py`) y `App-movil/lib/` (`data/` y `features/home/`).
+- **Estado:** aplicado en la rama `feature/acciones-rapidas`. Probado en un móvil físico, por red local y por iroh con datos móviles (24/12/2026).
+
+### 23/12/2026 — Historial y base de datos en la TUI
+
+- **Qué era:** la sección Historial estaba vacía, «Base de datos» no mostraba ninguna tabla y los botones «Exportar datos» y «Exportar estructura», deshabilitados.
+- **Qué es ahora:** el historial muestra las ejecuciones de las acciones rápidas, «Base de datos» enseña todas las tablas con sus columnas y sus últimas filas (sin los datos que dan acceso) y los dos botones dejan sus archivos en el escritorio. De los datos se excluyen también `solicitud_login` y `codigo_registro`, que no existían cuando se diseñó la exportación.
+- **Por qué:** estaba previsto para la fase 5. Las dos tablas añadidas a la exclusión son de seguridad y no sirven fuera del agente.
+- **Afecta a:** `01` §6.3, `doc/agente/` y esta entrada. Código: `agent/sysmote/` (`services/exportacion_service.py`, `services/tablas_service.py`, `repositories/esquema_repository.py` y la TUI).
+- **Estado:** aplicado en la rama `feature/acciones-rapidas`.
+
+### 24/12/2026 — Fase 5 cerrada con pruebas pendientes
+
+- **Qué era:** la fase 5 figuraba en curso, y las pruebas pendientes de la fase 4 debían hacerse antes de cerrarla.
+- **Qué es ahora:** la fase 5 está cerrada. Sus pruebas pendientes, las de la fase 4 y el fallo de reconexión de Métricas pasan a la ronda 1 (hito de febrero).
+- **Por qué:** todas sus funciones están hechas y probadas en el móvil; lo que queda no impide empezar la fase 6.
+- **Afecta a:** `04`, `doc/agente/README.md` y esta entrada.
+- **Estado:** aplicado en la documentación (PR 32).

@@ -7,8 +7,9 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sysmote/data/agent_terminal_repository.dart';
 import 'package:sysmote/data/iroh/iroh_connection.dart';
-import 'package:sysmote/data/iroh/iroh_terminal_repository.dart';
+import 'package:sysmote/data/iroh/iroh_agent_api.dart';
 import 'package:sysmote/data/repositories/agent_exceptions.dart';
 import 'package:sysmote/data/repositories/auth_repository.dart';
 import 'package:sysmote/data/repositories/terminal_repository.dart';
@@ -48,7 +49,7 @@ class _TcpLink implements IrohLink {
 void main() {
   late HttpServer server;
   late _TcpLink link;
-  late IrohTerminalRepository repo;
+  late AgentTerminalRepository repo;
   late FutureOr<void> Function(HttpRequest request) handle;
 
   Future<void> reply(HttpRequest request, int status, [Object? body]) async {
@@ -61,10 +62,11 @@ void main() {
     server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
     server.listen((request) => handle(request));
     link = _TcpLink(server.port);
-    repo = IrohTerminalRepository(
+    final api = IrohAgentApi(
       IrohConnection(() => 'a' * 64, connector: (_) async => link),
       () => 't0k3n',
     );
+    repo = AgentTerminalRepository(() => api);
   });
 
   tearDown(() => server.close(force: true));

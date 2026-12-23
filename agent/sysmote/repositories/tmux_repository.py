@@ -27,6 +27,9 @@ _OPCIONES = {
     "fill-character": " ",
 }
 
+# Pantalla e historial. Vale igual en sh, bash, zsh y fish.
+_LIMPIAR_PANTALLA = r"printf '\033[H\033[2J\033[3J'"
+
 
 def orden_tmux(*argumentos: str) -> list[str]:
     """Devuelve la orden completa de tmux contra el servidor propio del agente."""
@@ -52,8 +55,8 @@ def _exigir(orden: list[str]) -> None:
         )
 
 
-def crear(terminal_id: str) -> None:
-    """Abre una sesión con el shell del usuario en modo login, en su carpeta personal.
+def _abrir(terminal_id: str, *programa: str) -> None:
+    """Abre una sesión con ese programa en la carpeta personal del usuario.
 
     tmux arranca fuera del grupo de `sysmote.service` (`systemd-run --scope`): si no, systemd lo
     mataría con todas las sesiones al reiniciar el servicio.
@@ -63,15 +66,59 @@ def crear(terminal_id: str) -> None:
         for nombre, valor in _OPCIONES.items()
         for parte in ("set-option", "-gq", nombre, valor, ";")
     ]
-    shell = shlex.join([os.environ.get("SHELL", "/bin/sh"), "-l"])
     _exigir(
         [
             *("systemd-run", "--user", "--scope", "--quiet", "--collect"),
             "--description=Terminal de Sysmote",
             *orden_tmux(*opciones, "new-session", "-d", "-s", terminal_id),
-            *("-c", str(Path.home()), "-e", "COLORTERM=truecolor", shell),
+            *("-c", str(Path.home()), "-e", "COLORTERM=truecolor", *programa),
         ]
     )
+
+
+def _shell() -> str:
+    return os.environ.get("SHELL", "/bin/sh")
+
+
+def crear(terminal_id: str) -> None:
+    """Abre una sesión con el shell del usuario en modo login."""
+    _abrir(terminal_id, _shell(), "-l")
+
+
+def crear_con_comando(terminal_id: str, comando: str, al_terminar: list[str]) -> None:
+    """Abre una sesión que solo ejecuta ese comando y, cuando acaba, lanza `al_terminar`.
+
+    La sesión no se cierra sola: conserva la pantalla hasta que alguien la cierre. El shell carga
+    la configuración del usuario, para que valgan sus alias, y después se limpia lo que haya
+    mostrado al arrancar.
+    """
+    # `systemd-run` cambiaría los `$` del comando, así que la sesión se abre con un programa
+    # cualquiera y es tmux quien lo sustituye por el comando.
+    _abrir(terminal_id, "cat")
+    panel = f"={terminal_id}:"
+    # El salto de línea final evita que tmux tome un `;` al final del comando por suyo.
+    orden = f"{_LIMPIAR_PANTALLA}\n{comando}\n"
+    _exigir(
+        orden_tmux(
+            *("set-option", "-p", "-t", panel, "remain-on-exit", "on", ";"),
+            *("set-option", "-p", "-q", "-t", panel, "remain-on-exit-format", "", ";"),
+            *("set-hook", "-p", "-t", panel, "pane-died"),
+            *(f"run-shell -b {shlex.quote(shlex.join(al_terminar))}", ";"),
+            *("respawn-pane", "-k", "-t", panel, _shell(), "-l", "-i", "-c", orden),
+        )
+    )
+
+
+def resultado(terminal_id: str) -> tuple[int, str]:
+    """Devuelve el código de salida del comando que ha terminado y todo lo que mostró.
+
+    Si lo mató una señal, el código es 128 más su número, como en el shell.
+    """
+    panel = f"={terminal_id}:"
+    formato = "#{?pane_dead_signal,#{e|+:128,#{pane_dead_signal}},#{pane_dead_status}}"
+    codigo = _ejecutar(orden_tmux("display-message", "-p", "-t", panel, formato)).stdout
+    salida = _ejecutar(orden_tmux("capture-pane", "-p", "-J", "-S", "-", "-t", panel)).stdout
+    return int(codigo), salida.lstrip("\n").rstrip()
 
 
 def escribir_comando(terminal_id: str, comando: str) -> None:

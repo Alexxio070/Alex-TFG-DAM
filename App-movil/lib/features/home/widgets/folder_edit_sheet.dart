@@ -33,6 +33,8 @@ class _FolderEditCard extends StatefulWidget {
 class _FolderEditCardState extends State<_FolderEditCard> {
   late final _name = TextEditingController(text: widget.folder.name);
   late Color _color = widget.folder.color;
+  bool _saving = false;
+  String? _error;
 
   @override
   void dispose() {
@@ -40,9 +42,22 @@ class _FolderEditCardState extends State<_FolderEditCard> {
     super.dispose();
   }
 
-  void _save() {
-    widget.vm.updateFolder(widget.folder.id, name: _name.text, color: _color);
-    Navigator.of(context).pop();
+  Future<void> _save() async {
+    final navigator = Navigator.of(context);
+    setState(() {
+      _saving = true;
+      _error = null;
+    });
+    try {
+      await widget.vm.updateFolder(widget.folder.id, name: _name.text, color: _color);
+      if (mounted) navigator.pop();
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _saving = false;
+        _error = macroErrorText(error);
+      });
+    }
   }
 
   @override
@@ -62,6 +77,7 @@ class _FolderEditCardState extends State<_FolderEditCard> {
             ),
             FieldLabel(
               label: 'Nombre',
+              error: _error,
               child: AppTextField(controller: _name, focusColor: _color),
             ),
             FieldLabel(
@@ -88,7 +104,11 @@ class _FolderEditCardState extends State<_FolderEditCard> {
                   child: AppButton(label: 'Cancelar', onPressed: () => Navigator.of(context).pop()),
                 ),
                 Expanded(
-                  child: AppButton(label: 'Guardar', fill: _color, onPressed: _save),
+                  child: AppButton(
+                    label: 'Guardar',
+                    fill: _color,
+                    onPressed: _saving ? null : _save,
+                  ),
                 ),
               ],
             ),

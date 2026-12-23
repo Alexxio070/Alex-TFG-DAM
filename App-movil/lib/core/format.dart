@@ -16,7 +16,20 @@ String formatRelativeDate(DateTime date, DateTime now) {
   if (days == 0) return 'hoy';
   if (days == 1) return 'ayer';
   if (days < 7) return const ['lun', 'mar', 'mié', 'jue', 'vie', 'sáb', 'dom'][date.weekday - 1];
-  final d = date.day.toString().padLeft(2, '0');
-  final m = date.month.toString().padLeft(2, '0');
-  return '$d/$m/${date.year}';
+  return _formatDate(date);
 }
+
+String _twoDigits(int value) => value.toString().padLeft(2, '0');
+
+String _formatDate(DateTime date) =>
+    '${_twoDigits(date.day)}/${_twoDigits(date.month)}/${date.year}';
+
+/// Duración en segundos (`0,4 s`) o, desde un minuto, `2 min 5 s`.
+String formatDuration(Duration duration) => duration.inMinutes < 1
+    ? '${formatNumber(duration.inMilliseconds / 1000)} s'
+    : '${duration.inMinutes} min ${duration.inSeconds % 60} s';
+
+/// Fecha y hora exactas: `dd/mm/aaaa hh:mm:ss`.
+String formatDateTime(DateTime date) =>
+    '${_formatDate(date)} ${_twoDigits(date.hour)}:${_twoDigits(date.minute)}:'
+    '${_twoDigits(date.second)}';

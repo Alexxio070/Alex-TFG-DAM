@@ -180,6 +180,7 @@ Un modo adicional de la app, pensado para cuando estás en la misma habitación 
 ### Acciones rápidas avanzadas 🟡
 *(Las acciones rápidas con grupos, ejecuciones e historial ya forman parte del TFG, fase 5.)*
 - Parámetros al ejecutar (por ejemplo, pedir un nombre de rama antes de lanzar `git checkout`).
+- Tiempo máximo y carpeta de trabajo por acción, y estadísticas y filtros del historial (estaban en el diseño inicial; fuera del TFG desde el 23/12/2026).
 - Programar ejecuciones (a una hora o de forma periódica, con temporizadores de systemd).
 - Encadenar acciones (ejecutar B solo si A termina bien).
 - Exportar e importar acciones para compartirlas entre equipos.

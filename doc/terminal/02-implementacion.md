@@ -16,7 +16,7 @@ Solo los dos archivos `tmux_*` hablan con tmux.
 
 ### Crear una sesión
 
-Se lanza `$SHELL -l` en la carpeta personal. tmux arranca con `systemd-run --user --scope`, fuera del grupo de procesos de `sysmote.service`. Si la petición trae un comando inicial, se escribe en el shell con `send-keys` en vez de lanzarlo directamente: así la sesión no desaparece al terminar el comando. La app todavía no usa ese comando; lo harán las acciones rápidas.
+Se lanza `$SHELL -l` en la carpeta personal. tmux arranca con `systemd-run --user --scope`, fuera del grupo de procesos de `sysmote.service`. Si la petición trae un comando inicial, se escribe en el shell con `send-keys` en vez de lanzarlo directamente: así la sesión no desaparece al terminar el comando. La app no lo usa. Las acciones rápidas tienen su propia forma de ejecutarse ([`05-acciones-rapidas.md`](05-acciones-rapidas.md) §1).
 
 | Opción de tmux | Para qué |
 |---|---|
@@ -87,11 +87,11 @@ El agente revisa cada 5 s la sesión de usuario. Uvicorn envía un *ping* cada 2
 | Archivo (`App-movil/lib/`) | Qué hace |
 |---|---|
 | `data/repositories/terminal_repository.dart` | La interfaz: `create`, `list`, `close` y `attach`, que devuelve un `TerminalLink` |
-| `data/agent_terminal_repository.dart` | La parte común: rutas, WebSocket y errores |
-| `data/http/http_terminal_repository.dart` | Red local: HTTPS con la huella fijada; espera hasta 3 s |
-| `data/iroh/iroh_terminal_repository.dart` | iroh: el mismo protocolo sobre un *stream*; espera hasta 8 s |
+| `data/agent_terminal_repository.dart` | La implementación: rutas y WebSocket |
+| `data/agent_api.dart` | Peticiones al agente y sus errores, común a la terminal y las macros. `main.dart` elige una de las dos siguientes según el modo de Ajustes |
+| `data/http/http_agent_api.dart` | Red local: HTTPS con la huella fijada; espera hasta 3 s |
+| `data/iroh/iroh_agent_api.dart` | iroh: el mismo protocolo sobre un *stream*; espera hasta 8 s |
 | `data/iroh/iroh_socket.dart` | Da a un *stream* de iroh la forma de un `Socket` |
-| `data/connection_mode_terminal_repository.dart` | Elige uno u otro según el modo de Ajustes |
 | `features/terminal/terminal_tabs_viewmodel.dart` | Las pestañas: recuperar, abrir, cerrar, avisos y segundo plano |
 | `features/terminal/terminal_viewmodel.dart` | Una pestaña: su enganche, los reintentos, el tamaño y las teclas |
 | `features/terminal/terminal_text_filter.dart` | Quita los títulos de ventana y descarta las respuestas automáticas |

@@ -8,7 +8,7 @@
 | `App-movil/test/agent_terminal_repository_test.dart` | 9 | Las rutas y el WebSocket de la app contra un servidor local, a través de un *stream* de iroh simulado |
 | `App-movil/test/terminal_viewmodel_test.dart` | 11 | El enganche de una pestaña: tamaño, cortes, segundo plano y teclas |
 | `App-movil/test/terminal_text_filter_test.dart` | 2 | El filtro de títulos y las respuestas automáticas |
-| `App-movil/test/terminal_widget_test.dart` | 14 | La pantalla: recuperar, abrir y cerrar pestañas, y avisos |
+| `App-movil/test/terminal_widget_test.dart` | 15 | La pantalla: recuperar, abrir y cerrar pestañas, y avisos |
 
 El detalle de cada uno está en [los tests del agente](../agente/tests.md) y [los de la app](../ui/tests.md). Los del agente nunca ven las terminales reales: cada test usa una carpeta temporal para el servidor de tmux.
 
@@ -24,6 +24,7 @@ Con el agente real en otros puertos y datos temporales. tmux 3.8a, kitty 0.51.1.
 | Crear la sesión, engancharse y recibir el primer texto, por HTTPS en el mismo PC | Entre 72 y 748 ms; el PC tenía otras tareas pesadas |
 | Terminal quieta 62 s a través del túnel iroh, en el mismo PC | Sigue enganchada |
 | `kill -9` al agente | Las sesiones siguen |
+| Zsh, Bash y Fish como shell | Bien |
 
 ## 3. Pruebas en el móvil (23/12/2026)
 

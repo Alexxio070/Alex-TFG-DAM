@@ -15,7 +15,7 @@ void main() {
   late SettingsViewModel settings;
 
   Future<void> openSettings(WidgetTester tester) async {
-    await openSection(tester, 'Ajustes', size: const Size(390, 1600));
+    await openSection(tester, 'Ajustes', size: const Size(390, 1800));
     settings = Provider.of<SettingsViewModel>(
       tester.element(find.byType(SysmoteApp)),
       listen: false,
