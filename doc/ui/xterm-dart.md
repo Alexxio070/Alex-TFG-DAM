@@ -59,7 +59,7 @@ abstract class TerminalLink {
 }
 ```
 
-`output` termina sin error si solo se ha cortado la conexión (la pestaña se vuelve a enganchar), con `TerminalClosedException` si la sesión ya no existe (la pestaña se cierra) y con la excepción de sesión que toque si el agente ya no acepta el token. Las rutas, los mensajes y los códigos de cierre están en [`../agente/terminal-sesiones-tmux.md`](../agente/terminal-sesiones-tmux.md) §3.
+`output` termina sin error si solo se ha cortado la conexión (la pestaña se vuelve a enganchar), con `TerminalClosedException` si la sesión ya no existe (la pestaña se cierra) y con la excepción de sesión que toque si el agente ya no acepta el token. Las rutas, los mensajes y los códigos de cierre están en [`../terminal/02-implementacion.md`](../terminal/02-implementacion.md) §2.
 
 ### Enganche y reenganche
 
@@ -119,5 +119,5 @@ CTRL y ALT pegajosos: el `ViewModel` intercepta el siguiente carácter en `onOut
 
 - El cursor **no parpadea** en esta versión. Decisión del 15/10/2026: se descarta implementarlo; no compensa el esfuerzo de montar un parpadeo por fuera del paquete.
 - **Fuente de la terminal: la del sistema, no una empaquetada (decisión del 15/10/2026).** No se pasa `fontFamily`, así que `xterm.dart` usa su valor por defecto, `'monospace'`, que en Android resuelve a la fuente monoespaciada del propio dispositivo (verificado en el código fuente del paquete, `lib/src/ui/terminal_text_style.dart`). Se descarta tanto JetBrains Mono como una Nerd Font.
-  - **Conflicto con el espejo de la sesión:** el diseño de la terminal (`../agente/terminal-sesiones-tmux.md`) hace que la app y la ventana del PC muestren la misma sesión de tmux. El *contenido* es idéntico, pero el *aspecto* ya no: la ventana del PC usa la fuente que tenga configurada el usuario ahí (posiblemente una Nerd Font, con los iconos de prompts como Starship), y la app usa la fuente del sistema Android, que normalmente no es una Nerd Font. Los iconos de prompt que se vean bien en el PC pueden salir como cuadros en la app. Es una discrepancia visual aceptada, no un error.
+  - **Conflicto con el espejo de la sesión:** el diseño de la terminal (`../terminal/`) hace que la app y la ventana del PC muestren la misma sesión de tmux. El *contenido* es idéntico, pero el *aspecto* ya no: la ventana del PC usa la fuente que tenga configurada el usuario ahí (posiblemente una Nerd Font, con los iconos de prompts como Starship), y la app usa la fuente del sistema Android, que normalmente no es una Nerd Font. Los iconos de prompt que se vean bien en el PC pueden salir como cuadros en la app. Es una discrepancia visual aceptada, no un error.
 - Es una dependencia de terceros. Estado consultado el 12/10/2026: la 4.0.0 (27/02/2024) es la última versión en pub.dev y el paquete no está marcado como discontinuado; requiere Flutter ≥ 3.19. El repositorio no está archivado y su último push es del 19/06/2025.

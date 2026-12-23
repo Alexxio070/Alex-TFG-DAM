@@ -33,13 +33,14 @@ Patrón *dumbpipe* (ver `01-que-es-y-como-funciona.md` §5). Piezas:
 
 ## 3. App: `App-movil/lib/data/iroh/`
 
-- **`IrohConnection`** (`iroh_connection.dart`): la única conexión iroh con el agente, compartida por métricas y autenticación (`main.dart` la crea una vez): crear una por repositorio duplicaría el `Endpoint` y las conexiones abiertas. También tiene `buildRawHttpRequest` y `parseRawHttpResponse`, que montan y separan las peticiones HTTP crudas que viajan por el *stream*.
+- **`IrohConnection`** (`iroh_connection.dart`): la única conexión iroh con el agente, compartida por métricas, autenticación y terminal (`main.dart` la crea una vez): crear una por repositorio duplicaría el `Endpoint` y las conexiones abiertas. También tiene `buildRawHttpRequest` y `parseRawHttpResponse`, que montan y separan las peticiones HTTP crudas que viajan por el *stream*.
   - Comprueba que el identificador sean 64 caracteres hexadecimales; si no, avisa con su propio mensaje y no conecta.
   - Un solo `Endpoint` para todas las conexiones y un solo intento de conexión a la vez: el intento nativo no se puede cancelar, así que si pasa de 5 s sigue vivo y las peticiones siguientes lo esperan en vez de lanzar otro. Si conecta tarde, se aprovecha; si mientras tanto cambió el identificador, se cierra al llegar.
   - Si el identificador de Ajustes cambia con una conexión abierta, la cierra y abre otra. Si una petición falla, cierra la conexión y la siguiente reconecta (ver `03-problemas-y-soluciones.md` §6).
-  - La conexión real va tras una interfaz mínima (`IrohLink`: `exchange` y `close`) que los tests sustituyen por una falsa.
+  - La conexión real va tras una interfaz mínima (`IrohLink`: `exchange`, `openChannel` y `close`) que los tests sustituyen por una falsa.
 - **`IrohMetricsRepository`** (`iroh_metrics_repository.dart`): pide `/metrics` con el token de sesión por la conexión compartida y traduce la respuesta: un 401 de sesión lanza su excepción, y cualquier otro código o un cuerpo que no es JSON, `AgentUnavailableException`. Hereda de `AgentMetricsRepository` (`App-movil/lib/data/agent_metrics_repository.dart`) la parte común con `HttpMetricsRepository`: parsear el JSON e implementar `loadInfo()`, `loadHistory()` y `watch()` (un `Stream.periodic` de 1 s).
 - **`IrohAuthRepository`** (`iroh_auth_repository.dart`): el login, el registro y la sesión por iroh sobre la misma conexión; se documenta con el resto de la autenticación en `doc/ui/`.
+- **`IrohTerminalRepository`** (`iroh_terminal_repository.dart`) e **`IrohSocket`** (`iroh_socket.dart`): la terminal remota, sobre un *stream* que se queda abierto; ver [`../terminal/02-implementacion.md`](../terminal/02-implementacion.md) §4.
 
 `watch()` nunca solapa peticiones: `asyncMap` pausa el `Stream.periodic` hasta que termina cada una (comprobado en el código fuente del SDK de Dart 3.13.4). Lo que sí podía solaparse eran los refrescos de `MetricsViewModel` (salir y volver rápido, «Reintentar»): ahora descarta los anteriores con un contador de generación, y el intento de conexión compartido cubre que dos de ellos coincidan al conectar.
 

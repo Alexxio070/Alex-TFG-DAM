@@ -45,7 +45,7 @@ llama directamente a `services/`, igual que la API.
 
 Cada fase solo añade un archivo en la capa que le toca; las carpetas vacías de la fase 1 (`repositories/` sobre todo) se van llenando a partir de la fase 3, cuando aparece la primera tabla. La estructura y el comportamiento completos de la TUI están en [`tui.md`](tui.md).
 
-**Fase 5 (terminal).** Solo `tmux_repository.py` y `tmux_enganche.py` hablan con tmux; `ventana_service.py` lanza la ventana del PC. `cierre_ventana.py` queda fuera de las capas: lo ejecuta systemd, en otro proceso, cuando esa ventana termina. Detalle en [`terminal-sesiones-tmux.md`](terminal-sesiones-tmux.md).
+**Fase 5 (terminal).** Solo `tmux_repository.py` y `tmux_enganche.py` hablan con tmux; `ventana_service.py` lanza la ventana del PC. `cierre_ventana.py` queda fuera de las capas: lo ejecuta systemd, en otro proceso, cuando esa ventana termina. Detalle en [`../terminal/02-implementacion.md`](../terminal/02-implementacion.md).
 
 **Fase 4 (servicio).** `cli.py` queda fuera de las capas: es el punto de entrada. `sysmote serve` arranca los mismos `Servidores` que la TUI y espera a `SIGTERM` o Ctrl+C; si el HTTPS o el HTTP interno no pueden abrir su puerto, termina con error y systemd lo vuelve a intentar a los 5 segundos. Toda la lógica del servicio está en `services/servicio_service.py`, el único sitio que llama a `systemctl --user` y `loginctl`.
 

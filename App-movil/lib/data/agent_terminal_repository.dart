@@ -1,5 +1,5 @@
 // Parte común de los repositorios de terminal reales: rutas de `/terminales` y WebSocket del
-// enganche, según doc/agente/terminal-sesiones-tmux.md.
+// enganche, según doc/terminal/02-implementacion.md.
 
 import 'dart:async';
 import 'dart:convert';
