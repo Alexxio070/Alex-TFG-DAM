@@ -2,7 +2,7 @@
 
 Decisión del 14/10/2026. Sustituye al diseño inicial, en el que el PTY de la terminal estaba ligado a la conexión del móvil (se cerraba al desconectar).
 
-> **Estado de verificación:** nada de esto está implementado ni probado. Los comandos de tmux y el comportamiento de los emuladores de terminal descritos proceden de conocimiento general y están marcados como **por verificar** donde corresponde.
+> **Estado (23/12/2026):** implementado en el agente; la app sigue con el shell simulado. Lo que se indica como probado lo está con tmux 3.8a y kitty 0.51.1, en un solo PC.
 
 ## 1. Principio
 
@@ -11,30 +11,58 @@ Decisión del 14/10/2026. Sustituye al diseño inicial, en el que el PTY de la t
 ## 2. Arquitectura
 
 ```
-App (xterm.dart)  ◄── WebSocket ──►  Agente  ◄── tmux attach (PTY interno) ──►  Sesión de tmux  ◄── tmux attach ──►  Ventana del PC
-                                                                                  (shell $SHELL -l)                   (kitty, Konsole…)
+App (xterm.dart)  ◄── WebSocket ──►  Agente  ◄── tmux -C (modo control) ──►  Sesión de tmux  ◄── tmux attach ──►  Ventana del PC
+                                                                              (shell $SHELL -l)                   (opcional)
 ```
 
 | Pieza | Qué hace | Qué aporta |
 |---|---|---|
 | **Sesión de tmux** | Contiene el shell del usuario y lo que ejecute. Es independiente de cualquier ventana o conexión | Que el comando sobreviva a la app, a la red y al cierre de ventanas; es la pieza clave |
-| **Ventana del PC** | Terminal gráfica del usuario conectada a la misma sesión | Que al volver al PC se vea lo ocurrido, con su fuente, colores y atajos |
-| **Cliente interno del agente** | `tmux attach` ejecutado en un PTY sin ventana; el agente lo conecta al WebSocket | Que la app reciba la salida en tiempo real y pueda teclear |
-| **Historial** | Al reenganchar, el agente pide a tmux lo impreso mientras no había cliente (`capture-pane`, por verificar) | Que la app recupere lo que se perdió |
-| **Orden inicial** | Se abre el shell y se le envía el comando con `send-keys` (por verificar), no se lanza directamente | Que la sesión **no desaparezca al terminar el comando**: se ve la salida y se puede seguir escribiendo; y que funcione `sudo` pidiendo contraseña |
+| **Ventana del PC** (opcional) | Terminal gráfica del usuario conectada a la misma sesión | Que al volver al PC se vea lo ocurrido, con su fuente, colores y atajos |
+| **Enganche del agente** (`tmux_enganche.py`) | Un cliente de tmux en modo control, conectado al WebSocket | Que la app reciba la salida en tiempo real y pueda teclear |
+| **Historial** | Al engancharse, el agente captura la pantalla y hasta 10 000 líneas (`capture-pane`) y sigue con la salida en vivo | Que la app recupere lo que se perdió, sin repetir ni saltarse líneas |
+| **Orden inicial** | Se abre el shell y se le envía el comando con `send-keys`, no se lanza directamente | Que la sesión **no desaparezca al terminar el comando**: se ve la salida y se puede seguir escribiendo; y que funcione `sudo` pidiendo contraseña |
 
-## 3. API propuesta
+### Por qué el modo control
 
-Los nombres son un punto de partida, igual que el resto de rutas (ver las de cada módulo en `../documentos-generales-del-proyecto/01-memoria-tecnica.md`, §3).
+Con `tmux attach` en un PTY, que era el diseño inicial, el prototipo repitió 23 líneas de 6000 al reengancharse, y tmux usa la pantalla alternativa, que dejaría la app sin historial con scroll. En modo control, tmux contesta las órdenes por el mismo canal que la salida y en orden, así que se sabe qué va antes y qué después de la captura.
 
-```
-POST   /terminales              {comando?}  → {id}     crea la sesión (y su ventana en el PC)
-GET    /terminales                          → lista    sesiones activas
-WS     /ws/terminal/{id}                               engancha: repite el historial y sigue en vivo
-DELETE /terminales/{id}                                 cierra la sesión y su ventana en el PC
-```
+Consecuencia para la app: algunos programas (`vim`) preguntan datos a la terminal y tmux ya les contesta. `xterm.dart` también lo hace, y su respuesta aparecería escrita en el shell: la app debe descartar las suyas.
 
-Todas requieren el token de sesión, igual que el resto de la API.
+## 3. API
+
+Todas las rutas requieren el token de sesión, igual que el resto de la API. Los errores siguen el formato del [contrato](contrato-api-fase3.md) §4.
+
+| Ruta | Petición | Respuesta |
+|---|---|---|
+| `POST /terminales` | `{"comando": "...", "ventana": false}`, los dos opcionales | `201 {"id": "3f9a1c02", "ventana": false}`; `ventana` dice si se ha lanzado la ventana en el PC |
+| `GET /terminales` | — | `200 {"terminales": [{"id": "...", "creada": "2026-12-23T20:00:39+01:00"}]}`, de la más antigua a la más nueva |
+| `DELETE /terminales/{id}` | — | `204`; cierra la sesión, lo que se ejecute en ella y su ventana |
+| `WS /ws/terminal/{id}` | Token en la cabecera `Authorization` del *handshake* | Engancha: envía la pantalla con su historial y sigue en vivo |
+
+| Error | Código HTTP | Cuándo |
+|---|---|---|
+| `terminal_desconocida` | 404 | La sesión no existe o ya se cerró |
+| `demasiadas_terminales` | 409 | Ya hay 6 abiertas, el mismo límite que las pestañas de la app |
+| `terminal_fallida` | 500 | tmux no ha podido abrirla |
+| `tmux_no_disponible` | 503 | Falta `tmux` (o `systemd-run`) en el PC |
+
+### Mensajes del WebSocket
+
+| Sentido | Tipo | Contenido |
+|---|---|---|
+| App → agente | Texto | Tamaño: `{"columnas": 50, "filas": 25}`. Obligatorio como primer mensaje; después, en cada cambio |
+| App → agente | Binario | Lo que se teclea |
+| Agente → app | Binario | La salida. Un carácter UTF-8 puede llegar partido entre dos mensajes |
+
+| Código de cierre | Motivo | Qué debe hacer la app |
+|---|---|---|
+| 4000 | `terminal_cerrada`: `exit`, `DELETE` o ventana del PC cerrada | Cerrar la pestaña |
+| 4001 | El código de sesión del contrato (`no_autenticado`, `sesion_caducada`, `desemparejado`) | Lo mismo que con un 401 |
+| 1008 | `mensaje_invalido` | Es un error de la app |
+| 1012 y cualquier otro corte | El agente se reinicia o se perdió la red | Reengancharse: la sesión sigue |
+
+El agente revisa cada 5 s que la sesión del usuario siga siendo válida: «Cerrar todas las sesiones» corta también las terminales ya enganchadas, sin cerrarlas. Uvicorn envía un *ping* cada 20 s y corta si no hay respuesta en otros 20 s; ese *ping* evita además que el túnel iroh corte una terminal quieta (`idle_timeout`, 60 s).
 
 ## 4. Ciclo de vida
 
@@ -42,14 +70,15 @@ Todas requieren el token de sesión, igual que el resto de la API.
 |---|---|
 | La app se abre sin sesiones activas | Muestra una **terminal vacía**; no se crea nada en el PC |
 | El usuario toca la terminal o pulsa la primera tecla, sin sesión activa | La app pide crear una sesión (sin orden) y guarda las teclas hasta estar enganchada (siguiente fila) |
-| La app pide crear una sesión | El agente crea la sesión de tmux, envía el comando (si lo hay) y abre la ventana en el PC (si hay sesión gráfica) |
+| La app pide crear una sesión | El agente crea la sesión de tmux, envía el comando (si lo hay) y abre la ventana en el PC (si la app la pide y hay sesión gráfica) |
 | La app se cierra, va a segundo plano, se limpia de recientes o pierde red | **Nada**: la sesión sigue |
 | La app vuelve a abrirse | Se reengancha a la sesión y recibe el historial |
 | El usuario escribe `exit` (o Ctrl+D) | El shell termina; la sesión se cierra; se cierran la ventana del PC y la de la app |
 | El usuario cierra la ventana **en la app** | La app envía `DELETE`; el agente cierra la sesión y la ventana del PC |
-| El usuario cierra la ventana **en el PC** | **La sesión termina** (decisión del 14/10/2026). Ver los prototipos pendientes |
+| El usuario cierra la ventana **en el PC** | **La sesión termina** (decisión del 14/10/2026). Si lo que termina es el escritorio, la sesión sigue |
 | Pasa el tiempo sin clientes | **Nada**: no hay caducidad por inactividad |
-| Se reinicia el agente | **Depende de dónde arranque tmux** (por verificar): por defecto systemd termina todos los procesos del servicio, incluido un tmux lanzado por el agente. Para que sobrevivan, tmux debe arrancar fuera del grupo del servicio (por ejemplo con `systemd-run --user`) |
+| Se reinicia el agente | **Nada**: tmux arranca con `systemd-run --user --scope`, fuera del grupo de `sysmote.service`. Probado con unidades temporales (reinicio y `kill -9`) y con `kill -9` al agente real |
+| Se cierra la sesión del usuario en el PC | **Sin probar.** Sin *linger*, systemd debería terminar también las sesiones de tmux |
 
 No hay un comando `close`: `exit` y cerrar la ventana en la app bastan.
 
@@ -82,7 +111,7 @@ Qué implica:
 
 | Requisito | Para qué | Si falta |
 |---|---|---|
-| `tmux` | Sesiones persistentes | La terminal funciona **ligada a la conexión** (se corta al desconectar), con un aviso visible |
+| `tmux` 3.2 o posterior | Sesiones persistentes. La 3.2, según su registro de cambios, añade `ignore-size`, que usa la ventana del PC | No hay terminal: el agente responde `tmux_no_disponible` y la app debe avisar |
 | Sesión gráfica iniciada y variables `WAYLAND_DISPLAY`/`DISPLAY` | Abrir la ventana del PC | La sesión funciona igual, solo en la app |
 | Un emulador de terminal | La ventana del PC | Igual que arriba |
 
@@ -90,40 +119,39 @@ Qué implica:
 
 ## 7. Qué terminal se abre
 
-Orden de búsqueda: valor `terminal` de `config.toml` → variable `$TERMINAL` → `xdg-terminal-exec` → lista conocida (kitty, Konsole, Alacritty, foot, GNOME Terminal…).
+Orden de búsqueda: variable `$TERMINAL`, si es una de la tabla → la primera instalada, en el orden de la tabla. Ni el valor `terminal` de `config.toml` ni `xdg-terminal-exec`, previstos en el diseño inicial, están implementados.
 
-Cada emulador pasa el comando a ejecutar de forma distinta. Hace falta una tabla «emulador → cómo lanzarlo»:
+| Emulador | Cómo ejecuta un comando | Comprobado |
+|---|---|---|
+| kitty | `kitty -o confirm_os_window_close=0 <orden>` | Probado (0.51.1) |
+| Konsole | `konsole --nofork -e <orden>` | Solo en su [manual](https://invent.kde.org/utilities/konsole/-/blob/master/doc/manual/index.docbook) (KDE Gear 24.05) |
+| Alacritty | `alacritty -e <orden>` | Solo en su [manual](https://alacritty.org/cmd-alacritty.html) |
+| foot | `foot <orden>` | Solo en su [manual](https://man.archlinux.org/man/foot.1.en) (1.29.0) |
+| GNOME Terminal | `gnome-terminal --wait -- <orden>` | Solo en su [manual](https://man.archlinux.org/man/gnome-terminal.1.en) (3.60.0) |
 
-| Emulador | Cómo ejecuta un comando |
-|---|---|
-| kitty | **Por verificar** |
-| Konsole | **Por verificar** |
-| Alacritty | **Por verificar** |
-| GNOME Terminal | **Por verificar** |
-| foot | **Por verificar** |
+Manuales consultados el 23/12/2026.
+
+La ventana es una unidad temporal de systemd (`systemd-run --user`): así recibe las variables de la sesión gráfica actual aunque el agente arrancara antes que ella. Al terminar, systemd ejecuta `sysmote.cierre_ventana`, que cierra la sesión solo si la ventana terminó bien y el escritorio sigue respondiendo. El emulador tiene que seguir en marcha mientras su ventana esté abierta: uno que se desvincule al arrancar cerraría la sesión enseguida.
 
 ## 8. Límites conocidos
 
-- **Un solo tamaño:** la terminal tiene una única cuadrícula de filas y columnas. Si hay dos clientes (móvil estrecho y ventana ancha), el tamaño lo dicta el último activo y el otro se ve con bordes o recortado.
-- **Historial limitado** por el tamaño del buffer de tmux y por lo que se pida al reenganchar.
-- **Reinicio del agente:** que las sesiones sobrevivan no está garantizado por defecto (ver sección 4).
+- **Un solo tamaño:** la terminal tiene una única cuadrícula de filas y columnas. Manda el móvil: la ventana del PC no influye mientras esté enganchado y, cuando sale, recupera su tamaño.
+- **Historial limitado** a 10 000 líneas por sesión.
 - **Dependencia del sistema:** tmux. Ver la evolución a largo plazo (sección 11).
-- **Una ventana del PC por sesión.** Con varias pestañas en la app (sección 10, ya implementadas en la app), cada una tiene su propia ventana.
+- **Una ventana del PC por sesión, como mucho.** Con varias pestañas en la app (sección 10, ya implementadas en la app), cada una puede tener la suya.
 
 ## 9. Pendientes
 
-### Prototipos antes de implementar (fase 5)
+### Prototipos (hechos el 23/12/2026)
 
-1. **Cierre de la sesión al cerrar la ventana del PC.** Por defecto, cerrar la ventana solo desengancha el cliente. Dos opciones: un gancho de tmux o que el agente vigile el proceso de la ventana (algunos emuladores se desvinculan y su PID no es fiable). El gancho debe distinguir la ventana del PC del cliente interno del agente.
-2. **Historial sin duplicados:** recuperar lo acumulado y engancharse en vivo sin repetir líneas.
-3. **Abrir la ventana** en kitty y en Konsole, con la sesión gráfica de KDE Plasma, y completar la tabla de la sección 7.
-4. **Versión mínima de tmux** necesaria para las opciones usadas.
-5. **Supervivencia al reinicio del agente:** comprobar que un tmux lanzado fuera del grupo del servicio sigue vivo cuando systemd reinicia `sysmote.service`, y que el agente se vuelve a enganchar.
+1. **Cierre al cerrar la ventana del PC:** resuelto con la unidad de systemd de la ventana (sección 7). Un gancho de tmux también sirve, pero no distingue la caída del escritorio.
+2. **Historial sin duplicados:** resuelto con el modo control (sección 2).
+3. **Ventana:** probada con kitty. **Falta Konsole**, que no está instalado en el PC de pruebas.
+4. **Versión mínima de tmux:** 3.2, según el registro de cambios; solo se ha ejecutado la 3.8a.
+5. **Supervivencia al reinicio del agente:** resuelta con `systemd-run --user --scope`.
 
 ### Decisiones abiertas
 
-- Límite de sesiones simultáneas y tamaño del historial.
-- *Keepalive*: intervalo y tiempo de espera.
 - **Qué cuenta como disparador:** el toque sobre la terminal vacía y cualquier tecla que genere entrada (letras, Intro, Tab, flechas, Esc) deberían contar; los modificadores solos (CTRL, ALT) y el botón de ocultar teclado, no. Confirmar que un toque de scroll accidental no dispara la creación.
 - **Texto exacto del mensaje genérico** y del aviso de que se abrirá una ventana en el PC.
 - **Indicador de carga** mientras se crea la sesión (spinner, mensaje «Abriendo terminal…») y cuánto tiempo se guardan las teclas si la creación tarda más de lo normal o falla.

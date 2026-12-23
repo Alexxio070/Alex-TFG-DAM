@@ -140,6 +140,9 @@ muestra "Sin tablas todavía.". Cuando se implemente:
   segundo mientras la subpestaña está visible, y al cambiar de subpestaña.
 
 ### Historial de comandos de terminal
+
+> **Sin implementar (23/12/2026).** El agente no guarda ni registra nada de lo que se teclea en la terminal, porque ahí se escriben también contraseñas (por ejemplo, la de `sudo`). Lo que sigue es el diseño anterior, pendiente de decidir si se descarta.
+
 - El agente solo ve las teclas que la app manda por el WebSocket de la terminal (fase 5); lo
   escrito directamente en la ventana del PC no pasa por el agente y no se registra (una captura
   completa necesitaría integración de shell con OSC 133, descartada del TFG — ver

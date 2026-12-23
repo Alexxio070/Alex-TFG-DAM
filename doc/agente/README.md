@@ -12,7 +12,7 @@ El **agente** es el programa que corre en el PC Linux del usuario y hace todo el
 | Ejecución | Servicio de usuario de systemd (nunca root ni sudo) |
 | Datos | SQLite con patrón repository, sin ORM (`schema.sql`) |
 | Sistema | `psutil` (métricas), `dbus-fast` (systemd-logind) |
-| Terminal | **tmux** para las sesiones y PTY de la biblioteca estándar para el cliente interno |
+| Terminal | **tmux** (3.2 o posterior) para las sesiones, con su modo control para el enganche en vivo |
 | Acceso desde fuera | iroh (P2P, sin VPN ni abrir puertos) |
 
 Fuente de verdad del stack: `CLAUDE.md` y `../documentos-generales-del-proyecto/02-necesidades-tecnologicas.md`.
@@ -42,6 +42,6 @@ Para no duplicar, el resto del diseño del agente sigue en los documentos genera
 
 ## Implementación actual
 
-- **API:** las rutas de seguridad están en el contrato de la fase 3 ([`contrato-api-fase3.md`](contrato-api-fase3.md)), y `GET /metrics` exige sesión. `/docs` está desactivado. El resto de rutas son diseño en `01-memoria-tecnica.md` §3, sin implementar.
+- **API:** las rutas de seguridad están en el contrato de la fase 3 ([`contrato-api-fase3.md`](contrato-api-fase3.md)), y `GET /metrics` exige sesión. `/docs` está desactivado. Las rutas de la terminal están en [`terminal-sesiones-tmux.md`](terminal-sesiones-tmux.md) §3. El resto de rutas son diseño en `01-memoria-tecnica.md` §3, sin implementar.
 - **Servicio:** `sysmote serve` y la subpestaña Servicio, descritos en [`estructura.md`](estructura.md) y [`tui.md`](tui.md).
 - **Seguridad:** descrita en [`estructura.md`](estructura.md) y [`tui.md`](tui.md); las tablas, en `agent/sysmote/schema.sql`. Cada archivo del código empieza con un comentario que explica su papel.
