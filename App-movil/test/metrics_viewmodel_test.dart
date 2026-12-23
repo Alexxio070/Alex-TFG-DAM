@@ -14,9 +14,11 @@ import 'fakes/in_memory_token_storage.dart';
 
 class _FlakyMetricsRepository implements MetricsRepository {
   bool shouldFail = true;
+  int infoCalls = 0;
 
   @override
   Future<MachineInfo> loadInfo() async {
+    infoCalls++;
     if (shouldFail) throw AgentUnavailableException('No se pudo conectar con el agente');
     return const MachineInfo(ramTotalGb: 16, partitions: []);
   }
@@ -100,6 +102,39 @@ void main() {
 
     expect(vm.error, isNull);
     expect(vm.ready, isTrue);
+  });
+
+  testWidgets('si falla la primera carga, se recupera sola', (tester) async {
+    final repository = _FlakyMetricsRepository();
+    final vm = MetricsViewModel(repository, _auth());
+
+    vm.start();
+    await tester.pump();
+    repository.shouldFail = false;
+    await tester.pump(const Duration(seconds: 1));
+
+    expect(vm.error, isNull);
+    expect(vm.ready, isTrue);
+    vm.dispose();
+  });
+
+  testWidgets('el error sigue a la vista mientras reintenta y al parar deja de pedir', (
+    tester,
+  ) async {
+    final repository = _FlakyMetricsRepository();
+    final vm = MetricsViewModel(repository, _auth());
+
+    vm.start();
+    await tester.pump(const Duration(seconds: 2));
+    expect(vm.error, 'No se pudo conectar con el agente');
+    expect(repository.infoCalls, greaterThan(1));
+
+    vm.stop();
+    final calls = repository.infoCalls;
+    await tester.pump(const Duration(seconds: 5));
+
+    expect(repository.infoCalls, calls);
+    vm.dispose();
   });
 
   test('salir y volver rápido no deja dos suscripciones a watch()', () async {

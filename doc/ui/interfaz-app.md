@@ -1,18 +1,18 @@
 # Diseño final de la interfaz
 
-> **Estado: definitivo.** Refleja el código real de `App-movil/lib/`, verificado leyendo cada pantalla el 20/10/2026; Métricas y la conexión de Ajustes, revisadas de nuevo el 14/11/2026; login y huella del certificado, el 18/11/2026. Sustituye a [`historico/ui-v1/design.md`](historico/ui-v1/design.md) y [`historico/ui-v2/design.md`](historico/ui-v2/design.md) como referencia de diseño; esos dos documentos se conservan como **historial** de cómo se llegó hasta aquí (el prototipo inicial y la primera especificación de Notas).
+> **Estado: definitivo.** Refleja el código real de `App-movil/lib/`, verificado leyendo cada pantalla el 20/10/2026; Métricas y la conexión de Ajustes, revisadas de nuevo el 14/11/2026; login y huella del certificado, el 18/11/2026; Inicio, el 23/12/2026. Sustituye a [`historico/ui-v1/design.md`](historico/ui-v1/design.md) y [`historico/ui-v2/design.md`](historico/ui-v2/design.md) como referencia de diseño; esos dos documentos se conservan como **historial** de cómo se llegó hasta aquí (el prototipo inicial y la primera especificación de Notas).
 
 ## 0. Cómo leer este documento
 
 - Cada pantalla se describe tal como está implementada hoy, no como se planeó. Donde el código y un diseño anterior discrepaban, gana el código, y se anota el porqué.
-- **Qué es simulado y qué no:** Inicio, Terminal y Notas siguen con repositorios `Fake...` en memoria (sección 8), porque esa parte del agente aún no existe. **Métricas, el login y Ajustes ya hablan con implementaciones reales:** por HTTPS (con la huella del certificado fijada) o por un túnel iroh, según el modo de Ajustes (ver secciones 4, 7 bis y 8), y `SharedPreferencesSettingsRepository` guarda los ajustes en el móvil.
+- **Qué es simulado y qué no:** Notas sigue con un repositorio `Fake...` en memoria (sección 8), porque esa parte del agente aún no existe. **Inicio, Métricas, Terminal, el login y Ajustes ya hablan con implementaciones reales:** por HTTPS (con la huella del certificado fijada) o por un túnel iroh, según el modo de Ajustes (ver secciones 3, 4, 7 bis y 8), y `SharedPreferencesSettingsRepository` guarda los ajustes en el móvil.
 - **Login (fase 3):** sin sesión, la app solo muestra `LoginView` (sección 7 bis); `ShellView` y todas las secciones solo aparecen con una sesión abierta.
-- El diseño de la terminal del agente (sesiones con tmux) vive en [`../agente/terminal-sesiones-tmux.md`](../agente/terminal-sesiones-tmux.md) y **no está implementado en la app** (la sesión real y la ventana del PC son del agente, que todavía no tiene esa parte); la terminal vacía y las pestañas sí están implementadas sobre una maqueta sin agente. La sección 5 describe lo que hay hoy.
+- Las sesiones de terminal son del agente (tmux): su diseño y su API están en [`../terminal/`](../terminal/README.md). La sección 5 describe lo que hace la app con ellas.
 
 ## 1. Estructura general
 
 - Pantalla base: `Scaffold` con `AppBar` propia arriba, cuerpo con la sección activa debajo, y el drawer y su scrim superpuestos en un `Stack`.
-- **AppBar:** 64 dp + el margen superior del sistema, fondo `surface`, borde inferior 1 dp `border`. Botón de menú 44×44, título 18 sp/700, `letterSpacing -0.18`.
+- **AppBar:** 64 dp + el margen superior del sistema, fondo `surface`, borde inferior 1 dp `border`. Botón de menú 44×44, título 18 sp/700, `letterSpacing -0.18`. En Inicio hay además un icono a la derecha que abre el historial de macros.
 - **Drawer** (`AppDrawer`, 280 dp de ancho, fondo `surface`, sombra lateral):
   - Se abre con el botón de menú, **o arrastrando desde una franja de 24 dp en el borde izquierdo**, y se cierra arrastrando hacia la izquierda (sobre el drawer o el scrim) o tocando el scrim. El panel sigue al dedo; al soltar, se completa la apertura o el cierre según la posición (>50 %) o la velocidad (>365 dp/s, con `AnimationController.fling`).
   - Animación de 280 ms, curva `Cubic(0.2, 0.8, 0.2, 1)`; el scrim (negro al 45 %) se desvanece en los primeros 240 ms.
@@ -43,6 +43,10 @@ Antes de este ajuste, el contraste del acento en oscuro rondaba 2:1–3:1 (hasta
 
 ## 3. Inicio — cuadrícula de macros
 
+Las macros se guardan y se ejecutan en el agente (allí se llaman acciones rápidas); su funcionamiento está en [`../terminal/05-acciones-rapidas.md`](../terminal/05-acciones-rapidas.md).
+
+**Carga:** indicador mientras llega la cuadrícula. Si falla, el motivo y «Reintentar». Sin macros, el texto «Pulsa «+» para guardar un comando y ejecutarlo en tu PC con un toque». Los cambios se ven al momento; si el agente rechaza uno, se avisa y se recupera lo guardado.
+
 **Modelo:** `Macro { id, label, command, kind: volume|lock|moon|bolt, confirm }`, `Folder { id, name, color, children: [Macro] }`.
 
 **Geometría** (`MacroGrid`): 2 columnas, separación 18 dp, margen lateral 20 dp, margen superior 24 dp. La altura de la zona de la cuadrícula es proporcional al alto disponible (misma proporción que el diseño original, 576/780). El tamaño de cada ficha se calcula a partir del ancho real del móvil. Scroll vertical solo si hay más de 6 elementos. Radio de las fichas: 24.
@@ -55,9 +59,9 @@ Antes de este ajuste, el contraste del acento en oscuro rondaba 2:1–3:1 (hasta
 |---|---|
 | Mantener pulsado | 420 ms levanta el elemento (si antes se mueve más de 8 px, se interpreta como scroll) |
 | Soltar sobre otro hueco | Reordena con animación de 220 ms |
-| Soltar una macro sobre el centro de otra (±52 dp) | Crea una carpeta «Carpeta» con las dos |
+| Soltar una macro sobre el centro de otra (±52 dp) | Crea una carpeta «Carpeta» con las dos («Carpeta 2»… si el nombre ya existe) |
 | Soltar una macro sobre una carpeta | La añade a la carpeta |
-| Mantener una carpeta 1500 ms en total (1080 ms tras el levantamiento) | Cancela el arrastre y abre la edición (nombre + 6 colores) |
+| Mantener 1500 ms en total sin mover (1080 ms tras el levantamiento) | Cancela el arrastre y abre la ficha de la macro, o la edición de la carpeta (nombre + 6 colores) |
 | Arrastrar a la papelera (radio 52 dp, centrada abajo) | Elimina el elemento; con una carpeta **que tiene macros**, antes pregunta «¿Qué hacer con «nombre»?» (mover los macros a Sin grupo / cancelar / borrar carpeta y contenido). Una carpeta vacía se borra directamente |
 | Cerca del borde superior/inferior de la cuadrícula (50 px) | Autoscroll |
 
@@ -65,14 +69,29 @@ Antes de este ajuste, el contraste del acento en oscuro rondaba 2:1–3:1 (hasta
 
 **Diálogo «Nueva macro»:**
 - Nombre: obligatorio, **máximo 50 caracteres**, y **no puede coincidir** (sin distinguir mayúsculas) con el nombre de otra macro o carpeta ya existente en el nivel superior de la cuadrícula. Mensaje de error bajo el campo.
-- Comando: monoespaciado, sin autocorrección.
+- Comando: monoespaciado, sin autocorrección. Si parece que apaga o reinicia el PC, debajo aparece un aviso.
 - **Icono:** fila de 4 opciones (volumen, candado, luna, rayo — las mismas que usan las macros), con la seleccionada resaltada; por defecto, rayo.
 - Interruptor «Pedir confirmación».
 - «Crear» deshabilitado hasta que nombre, comando e icono sean válidos.
 
-**Ejecución:** aviso inferior oscuro (`Ejecutando «nombre»` + `$ comando`), 2,2 s, con vibración ligera (`HapticFeedback.lightImpact`). Si la macro pide confirmación, antes se muestra el diálogo «¿Ejecutar «nombre»?» con el comando.
+**Ejecución:** vibración ligera (`HapticFeedback.lightImpact`) y aviso inferior oscuro (2,8 s). Medio segundo después de lanzarla:
 
-**Carpeta:** tocarla abre un diálogo con sus macros en cuadrícula de 2 columnas, que se ejecutan igual al tocarlas.
+| Cómo va la macro | Qué hace la app |
+|---|---|
+| Ha terminado bien y ha escrito algo | Se queda en Inicio y abre una hoja con el nombre, «Correcta», la duración y la salida |
+| Ha terminado bien sin escribir nada | Avisa: «nombre» ha terminado |
+| Sigue en marcha | Abre su terminal; al terminar bien, la terminal se cierra y sale la misma hoja |
+| Ha fallado | Abre su terminal, con el error a la vista |
+
+Si la macro pide confirmación, o su comando parece apagar o reiniciar el PC, antes se muestra el diálogo «¿Ejecutar «nombre»?» con el comando y, en el segundo caso, el aviso de que no se podrá encender desde el móvil.
+
+**Carpeta:** tocarla abre un diálogo con sus macros en cuadrícula de 2 columnas, que se ejecutan igual al tocarlas; mantener pulsada una abre su ficha.
+
+**Ficha** («Editar macro», pantalla completa): los mismos campos que al crearla, «Ver historial», «Eliminar» (con confirmación; borra también su historial) y «Guardar». Al salir sin guardar se descartan los cambios.
+
+**Historial:** el de todas las macros se abre con el icono de Inicio, y el de una, desde su ficha. Cada tarjeta muestra el nombre, el estado (En curso, Correcta, Error, Cancelada o Interrumpida), el comando y la fecha. Al tocarla se ven el código de error, el inicio, el fin y la salida, y se puede borrar. «Vaciar historial» pide confirmación.
+
+**Salida de un comando:** fondo de terminal, seleccionable y sin partir las líneas, que se desplazan a los lados. Si es larga, avisa de que solo se guarda el final.
 
 ## 4. Métricas
 
@@ -87,34 +106,38 @@ Lista con scroll (`ListView`, padding 16/16/16/32+margen inferior del sistema) c
 
 **Datos:** en modo local, `HttpMetricsRepository` pide `GET https://<dirección>/metrics` al agente, con la huella del certificado fijada y el token de sesión como `Bearer`; en modo iroh, `IrohMetricsRepository` envía la misma petición, también con el token, por un túnel iroh (ver `doc/iroh/`). Un `401` del agente no se muestra como fallo de conexión: sin sesión (`no_autenticado`) o con la sesión caducada (`sesion_caducada`) vuelve a la bienvenida, cada caso con su popup y, si el agente avisa de que ya no está emparejado (`desemparejado`), se olvida además la dirección, la huella y el identificador iroh. `ConnectionModeMetricsRepository` elige uno u otro según el modo de conexión de Ajustes, y lo reevalúa en cada llamada (ver sección 8). Las particiones (`DiskCard`) se leen una vez al abrir la app (`loadInfo()`), no en cada segundo junto con las gráficas: si cambian mientras la app está abierta, no se reflejan hasta reabrirla (simplificación asumida, no un error).
 
-**Estados de la pantalla.** Mientras llegan los primeros datos, muestra un indicador con **«Conectando con el agente…»**. Si el agente no responde (tras 3 s de espera, o con cualquier otro fallo de conexión) y todavía no había datos, la pantalla muestra un aviso centrado, **«No se puede conectar con el agente»**, más el detalle del error y un botón **«Reintentar»** (`MetricsViewModel.retry()`). Si la conexión se pierde con los datos ya cargados, las tarjetas conservan los últimos valores y encima aparece el aviso **«Conexión perdida. Reintentando…»** con el detalle del error; no lleva botón, porque el sondeo sigue pidiendo una muestra cada segundo, y el aviso desaparece solo cuando vuelve a llegar una. Si el agente responde sin ninguna partición, la tarjeta de disco se sustituye por **«El agente no ha encontrado ninguna partición»** y el resto de tarjetas se muestra con normalidad. El sondeo se pausa al salir de la pantalla de Métricas o al pasar la app a segundo plano (`AppLifecycleListener`), y se reanuda al volver, para no seguir pidiendo datos al agente sin necesidad.
+**Estados de la pantalla.** Mientras llegan los primeros datos, muestra un indicador con **«Conectando con el agente…»**. Si el agente no responde (tras 3 s de espera, o con cualquier otro fallo de conexión) y todavía no había datos, la pantalla muestra un aviso centrado, **«No se puede conectar con el agente»**, más el detalle del error y un botón **«Reintentar»** (`MetricsViewModel.retry()`); además, la carga se reintenta sola cada segundo. Si la conexión se pierde con los datos ya cargados, las tarjetas conservan los últimos valores y encima aparece el aviso **«Conexión perdida. Reintentando…»** con el detalle del error; no lleva botón, porque el sondeo sigue pidiendo una muestra cada segundo, y el aviso desaparece solo cuando vuelve a llegar una. Si el agente responde sin ninguna partición, la tarjeta de disco se sustituye por **«El agente no ha encontrado ninguna partición»** y el resto de tarjetas se muestra con normalidad. El sondeo se pausa al salir de la pantalla de Métricas o al pasar la app a segundo plano (`AppLifecycleListener`), y se reanuda al volver, para no seguir pidiendo datos al agente sin necesidad.
 
 ## 5. Terminal
 
-**Dos niveles de estado.** `TerminalTabsViewModel` gestiona la lista de pestañas (cada una, un `TerminalViewModel` independiente con su propio `Terminal` de `xterm.dart` y su propio `TerminalRepository`); cada `TerminalViewModel` tiene su ciclo de vida (`TerminalSessionState`: `empty`, `creating`, `ready`). Aplica el diseño de `doc/agente/terminal-sesiones-tmux.md` §4 y §10 sobre un `FakeTerminalRepository` por pestaña (maqueta sin agente: no hay ventana del PC ni medidas reales de latencia).
+**Dos niveles de estado.** `TerminalTabsViewModel` gestiona la lista de pestañas (cada una, un `TerminalViewModel` independiente con su propio `Terminal` de `xterm.dart`, enganchado a una sesión del agente); cada `TerminalViewModel` tiene su ciclo de vida (`TerminalSessionState`: `opening`, `ready`, `reconnecting`, `closed`). Los detalles del enganche están en [`xterm-dart.md`](xterm-dart.md).
+
+**Al entrar en la sección** se piden al agente las terminales que siguen abiertas («Buscando terminales abiertas…») y cada una se recupera como una pestaña. Si el agente no responde no se avisa: al tocar para abrir una terminal se vuelve a intentar, y solo se crea una nueva si no había ninguna.
 
 **Sin pestañas** (lista vacía): pantalla completa con el aviso **«Toca para abrir una terminal en tu PC»**, centrado, sin barra de pestañas. Dispara la creación de la primera pestaña el primer toque sobre esa zona, o la primera tecla que no sea un modificador solo (CTRL, ALT, SHIFT, META).
 
 **Con una o más pestañas:** barra de pestañas (`TerminalTabsBar`, 44 dp de alto, fondo `#15171A`, borde inferior `#2B2F34`, mismo lenguaje visual que `ExtraKeysBar`) encima de la terminal activa:
 - Cada pestaña es un chip con su título y un icono «×» para cerrarla; la activa se resalta con fondo `#0D0F12`.
-- **Título:** «Terminal 1», «Terminal 2»… (numeración secuencial, no reutilizada, no renombrable en esta versión — no hay nada de qué deducir un nombre, porque una pestaña nueva no empieza con ningún comando).
+- **Título:** «Terminal 1», «Terminal 2»… (numeración secuencial, no reutilizada, no renombrable en esta versión). La terminal de una macro lleva el nombre de la macro y, al terminar, avisa.
 - Botón **«+»** al final de la barra: crea una pestaña nueva y **la deja creándose de inmediato** (sin pasar por su propio aviso «Toca para…»: pulsar «+» ya es la acción explícita de abrir una terminal).
-- **Cerrar una pestaña (×) pide confirmación** («¿Cerrar esta pestaña?» / Cancelar / Cerrar) — se cierra igual tanto si hay algo en marcha como si no, porque la maqueta no puede saber si hay un proceso en primer plano (es del agente, «por verificar» en `terminal-sesiones-tmux.md`).
-- **Escribir `exit` o Ctrl+D con la línea vacía cierra esa pestaña sola, sin confirmación** (ya es una acción explícita del usuario, a diferencia de tocar «×»).
-- **Límite: 6 pestañas.** Al llegar al límite, «+» muestra el aviso «No caben más pestañas» (1,6 s), igual que el límite de macros en Inicio.
+- **Cerrar una pestaña (×) pide confirmación** («¿Cerrar esta pestaña?» / Cancelar / Cerrar) — se cierra igual tanto si hay algo en marcha como si no, porque la app no sabe si hay un proceso en primer plano. Si el agente no confirma el cierre, la pestaña se queda y avisa («No se pudo cerrar la terminal»), para no dejar en el PC una sesión olvidada.
+- **Escribir `exit` o Ctrl+D con la línea vacía, o cerrar su ventana en el PC, cierra esa pestaña sola, sin confirmación** (ya es una acción explícita del usuario, a diferencia de tocar «×»).
+- **Límite: 6 pestañas.** Al llegar al límite, «+» muestra el aviso «No caben más pestañas» (4 s). El agente tiene el mismo límite.
 - Cerrar la última pestaña (por «×» o por `exit`) vuelve a la pantalla sin pestañas.
-- **Cambiar de pestaña no corta nada:** todas las pestañas siguen su curso (en la maqueta, su shell simulado) estén o no en pantalla; no hay indicador de actividad en segundo plano en esta versión.
-- **No se restaura ninguna pestaña al reabrir la app** (es una maqueta: ninguna sesión sobrevive a cerrarla).
+- **Cambiar de pestaña no corta nada:** todas siguen su curso en el PC, estén o no en pantalla; no hay indicador de actividad en segundo plano en esta versión.
+- **Cerrar la app, perder la red o cerrar la sesión de usuario no cierra las terminales:** siguen en el PC y se recuperan al volver.
+- **Si no se puede crear una terminal** (sin conexión, sin tmux en el PC, agente antiguo), la pestaña se quita y se avisa del motivo durante 4 s.
 
-**Dentro de cada pestaña** (`creating`/`ready`):
-- **`creating`:** la terminal real ya está montada y enfocada por debajo (para no perder lo que se teclee con un teclado físico, que se guarda en cola y se envía en orden al quedar lista), pero se superpone un indicador con el texto **«Abriendo terminal…»**. En la maqueta, el retraso es un `Future.delayed` fijo de 600 ms.
-- **`ready`:** `xterm.dart` (`TerminalView`) sobre el `Terminal` del `TerminalViewModel`, con el shell simulado del repositorio de esa pestaña.
+**Dentro de cada pestaña:**
+- **`opening`:** la terminal ya está montada y enfocada por debajo (para no perder lo que se teclee, que se guarda en cola y se envía en orden al quedar lista), pero se superpone un indicador con el texto **«Abriendo terminal…»**.
+- **`ready`:** `xterm.dart` (`TerminalView`) sobre el `Terminal` del `TerminalViewModel`, con hasta 10 000 líneas de historial.
+- **`reconnecting`:** se conserva la última pantalla con el aviso **«Reconectando…»**. Lo que se teclee mientras tanto se descarta.
 - **Fuente: la del sistema** (decisión del 15/10/2026). No se pasa `fontFamily`, así que se usa el valor por defecto del paquete, `'monospace'`, que en Android resuelve a la fuente del dispositivo. Se descartan tanto JetBrains Mono como una Nerd Font.
-  - **Conflicto con el espejo de la sesión** (cuando exista el agente): la ventana del PC y la app mostrarán el mismo contenido, pero no el mismo aspecto — la ventana del PC usa la fuente que tenga el usuario ahí (posiblemente una Nerd Font, con iconos de prompts como Starship), y la app la fuente del sistema Android. Discrepancia visual aceptada, documentada en `xterm-dart.md`.
+  - **Conflicto con el espejo de la sesión:** la ventana del PC y la app muestran el mismo contenido, pero no el mismo aspecto — la ventana del PC usa la fuente que tenga el usuario ahí (posiblemente una Nerd Font, con iconos de prompts como Starship), y la app la fuente del sistema Android. Discrepancia visual aceptada, documentada en `xterm-dart.md`.
 - **Cursor sin parpadeo** (decisión del 15/10/2026: se descarta implementarlo).
 - Fila de teclas extra (`ExtraKeysBar`, 44 dp de alto, solo visible con el teclado abierto en `ready`): ESC, TAB, CTRL y ALT (se quedan pulsadas y afectan a la siguiente tecla: CTRL+letra manda el código de control, ALT antepone `ESC`), `-`, `/`, ↑/↓ (historial) y ocultar teclado.
 - Tamaño de fuente configurable en Ajustes (10–22, por defecto 13).
-- **Simplificaciones de la maqueta:** el disparador por tecla física solo abre la sesión, sin reconstruir qué carácter era (un `KeyEvent` crudo no equivale de forma fiable a texto de IME); en un móvil sin teclado físico el toque es el disparador real. No verificado en emulador si el teclado en pantalla pierde pulsaciones durante los 600 ms de `creating`.
+- **Disparador por tecla física:** solo abre la sesión, sin reconstruir qué carácter era (un `KeyEvent` crudo no equivale de forma fiable a texto de IME); en un móvil sin teclado físico el toque es el disparador real. No verificado en un móvil si el teclado en pantalla pierde pulsaciones durante `opening`.
 
 ## 6. Notas
 
@@ -136,6 +159,8 @@ Lista de grupos (`SettingsGroup`, radio 20, cabecera 13 sp `muted`), cada fila c
 | Métricas | Alerta de temperatura | Interruptor |
 | Métricas | Límite (si la alerta está activa) | Stepper 60–95 °C, pasos de 5 |
 | Terminal | Tamaño de fuente | Stepper 10–22, con vista previa (misma fuente que la terminal real) |
+| Terminal | Ventana en el PC | Interruptor, desactivado por defecto: cada terminal nueva abre también una ventana en el escritorio |
+| Macros | Notificar al terminar | Interruptor, desactivado por defecto. Se guarda, pero la app aún no envía notificaciones (fase 6) |
 | Apariencia | Tema | Segmentado Claro / Oscuro |
 | Apariencia | Color de acento | Botón que abre una hoja inferior con los 6 colores |
 | Dispositivo | Modo de conexión | Segmentado Local / iroh (`ConnectionFields`) |
@@ -212,14 +237,14 @@ La comprobación empieza por el token guardado: si el agente lo acepta, la app e
 
 | Repositorio | Implementación `Fake...` |
 |---|---|
-| `MacroRepository` | 4 macros de ejemplo en memoria; `run()` no hace nada |
-| `TerminalRepository` | Shell simulado con `help`, `ls`, `pwd`, `whoami`, `uname`, `date`, `echo`, `clear`, historial con ↑/↓ y `Ctrl+C`/`Ctrl+L` |
 | `NotesRepository` | 3 notas de ejemplo en memoria |
 
-Todos se registran en `main.dart`; para conectar el agente real basta con escribir la implementación nueva y cambiarla ahí. `FakeMetricsRepository` (CPU/RAM aleatorias, temperatura derivada de la CPU, 3 particiones de ejemplo) ya no está en `lib/`: vive en `test/fakes/` y solo lo usan los tests.
+Se registra en `main.dart`; para conectar el agente real basta con escribir la implementación nueva y cambiarla ahí. `FakeMetricsRepository` (CPU/RAM aleatorias, temperatura derivada de la CPU, 3 particiones de ejemplo) ya no está en `lib/`: vive en `test/fakes/` y solo lo usan los tests.
 
 **Repositorios ya no simulados:**
-- `AuthRepository`: `HttpAuthRepository` (HTTPS con la huella del certificado fijada: el cliente no trae ninguna CA y solo acepta el certificado cuyo SHA-256 coincide con la huella guardada) e `IrohAuthRepository` (HTTP crudo por el túnel, sin TLS propio, con el identificador iroh como garantía), elegidos por `ConnectionModeAuthRepository` según el modo de Ajustes; Autenticación y Métricas comparten una única conexión iroh. Probados contra un cliente HTTP simulado y una conexión iroh falsa, y por HTTPS contra el agente real de `feature/agent` (registro, login con sesión activa y su aprobación, `401`, desemparejar y bloqueo por intentos); el camino por iroh con el móvil sigue sin probarse. `FakeAuthRepository` queda para los tests.
+- `MacroRepository`: `AgentMacroRepository`, sobre el mismo `AgentApi` que la terminal. Probado contra el agente real en un Xiaomi Redmi 13C, por red local y por iroh con datos móviles (24/12/2026).
+- `TerminalRepository`: `AgentTerminalRepository`, sobre un `AgentApi` (`HttpAgentApi` o `IrohAgentApi`, según el modo de Ajustes). Los dos usan el cliente HTTP y el WebSocket de Dart; por iroh, sobre un *stream* de la conexión compartida. Probado el 23/12/2026 contra el agente real en un Xiaomi Redmi 13C, por red local y por iroh con datos móviles: `vim`, un comando largo que sigue tras cerrar la app, el corte de red y la ventana en el PC.
+- `AuthRepository`: `HttpAuthRepository` (HTTPS con la huella del certificado fijada: el cliente no trae ninguna CA y solo acepta el certificado cuyo SHA-256 coincide con la huella guardada) e `IrohAuthRepository` (HTTP crudo por el túnel, sin TLS propio, con el identificador iroh como garantía), elegidos por `ConnectionModeAuthRepository` según el modo de Ajustes; Autenticación, Métricas, Terminal y Macros comparten una única conexión iroh. Probados contra un cliente HTTP simulado y una conexión iroh falsa, y por HTTPS contra el agente real de `feature/agent` (registro, login con sesión activa y su aprobación, `401`, desemparejar y bloqueo por intentos), y en el móvil por red local y por iroh con datos móviles (19/11/2026). `FakeAuthRepository` queda para los tests.
 - `SettingsRepository`: `SharedPreferencesSettingsRepository` (persistencia local con `shared_preferences`), además de `InMemorySettingsRepository` para los tests.
 - `MetricsRepository`: `HttpMetricsRepository` (nuevo) pide `GET https://<dirección>/metrics` (ahora con huella fijada y token) al agente real (`feature/agent`, commit `8cf02c2`) y traduce su JSON (`cpu_percent`, `cpu_temp_c`, `ram_used_gb`, `ram_total_gb`, `partitions`) a los modelos de la app. `main.dart` lo envuelve, junto con `IrohMetricsRepository`, en `ConnectionModeMetricsRepository`, que usa uno u otro según el modo de Ajustes. Probado contra un cliente HTTP simulado (`http/testing.dart`) y, ya cerrada la fase 1, por USB con `adb reverse` contra el agente real y con el APK release.
 
@@ -227,5 +252,5 @@ Todos se registran en `main.dart`; para conectar el agente real basta con escrib
 
 Lista completa y actualizada en [`../documentos-generales-del-proyecto/04-plan-de-fases.md`](../documentos-generales-del-proyecto/04-plan-de-fases.md), sección «Pendientes de cada fase» (dentro de «Sueltas y cierres»). El más relevante para esta interfaz:
 
-- Terminal: verificar en el emulador que el teclado en pantalla no pierde pulsaciones durante el retraso de creación de la sesión (intentado el 19/10/2026, sin acceso visual al emulador en esa sesión).
+- Terminal: comprobar en el móvil que el teclado en pantalla no pierde pulsaciones durante el retraso de creación de la sesión (intentado el 19/10/2026, sin acceso visual al emulador en esa sesión).
 - Conexión por USB con `adb reverse`: sin probar. El 19/11/2026 se probaron en un Xiaomi Redmi 13C (Android 15) el registro, el login y las métricas por red local (HTTPS con la huella fijada) y el login completo por iroh con datos móviles.

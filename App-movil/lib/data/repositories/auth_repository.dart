@@ -67,9 +67,12 @@ class TooManyAttemptsException implements Exception {
 
 /// Error del agente que no tiene una excepción propia, con su mensaje.
 class AgentErrorException implements Exception {
-  AgentErrorException(this.message);
+  AgentErrorException(this.message, {this.code});
 
   final String message;
+
+  /// El código `error` de la respuesta, si lo trae.
+  final String? code;
 
   @override
   String toString() => message;

@@ -5,7 +5,9 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/theme/app_tokens.dart';
+import '../../core/widgets/app_icon.dart';
 import '../home/home_view.dart';
+import '../home/run_history_view.dart';
 import '../metrics/metrics_view.dart';
 import '../notes/notes_view.dart';
 import '../settings/settings_view.dart';
@@ -100,7 +102,17 @@ class _ShellViewState extends State<ShellView> with SingleTickerProviderStateMix
             children: [
               Column(
                 children: [
-                  AppTopBar(title: vm.active.label, onIcon: _controller.forward),
+                  AppTopBar(
+                    title: vm.active.label,
+                    onIcon: _controller.forward,
+                    trailing: vm.active == Section.home
+                        ? TopBarButton(
+                            icon: AppIcon.history,
+                            label: 'Historial de macros',
+                            onTap: () => showRunHistory(context),
+                          )
+                        : null,
+                  ),
                   Expanded(
                     child: switch (vm.active) {
                       Section.home => const HomeView(),

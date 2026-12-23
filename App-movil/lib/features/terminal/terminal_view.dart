@@ -54,6 +54,9 @@ class _TerminalViewState extends State<TerminalView> with WidgetsBindingObserver
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) context.read<TerminalTabsViewModel>().restore();
+    });
   }
 
   @override
@@ -72,7 +75,7 @@ class _TerminalViewState extends State<TerminalView> with WidgetsBindingObserver
   }
 
   void _openFirstTab(TerminalTabsViewModel tabs) {
-    tabs.addTab();
+    tabs.openFirst();
     WidgetsBinding.instance.addPostFrameCallback((_) => _focus.requestFocus());
   }
 
@@ -84,7 +87,14 @@ class _TerminalViewState extends State<TerminalView> with WidgetsBindingObserver
     if (tabs.tabs.isEmpty) {
       return ColoredBox(
         color: kTerminalBackground,
-        child: _EmptyState(onTrigger: () => _openFirstTab(tabs)),
+        child: Stack(
+          children: [
+            tabs.restoring
+                ? const _LoadingOverlay('Buscando terminales abiertas…')
+                : _EmptyState(onTrigger: () => _openFirstTab(tabs)),
+            if (tabs.notice case final notice?) _Notice(notice),
+          ],
+        ),
       );
     }
     final vm = tabs.active;
@@ -114,15 +124,12 @@ class _TerminalViewState extends State<TerminalView> with WidgetsBindingObserver
                     textStyle: xterm.TerminalStyle(fontSize: fontSize.toDouble(), height: 1.5),
                   ),
                 ),
-                if (vm.state == TerminalSessionState.creating) const _LoadingOverlay(),
-                if (tabs.showFullToast)
-                  const Align(
-                    alignment: Alignment.bottomCenter,
-                    child: Padding(
-                      padding: EdgeInsets.only(bottom: 24),
-                      child: AppToast(text: 'No caben más pestañas'),
-                    ),
-                  ),
+                if (vm.state == TerminalSessionState.opening)
+                  const _LoadingOverlay('Abriendo terminal…'),
+                if (tabs.notice case final notice?)
+                  _Notice(notice)
+                else if (vm.state == TerminalSessionState.reconnecting)
+                  const _Notice('Reconectando…'),
               ],
             ),
           ),
@@ -179,8 +186,27 @@ class _EmptyState extends StatelessWidget {
   }
 }
 
+class _Notice extends StatelessWidget {
+  const _Notice(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Align(
+      alignment: Alignment.bottomCenter,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+        child: AppToast(text: text),
+      ),
+    );
+  }
+}
+
 class _LoadingOverlay extends StatelessWidget {
-  const _LoadingOverlay();
+  const _LoadingOverlay(this.text);
+
+  final String text;
 
   @override
   Widget build(BuildContext context) {
@@ -192,7 +218,7 @@ class _LoadingOverlay extends StatelessWidget {
           spacing: 12,
           children: [
             CircularProgressIndicator(color: _theme.foreground),
-            Text('Abriendo terminal…', style: TextStyle(fontSize: 13, color: _theme.brightBlack)),
+            Text(text, style: TextStyle(fontSize: 13, color: _theme.brightBlack)),
           ],
         ),
       ),

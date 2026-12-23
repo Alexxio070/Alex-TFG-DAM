@@ -14,6 +14,8 @@ class SettingsData {
     required this.tempAlert,
     required this.tempLimit,
     required this.termFont,
+    required this.termWindow,
+    required this.notifyOnFinish,
     required this.connectionMode,
     required this.agentAddress,
     required this.fingerprint,
@@ -28,6 +30,12 @@ class SettingsData {
   final bool tempAlert;
   final int tempLimit;
   final int termFont;
+
+  /// Las terminales nuevas abren también una ventana en el PC.
+  final bool termWindow;
+
+  /// Avisar cuando termine una macro. Se usará desde la fase 6, con las notificaciones.
+  final bool notifyOnFinish;
   final ConnectionMode connectionMode;
   final String agentAddress;
   final String fingerprint;

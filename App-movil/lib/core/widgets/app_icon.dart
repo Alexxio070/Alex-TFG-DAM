@@ -29,6 +29,8 @@ enum AppIcon {
   copy('<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/>'),
   edit('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>'),
   search('<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>'),
+  history('<path d="M4 12a8 8 0 1 0 2.5-5.8"/><path d="M4 4v4h4"/><path d="M12 8v4l3 2"/>'),
+  back('<path d="M15 6l-6 6 6 6"/>'),
   chevronRight('<path d="M9 6l6 6-6 6"/>'),
   keyboardHide(
     '<rect x="3" y="4" width="18" height="11" rx="2"/><path d="M7 8h.01M11 8h.01M15 8h.01M8 12h8"/><path d="M9 19l3 2 3-2"/>',

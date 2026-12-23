@@ -3,17 +3,32 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:sysmote/data/models/home_item.dart';
+import 'package:sysmote/data/models/macro_run.dart';
+import 'package:sysmote/data/repositories/auth_repository.dart';
+import 'package:sysmote/data/repositories/terminal_repository.dart';
+import 'package:sysmote/features/home/power_command.dart';
 import 'package:sysmote/features/home/widgets/item_tile.dart';
 import 'package:sysmote/features/home/widgets/trash_indicator.dart';
 
+import 'fakes/fake_macro_repository.dart';
+import 'fakes/fake_terminal_repository.dart';
 import 'helpers/app_harness.dart';
 
 void main() {
+  late FakeMacroRepository repo;
+  late FakeTerminalRepository terminals;
+
+  setUp(() {
+    repo = FakeMacroRepository();
+    terminals = FakeTerminalRepository()..sessions.add('t1');
+  });
+
   Future<void> pumpHome(WidgetTester tester) async {
     tester.view.physicalSize = const Size(390 * 3, 844 * 3);
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
-    await startApp(tester);
+    await startApp(tester, app(macroRepository: repo, terminalRepository: terminals));
     await tester.pumpAndSettle();
   }
 
@@ -39,15 +54,207 @@ void main() {
   Future<void> dragFolderToTrash(WidgetTester tester) =>
       dragTile(tester, 'Carpeta', () => trashCenter(tester));
 
-  testWidgets('muestra las macros y ejecuta una al tocarla', (tester) async {
+  Future<void> hold(WidgetTester tester, String label) async {
+    final gesture = await tester.startGesture(tileCenter(tester, label));
+    await pumpFor(tester, 1600);
+    await gesture.up();
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('una macro rápida se queda en Inicio y enseña lo que ha escrito', (tester) async {
     await pumpHome(tester);
 
-    expect(find.text('Silenciar'), findsOneWidget);
     await tester.tap(find.text('Silenciar'));
     await tester.pump();
-
     expect(find.text('Ejecutando «Silenciar»'), findsOneWidget);
+
+    await pumpFor(tester, 600);
+    expect(find.text('«Silenciar» ha terminado'), findsOneWidget);
+    expect(find.text('Correcta · 3,0 s'), findsOneWidget);
+    expect(find.text('hecho'), findsOneWidget);
+    expect(repo.windows, [false]);
     await tester.pumpAndSettle(const Duration(seconds: 3));
+
+    await tester.tap(find.text('Cerrar'));
+    await tester.pumpAndSettle();
+    expect(find.text('hecho'), findsNothing);
+    expect(find.text('Bloquear'), findsOneWidget);
+  });
+
+  testWidgets('una macro que no escribe nada solo avisa de que ha terminado', (tester) async {
+    repo.output = '';
+    await pumpHome(tester);
+
+    await tester.tap(find.text('Silenciar'));
+    await pumpFor(tester, 700);
+
+    expect(find.text('«Silenciar» ha terminado'), findsOneWidget);
+    expect(find.text('Cerrar'), findsNothing);
+    await tester.pumpAndSettle(const Duration(seconds: 3));
+  });
+
+  testWidgets('una macro lenta enseña lo que ha escrito al cerrarse su terminal', (tester) async {
+    repo.result = RunState.running;
+    await pumpHome(tester);
+    await tester.tap(find.text('Silenciar'));
+    await pumpFor(tester, 700);
+    expect(find.text('Cerrar'), findsNothing);
+
+    final run = repo.history.single;
+    repo.history[0] = MacroRun(
+      id: run.id,
+      macroLabel: run.macroLabel,
+      command: run.command,
+      start: run.start,
+      end: run.start.add(const Duration(seconds: 125)),
+      state: RunState.ok,
+      exitCode: 0,
+      output: 'por fin',
+    );
+    terminals.links.last.end(TerminalClosedException());
+    await pumpFor(tester, 500);
+
+    expect(find.text('Correcta · 2 min 5 s'), findsOneWidget);
+    expect(find.text('por fin'), findsOneWidget);
+    await pumpFor(tester, 5000);
+  });
+
+  for (final state in [RunState.running, RunState.error]) {
+    testWidgets('si la macro queda en «${state.label}», se abre su terminal', (tester) async {
+      repo.result = state;
+      await pumpHome(tester);
+
+      await tester.tap(find.text('Silenciar'));
+      await pumpFor(tester, 700);
+
+      expect(find.bySemanticsLabel('Cerrar Silenciar'), findsOneWidget);
+      await pumpFor(tester, 5000);
+    });
+  }
+
+  testWidgets('si el agente no puede ejecutarla, lo dice y sigue en Inicio', (tester) async {
+    await pumpHome(tester);
+    repo.error = AgentErrorException('Ya hay 6 terminales abiertas en el PC');
+
+    await tester.tap(find.text('Silenciar'));
+    await pumpFor(tester, 600);
+
+    expect(find.text('Ya hay 6 terminales abiertas en el PC'), findsOneWidget);
+    expect(find.text('Bloquear'), findsOneWidget);
+    await tester.pumpAndSettle(const Duration(seconds: 3));
+  });
+
+  testWidgets('una macro que apaga el PC avisa siempre antes de ejecutarse', (tester) async {
+    repo.items = const [Macro(id: 'm1', label: 'Apagar', command: 'systemctl poweroff')];
+    await pumpHome(tester);
+
+    await tester.tap(find.text('Apagar'));
+    await tester.pumpAndSettle();
+
+    expect(find.text(kPowerWarning), findsOneWidget);
+    expect(repo.history, isEmpty);
+    await tester.tap(find.text('Ejecutar'));
+    await tester.pumpAndSettle(const Duration(seconds: 3));
+    expect(repo.history.single.command, 'systemctl poweroff');
+  });
+
+  testWidgets('en un móvil pequeño y con el teclado abierto se puede crear una macro', (
+    tester,
+  ) async {
+    await pumpHome(tester);
+    tester.view.physicalSize = const Size(360, 640) * tester.view.devicePixelRatio;
+    tester.view.viewInsets = FakeViewPadding(bottom: 260 * tester.view.devicePixelRatio);
+    await tester.pumpAndSettle();
+    await tester.tap(find.bySemanticsLabel('Añadir macro'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextField).at(0), 'Apagar');
+    await tester.enterText(find.byType(TextField).at(1), 'poweroff');
+    await tester.pumpAndSettle();
+    expect(find.text(kPowerWarning), findsOneWidget);
+    await tester.ensureVisible(find.text('Crear'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Crear'));
+    await tester.pumpAndSettle();
+
+    expect((repo.items.last as Macro).command, 'poweroff');
+  });
+
+  testWidgets('si no se puede cargar la cuadrícula, se puede reintentar', (tester) async {
+    repo.error = AgentErrorException('Sin conexión');
+    await pumpHome(tester);
+    expect(find.text('Sin conexión'), findsOneWidget);
+
+    repo.error = null;
+    await tester.tap(find.text('Reintentar'));
+    await tester.pumpAndSettle();
+    expect(find.text('Silenciar'), findsOneWidget);
+  });
+
+  testWidgets('sin macros explica cómo crear la primera', (tester) async {
+    repo.items = [];
+    await pumpHome(tester);
+    expect(find.textContaining('Pulsa «+»'), findsOneWidget);
+  });
+
+  testWidgets('mantener pulsada una macro abre su ficha y permite editarla', (tester) async {
+    await pumpHome(tester);
+    await hold(tester, 'Silenciar');
+
+    await tester.enterText(find.byType(TextField).at(0), 'Bloquear');
+    await tester.pump();
+    expect(find.text('Ya hay un elemento con ese nombre'), findsOneWidget);
+    await tester.enterText(find.byType(TextField).at(0), 'Callar');
+    await tester.pump();
+    await tester.tap(find.text('Guardar'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Callar'), findsOneWidget);
+    expect((repo.items.first as Macro).label, 'Callar');
+  });
+
+  testWidgets('una macro de una carpeta se elimina desde su ficha', (tester) async {
+    await pumpHome(tester);
+    await makeFolder(tester);
+    await tester.tap(find.text('Carpeta'));
+    await tester.pumpAndSettle();
+    await tester.longPress(find.text('Silenciar'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Eliminar'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Eliminar').last);
+    await tester.pumpAndSettle();
+
+    expect((repo.items.first as Folder).children.map((m) => m.label), ['Bloquear']);
+  });
+
+  testWidgets('el historial muestra cada ejecución con su salida y se puede borrar', (
+    tester,
+  ) async {
+    repo.output = 'línea uno';
+    await pumpHome(tester);
+    await repo.run('m1', window: false);
+    repo.result = RunState.error;
+    await repo.run('m2', window: false);
+
+    await tester.tap(find.bySemanticsLabel('Historial de macros'));
+    await tester.pumpAndSettle();
+    expect(find.text('Correcta'), findsOneWidget);
+    await tester.tap(find.text('Error'));
+    await tester.pumpAndSettle();
+    expect(find.text('Error (código 1)'), findsOneWidget);
+    expect(find.text('línea uno'), findsOneWidget);
+
+    await tester.tap(find.bySemanticsLabel('Borrar del historial'));
+    await tester.pumpAndSettle();
+    expect(repo.history.single.macroLabel, 'Silenciar');
+
+    await tester.tap(find.bySemanticsLabel('Vaciar historial'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Vaciar'));
+    await tester.pumpAndSettle();
+    expect(find.text('Aún no se ha ejecutado nada'), findsOneWidget);
   });
 
   testWidgets('crea una macro desde el botón añadir', (tester) async {

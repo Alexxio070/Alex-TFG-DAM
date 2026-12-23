@@ -14,6 +14,7 @@ class AppTopBar extends StatelessWidget {
     this.icon = AppIcon.menu,
     this.iconLabel = 'Abrir menú',
     this.borderColor,
+    this.trailing,
   });
 
   final String title;
@@ -21,6 +22,9 @@ class AppTopBar extends StatelessWidget {
   final AppIcon icon;
   final String iconLabel;
   final Color? borderColor;
+
+  /// Botón de la derecha.
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
@@ -35,30 +39,49 @@ class AppTopBar extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Semantics(
-            button: true,
-            label: iconLabel,
-            child: InkWell(
-              onTap: onIcon,
-              borderRadius: BorderRadius.circular(12),
-              child: SizedBox(
-                width: 44,
-                height: 44,
-                child: Center(child: AppIconView(icon, color: t.ink, size: 24)),
+          TopBarButton(icon: icon, label: iconLabel, onTap: onIcon),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.w700,
+                letterSpacing: -0.18,
+                color: t.ink,
               ),
             ),
           ),
-          const SizedBox(width: 8),
-          Text(
-            title,
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.w700,
-              letterSpacing: -0.18,
-              color: t.ink,
-            ),
-          ),
+          ?trailing,
         ],
+      ),
+    );
+  }
+}
+
+/// Botón cuadrado con icono de la barra superior.
+class TopBarButton extends StatelessWidget {
+  const TopBarButton({super.key, required this.icon, required this.label, required this.onTap});
+
+  final AppIcon icon;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: label,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(12),
+        child: SizedBox(
+          width: 44,
+          height: 44,
+          child: Center(child: AppIconView(icon, color: context.tokens.ink, size: 24)),
+        ),
       ),
     );
   }

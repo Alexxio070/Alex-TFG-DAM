@@ -15,7 +15,7 @@ void main() {
   late SettingsViewModel settings;
 
   Future<void> openSettings(WidgetTester tester) async {
-    await openSection(tester, 'Ajustes', size: const Size(390, 1600));
+    await openSection(tester, 'Ajustes', size: const Size(390, 1800));
     settings = Provider.of<SettingsViewModel>(
       tester.element(find.byType(SysmoteApp)),
       listen: false,
@@ -65,6 +65,15 @@ void main() {
     }
     await tester.pump();
     expect(settings.tempLimit, 95);
+  });
+
+  testWidgets('la ventana en el PC empieza desactivada y se puede activar', (tester) async {
+    await openSettings(tester);
+    expect(settings.termWindow, isFalse);
+
+    await tester.tap(find.bySemanticsLabel('Ventana en el PC').first);
+    await tester.pump();
+    expect(settings.termWindow, isTrue);
   });
 
   testWidgets('el tamaño de fuente cambia dentro de 10–22', (tester) async {

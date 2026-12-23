@@ -16,6 +16,7 @@ class MetricsViewModel extends ChangeNotifier {
   final MetricsRepository _repository;
   final AuthViewModel _auth;
   StreamSubscription<MetricSample>? _subscription;
+  Timer? _retryTimer;
   List<MetricSample> _history = const [];
   MachineInfo? _info;
   String? _partitionId;
@@ -50,6 +51,7 @@ class MetricsViewModel extends ChangeNotifier {
   void stop() {
     _active = false;
     _generation++;
+    _retryTimer?.cancel();
     _subscription?.cancel();
     _subscription = null;
   }
@@ -62,14 +64,15 @@ class MetricsViewModel extends ChangeNotifier {
 
   Future<void> _refresh() async {
     final generation = ++_generation;
+    _retryTimer?.cancel();
     await _subscription?.cancel();
-    _error = null;
     try {
       final info = await _repository.loadInfo();
       final history = await _repository.loadHistory();
       if (!_active || generation != _generation) return;
       _info = info;
       _history = history;
+      _error = null;
       notifyListeners();
       _subscription = _repository.watch().listen(
         (sample) {
@@ -88,6 +91,7 @@ class MetricsViewModel extends ChangeNotifier {
       if (!_active || generation != _generation || _sessionLost(error)) return;
       _error = _messageFor(error);
       notifyListeners();
+      _retryTimer = Timer(const Duration(seconds: 1), _refresh);
     }
   }
 
@@ -110,7 +114,7 @@ class MetricsViewModel extends ChangeNotifier {
 
   @override
   void dispose() {
-    _subscription?.cancel();
+    stop();
     super.dispose();
   }
 }

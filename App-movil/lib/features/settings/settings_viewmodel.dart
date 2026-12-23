@@ -24,6 +24,8 @@ class SettingsViewModel extends ChangeNotifier {
   bool _tempAlert = true;
   int _tempLimit = 85;
   int _termFont = 13;
+  bool _termWindow = false;
+  bool _notifyOnFinish = false;
   ConnectionMode _connectionMode = ConnectionMode.local;
   String _agentAddress = kDefaultAgentAddress;
   String _fingerprint = '';
@@ -38,6 +40,8 @@ class SettingsViewModel extends ChangeNotifier {
   bool get tempAlert => _tempAlert;
   int get tempLimit => _tempLimit;
   int get termFont => _termFont;
+  bool get termWindow => _termWindow;
+  bool get notifyOnFinish => _notifyOnFinish;
   ConnectionMode get connectionMode => _connectionMode;
   String get agentAddress => _agentAddress;
   String get fingerprint => _fingerprint;
@@ -55,6 +59,8 @@ class SettingsViewModel extends ChangeNotifier {
         _tempAlert = saved.tempAlert;
         _tempLimit = saved.tempLimit;
         _termFont = saved.termFont;
+        _termWindow = saved.termWindow;
+        _notifyOnFinish = saved.notifyOnFinish;
         _connectionMode = saved.connectionMode;
         _agentAddress = saved.agentAddress;
         _fingerprint = saved.fingerprint;
@@ -77,6 +83,8 @@ class SettingsViewModel extends ChangeNotifier {
   Future<void> setTempAlert(bool value) => _update(() => _tempAlert = value);
   Future<void> setTempLimit(int value) => _update(() => _tempLimit = value.clamp(60, 95));
   Future<void> setTermFont(int value) => _update(() => _termFont = value.clamp(10, 22));
+  Future<void> setTermWindow(bool value) => _update(() => _termWindow = value);
+  Future<void> setNotifyOnFinish(bool value) => _update(() => _notifyOnFinish = value);
   Future<void> setConnectionMode(ConnectionMode value) => _update(() => _connectionMode = value);
   Future<void> setPaired(bool value) => _update(() => _paired = value);
 
@@ -108,6 +116,8 @@ class SettingsViewModel extends ChangeNotifier {
         tempAlert: _tempAlert,
         tempLimit: _tempLimit,
         termFont: _termFont,
+        termWindow: _termWindow,
+        notifyOnFinish: _notifyOnFinish,
         connectionMode: _connectionMode,
         agentAddress: _agentAddress,
         fingerprint: _fingerprint,
