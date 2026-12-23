@@ -12,9 +12,8 @@ Abreviaturas: `01` [memoria técnica](01-memoria-tecnica.md), `02` [necesidades 
 
 | Función | Estado | Dónde se habla de ella |
 |---|---|---|
-| **Terminal remota** (sesiones persistentes con tmux) | En el proyecto | `01` §3 Módulo A · `02` §1.2, §2.2, §2.2.1 · `03` §2 «Terminal remota» · `04` fase 5 · `07` §3.3 · [terminal-sesiones-tmux](../agente/terminal-sesiones-tmux.md) · [interfaz-app](../ui/interfaz-app.md) §5 · [xterm-dart](../ui/xterm-dart.md) · [ESTRUCTURA agente](../agente/estructura.md) |
-| ↳ Pestañas de terminal | En el proyecto | [terminal-sesiones-tmux](../agente/terminal-sesiones-tmux.md) §10 · [interfaz-app](../ui/interfaz-app.md) §5 · `04` fase 5 |
-| ↳ Historial de comandos de terminal | En el proyecto | [tui](../agente/tui.md) «Historial de comandos de terminal» · `07` §3.7 |
+| **Terminal remota** (sesiones persistentes con tmux) | En el proyecto | `01` §3 Módulo A · `02` §1.2, §2.2, §2.2.1 · `03` §2 «Terminal remota» · `04` fase 5 · `07` §3.3 · [doc/terminal/](../terminal/README.md) · [interfaz-app](../ui/interfaz-app.md) §5 · [xterm-dart](../ui/xterm-dart.md) · [ESTRUCTURA agente](../agente/estructura.md) |
+| ↳ Pestañas de terminal | En el proyecto | [doc/terminal/](../terminal/01-que-es-y-como-funciona.md) §3 · [interfaz-app](../ui/interfaz-app.md) §5 · `04` fase 5 |
 | **Monitorización** (CPU, temperatura, RAM, discos) | En el proyecto | `01` §3 Módulo B · `02` §2.3 · `03` §2 «Monitorización» · `04` fase 1 · [interfaz-app](../ui/interfaz-app.md) §4 · [ESTRUCTURA agente](../agente/estructura.md) |
 | **Procesos** (lista, búsqueda por nombre o PID, finalizar y congelar) | En el proyecto | `01` §3 Módulo D, navegación, §7 · `03` §1 y §2 «Procesos» · `04` fase 7 · `08` entradas del 21/10/2026 |
 | **Energía** (apagar, reiniciar, suspender, hibernar, bloquear) | Fuera del proyecto (27/11/2026) | `07` §3.10 · `01` §3 Módulo C, §10 · `02` §2.4 · `03` §2 «Energía» · `06` §6 (modo sin sesión, biométrico) · [ESTRUCTURA agente](../agente/estructura.md) |
@@ -38,10 +37,10 @@ Abreviaturas: `01` [memoria técnica](01-memoria-tecnica.md), `02` [necesidades 
 |---|---|
 | **App Android** (Flutter, MVVM + provider) | `01` §4.2 · `02` §1 · [estructura-app](../ui/estructura-app.md) · [interfaz-app](../ui/interfaz-app.md) |
 | **Agente** (FastAPI, capas, servicio systemd de usuario) | `01` §4.2, §8 · `02` §2, §7 · [README agente](../agente/README.md) · [ESTRUCTURA agente](../agente/estructura.md) |
-| **API REST y WebSocket** | `01` §3 (resumen de rutas), §4.3 · `02` §3.1 · [terminal-sesiones-tmux](../agente/terminal-sesiones-tmux.md) §3 |
+| **API REST y WebSocket** | `01` §3 (resumen de rutas), §4.3 · `02` §3.1 · [terminal](../terminal/02-implementacion.md) §2 |
 | **Base de datos** (SQLite, `schema.sql`, repositorios) | `01` §6 · `02` §6 · `04` tareas transversales |
 | **Instalación y servicio** (pipx, systemd, linger) | `01` §8 · `02` §7 · `04` fase 4 · [README](../../README.md) |
-| **Pruebas** | `01` §9.3 · `02` §8.3, §8.4 · `04` entorno de pruebas · [tests del agente](../agente/tests.md) · [tests de la app](../ui/tests.md) · [pruebas de iroh](../iroh/04-pruebas.md) |
+| **Pruebas** | `01` §9.3 · `02` §8.3, §8.4 · `04` entorno de pruebas · [tests del agente](../agente/tests.md) · [tests de la app](../ui/tests.md) · [pruebas de iroh](../iroh/04-pruebas.md) · [pruebas de la terminal](../terminal/04-pruebas.md) |
 
 ## 3. Ideas futuras y funciones descartadas
 
@@ -52,6 +51,7 @@ Abreviaturas: `01` [memoria técnica](01-memoria-tecnica.md), `02` [necesidades 
 | «Modo cercanía» (multimedia, volumen, batería, enlaces al PC) | Descartada (queda como idea) | `07` §4 · `06` §1 |
 | Explorador y transferencia de archivos | Descartada (queda como idea) | `07` §4 · `06` §2 |
 | Alertas con Firebase | Descartada | `07` §4 · `01` §3 Módulo G |
+| Historial de los comandos de la terminal | Descartada (23/12/2026) | `07` §3.3, §4 |
 | Temas de terminal | Idea futura («si da tiempo») | `04` resumen · `06` §5 |
 
 ## 4. Qué tocar al quitar o aplazar una función

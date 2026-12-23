@@ -103,14 +103,14 @@ Un modo adicional de la app, pensado para cuando estás en la misma habitación 
 - Requiere configuración específica por shell.
 
 ### Alternativas al multiplexor de terminal 🟡
-*(tmux ya forma parte del TFG, fase 5. Las pestañas de terminal ya tienen maqueta de UI, fase 0; conectarlas a sesiones reales es parte de la fase 5, ver `04-plan-de-fases.md`.)*
+*(tmux y las pestañas con sesiones reales ya están implementados, fase 5.)*
 - Zellij como alternativa a tmux.
 
 ### Cliente de sesiones propio, sin tmux 🟢 *(muy largo plazo)*
 - Sustituir tmux por un gestor de sesiones propio en el agente: PTY propio por sesión, buffer circular de salida y un cliente (`sysmote attach`) que ejecuta la ventana del PC.
 - Objetivo: **eliminar la dependencia de tmux** en el PC.
 - Contrapartida: más código y mantenimiento; hay que reimplementar lo que tmux ya ofrece, y las sesiones no sobrevivirían a un reinicio del agente salvo que se diseñe expresamente.
-- Detalle en `../agente/terminal-sesiones-tmux.md`, sección 11.
+- Detalle en `../terminal/01-que-es-y-como-funciona.md` §7.
 
 ---
 

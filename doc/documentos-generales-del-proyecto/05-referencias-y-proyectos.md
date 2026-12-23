@@ -66,13 +66,13 @@ Proyectos existentes que resuelven partes del problema. Para cada uno se indica 
 ### terminado
 - **Qué es:** el backend de las terminales de Jupyter: PTY servido por WebSocket (Tornado).
 - **Te aporta:** implementación probada de PTY + WebSocket en Python: gestión de sesiones, redimensionado y cierre limpio (fase 5). Sirve también para las acciones rápidas, que se ejecutan en una sesión de terminal.
-- **Uso:** inspiración y posible reutilización de lógica (adaptada de Tornado a FastAPI).
+- **Uso:** inspiración. No se reutilizó código: el agente se engancha a tmux con su modo control, sin PTY propio.
 - **Licencia:** BSD-2-Clause.
 - **Repositorio:** github.com/jupyter/terminado
 
 ### pyxtermjs
 - **Qué es:** proyecto mínimo que conecta una shell en un PTY de Python con xterm.js en el navegador. Usa Flask + flask-socketio (no FastAPI), así que la parte del servidor hay que adaptarla.
-- **Te aporta:** el ejemplo **más corto y legible** para entender cómo funciona un PTY por WebSocket. Ideal para leer antes de empezar la fase 5.
+- **Te aporta:** el ejemplo **más corto y legible** para entender cómo funciona un PTY por WebSocket. Útil para entender la alternativa que se descartó en la fase 5.
 - **Uso:** inspiración.
 - **Licencia:** MIT.
 - **Repositorio:** github.com/cs01/pyxtermjs
@@ -159,13 +159,12 @@ Proyectos existentes que resuelven partes del problema. Para cada uno se indica 
 | 1 (Interfaz y métricas) | psutil, Glances |
 | 2 (Conexión remota con iroh) | iroh, iroh-ffi, iroh_flutter, dumbpipe, iroh-ssh-android, iroh-android-native |
 | 3 (Seguridad) | LocalSend (HTTPS con certificados autofirmados en Flutter) |
-| 4 (Terminal) | xterm.dart, pyxtermjs, terminado, ConnectBot |
-| 5 (Instalación y servicio) | Documentación de pipx y systemd |
-| 6 (Energía y procesos) | psutil, Cockpit |
-| 7 (CRUD de acciones rápidas) | terminado (procesos en segundo plano), documentación de asyncio y sqlite3 |
-| 8 (Notificaciones, reglas de alerta y servicio en primer plano) | iroh-ssh-android (servicio en primer plano), KDE Connect |
-| 9 (mDNS, QR, registro y espacio compartido) | LocalSend (idea del descubrimiento en red local, aunque no usa mDNS), KDE Connect (emparejamiento) |
-| 10 (Pulido) | LocalSend (organización de un proyecto Flutter grande) |
+| 4 (Instalación y servicio) | Documentación de pipx y systemd |
+| 5 (Terminal y acciones rápidas) | xterm.dart, documentación de tmux, pyxtermjs, terminado, ConnectBot; documentación de sqlite3 |
+| 6 (Notificaciones, reglas de alerta y servicio en primer plano) | iroh-ssh-android (servicio en primer plano), KDE Connect |
+| 7 (Procesos) | psutil, Cockpit |
+| 8 (mDNS, QR, registro y espacio compartido) | LocalSend (idea del descubrimiento en red local, aunque no usa mDNS), KDE Connect (emparejamiento) |
+| 9 (Pulido) | LocalSend (organización de un proyecto Flutter grande) |
 | Memoria | KDE Connect, Cockpit, RustDesk, clientes SSH |
 
 ---
@@ -193,8 +192,6 @@ TerminalStudio. (s.f.). *xterm.dart* [Repositorio de software]. GitHub. Recupera
 Rousselet, R. (s.f.). *provider* [Paquete de Dart]. pub.dev. https://pub.dev/packages/provider
 
 Equipo de Dart. (s.f.). *http* [Paquete de Dart]. pub.dev. https://pub.dev/packages/http
-
-Equipo de Dart. (s.f.). *web_socket_channel* [Paquete de Dart]. pub.dev. https://pub.dev/packages/web_socket_channel
 
 Equipo de Flutter. (s.f.). *shared_preferences* [Paquete de Dart]. pub.dev. https://pub.dev/packages/shared_preferences
 
