@@ -209,6 +209,13 @@ def test_la_ventana_solo_se_abre_si_se_pide(client, monkeypatch):
     assert abiertas == [con_ventana["id"]]
 
 
+def test_lo_que_sobra_de_la_ventana_queda_vacio(client):
+    _abrir(client)
+    orden = tmux_repository.orden_tmux("show-options", "-gwv", "fill-character")
+
+    assert subprocess.run(orden, capture_output=True, text=True, check=True).stdout == " \n"
+
+
 @pytest.mark.parametrize(
     ("instaladas", "preferida", "elegida"),
     [

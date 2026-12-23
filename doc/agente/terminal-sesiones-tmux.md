@@ -135,7 +135,7 @@ La ventana es una unidad temporal de systemd (`systemd-run --user`): así recibe
 
 ## 8. Límites conocidos
 
-- **Un solo tamaño:** la terminal tiene una única cuadrícula de filas y columnas. Manda el móvil: la ventana del PC no influye mientras esté enganchado y, cuando sale, recupera su tamaño.
+- **Un solo tamaño:** la terminal tiene una única cuadrícula de filas y columnas. Manda el móvil: la ventana del PC no influye mientras esté enganchado y, cuando sale, recupera su tamaño. Si la ventana es más grande, tmux marca el borde y el resto queda vacío.
 - **Historial limitado** a 10 000 líneas por sesión.
 - **Dependencia del sistema:** tmux. Ver la evolución a largo plazo (sección 11).
 - **Una ventana del PC por sesión, como mucho.** Con varias pestañas en la app (sección 10, ya implementadas en la app), cada una puede tener la suya.

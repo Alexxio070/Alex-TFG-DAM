@@ -17,12 +17,14 @@ SOCKET = "sysmote"
 LINEAS_HISTORIAL = 10_000
 
 # Sin prefijo ni barra de estado, la ventana del PC se comporta como una terminal normal; con el
-# ratón activado, su rueda recorre el historial.
+# ratón activado, su rueda recorre el historial. Si es más grande que el móvil, lo que sobra queda
+# vacío en vez de lleno de puntos (tmux sin `fill-character` lo ignora gracias a `-q`).
 _OPCIONES = {
     "history-limit": str(LINEAS_HISTORIAL),
     "status": "off",
     "prefix": "None",
     "mouse": "on",
+    "fill-character": " ",
 }
 
 
@@ -59,7 +61,7 @@ def crear(terminal_id: str) -> None:
     opciones = [
         parte
         for nombre, valor in _OPCIONES.items()
-        for parte in ("set-option", "-g", nombre, valor, ";")
+        for parte in ("set-option", "-gq", nombre, valor, ";")
     ]
     shell = shlex.join([os.environ.get("SHELL", "/bin/sh"), "-l"])
     _exigir(
