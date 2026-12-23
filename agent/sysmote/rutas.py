@@ -16,3 +16,5 @@ IROH_KEY_PATH = _DATOS / "iroh_secret_key.bin"
 CONFIG_PATH = _CONFIG / "config.toml"
 CERT_PATH = _CONFIG / "cert.pem"
 KEY_PATH = _CONFIG / "key.pem"
+# La unidad del servicio va donde la busca systemd, no en las carpetas del agente.
+UNIDAD_PATH = Path.home() / ".config" / "systemd" / "user" / "sysmote.service"

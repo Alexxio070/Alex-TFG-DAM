@@ -14,8 +14,8 @@ import uvicorn
 from sysmote import iroh_tunnel, rutas
 from sysmote.main import app
 from sysmote.services import pairing_service, tls_service
+from sysmote.services.servicio_service import PUERTO_INTERNO
 
-PUERTO_INTERNO = 8444
 ESPERA_REINICIO_IROH_SEGUNDOS = 5
 
 logger = logging.getLogger(__name__)
