@@ -29,6 +29,7 @@ dependencies = [
     "iroh>=1.2.0",
     "argon2-cffi>=25.1",
     "cryptography>=50.0",
+    "typer>=0.29",
 ]
 
 [project.optional-dependencies]
@@ -40,7 +41,7 @@ Issues = "https://github.com/Alexxio070/Alex-TFG-DAM/issues"
 Documentation = "https://github.com/Alexxio070/Alex-TFG-DAM/tree/main/doc"
 
 [project.scripts]
-sysmote = "sysmote.tui.app:main"
+sysmote = "sysmote.cli:app"
 
 [build-system]
 requires = ["setuptools>=77"]
