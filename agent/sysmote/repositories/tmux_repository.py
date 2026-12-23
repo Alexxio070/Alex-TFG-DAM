@@ -1,0 +1,95 @@
+"""Sesiones de terminal sobre tmux: crearlas, listarlas y cerrarlas.
+
+Usa un servidor de tmux propio (`-L sysmote`) y sin el `~/.tmux.conf` del usuario, así que nunca
+ve ni toca las demás sesiones de tmux del PC. El enganche en vivo está en `tmux_enganche.py`.
+"""
+
+import os
+import shlex
+import subprocess
+from datetime import datetime
+from pathlib import Path
+
+from sysmote.models.terminal import Terminal
+from sysmote.repositories.terminal_error import TerminalError
+
+SOCKET = "sysmote"
+LINEAS_HISTORIAL = 10_000
+
+# Sin prefijo ni barra de estado, la ventana del PC se comporta como una terminal normal; con el
+# ratón activado, su rueda recorre el historial.
+_OPCIONES = {
+    "history-limit": str(LINEAS_HISTORIAL),
+    "status": "off",
+    "prefix": "None",
+    "mouse": "on",
+}
+
+
+def orden_tmux(*argumentos: str) -> list[str]:
+    """Devuelve la orden completa de tmux contra el servidor propio del agente."""
+    return ["tmux", "-L", SOCKET, "-f", "/dev/null", *argumentos]
+
+
+def _ejecutar(orden: list[str]) -> subprocess.CompletedProcess[str]:
+    try:
+        return subprocess.run(
+            orden, stdin=subprocess.DEVNULL, capture_output=True, text=True, check=False
+        )
+    except FileNotFoundError as error:
+        raise TerminalError(
+            "tmux_no_disponible", f"Falta «{orden[0]}» en el PC: hace falta para la terminal"
+        ) from error
+
+
+def _exigir(orden: list[str]) -> None:
+    resultado = _ejecutar(orden)
+    if resultado.returncode != 0:
+        raise TerminalError(
+            "terminal_fallida", f"tmux no pudo abrir la terminal: {resultado.stderr.strip()}"
+        )
+
+
+def crear(terminal_id: str) -> None:
+    """Abre una sesión con el shell del usuario en modo login, en su carpeta personal.
+
+    tmux arranca fuera del grupo de `sysmote.service` (`systemd-run --scope`): si no, systemd lo
+    mataría con todas las sesiones al reiniciar el servicio.
+    """
+    opciones = [
+        parte
+        for nombre, valor in _OPCIONES.items()
+        for parte in ("set-option", "-g", nombre, valor, ";")
+    ]
+    shell = shlex.join([os.environ.get("SHELL", "/bin/sh"), "-l"])
+    _exigir(
+        [
+            *("systemd-run", "--user", "--scope", "--quiet", "--collect"),
+            "--description=Terminal de Sysmote",
+            *orden_tmux(*opciones, "new-session", "-d", "-s", terminal_id),
+            *("-c", str(Path.home()), "-e", "COLORTERM=truecolor", shell),
+        ]
+    )
+
+
+def escribir_comando(terminal_id: str, comando: str) -> None:
+    """Teclea el comando en el shell y pulsa Intro: al terminar, el shell sigue abierto."""
+    destino = f"={terminal_id}:"
+    _exigir(orden_tmux("send-keys", "-t", destino, "-l", "--", comando))
+    _exigir(orden_tmux("send-keys", "-t", destino, "Enter"))
+
+
+def listar() -> list[Terminal]:
+    """Devuelve las sesiones abiertas, de la más antigua a la más nueva."""
+    # Sin ninguna sesión no hay servidor de tmux y la orden falla: es una lista vacía.
+    salida = _ejecutar(orden_tmux("list-sessions", "-F", "#{session_created} #{session_name}"))
+    sesiones = [linea.split(" ", 1) for linea in salida.stdout.splitlines()]
+    return [
+        Terminal(id=nombre, creada=datetime.fromtimestamp(int(creada)).astimezone().isoformat())
+        for creada, nombre in sorted(sesiones, key=lambda sesion: int(sesion[0]))
+    ]
+
+
+def cerrar(terminal_id: str) -> None:
+    """Cierra la sesión y lo que se esté ejecutando en ella; si ya no existe, no hace nada."""
+    _ejecutar(orden_tmux("kill-session", "-t", f"={terminal_id}"))
