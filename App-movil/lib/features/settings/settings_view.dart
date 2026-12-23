@@ -100,6 +100,15 @@ class SettingsView extends StatelessWidget {
                 onIncrease: () => s.setTermFont(s.termFont + 1),
               ),
             ),
+            SettingsRow(
+              label: 'Ventana en el PC',
+              sublabel: 'Abre también cada terminal nueva en el escritorio',
+              trailing: AppSwitch(
+                label: 'Ventana en el PC',
+                value: s.termWindow,
+                onChanged: s.setTermWindow,
+              ),
+            ),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
               child: TerminalPreview(fontSize: s.termFont),

@@ -14,6 +14,7 @@ class SettingsData {
     required this.tempAlert,
     required this.tempLimit,
     required this.termFont,
+    required this.termWindow,
     required this.connectionMode,
     required this.agentAddress,
     required this.fingerprint,
@@ -28,6 +29,9 @@ class SettingsData {
   final bool tempAlert;
   final int tempLimit;
   final int termFont;
+
+  /// Las terminales nuevas abren también una ventana en el PC.
+  final bool termWindow;
   final ConnectionMode connectionMode;
   final String agentAddress;
   final String fingerprint;

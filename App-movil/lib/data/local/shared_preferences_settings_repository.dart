@@ -13,6 +13,7 @@ const _keyStorageUnit = 'settings_storage_unit';
 const _keyTempAlert = 'settings_temp_alert';
 const _keyTempLimit = 'settings_temp_limit';
 const _keyTermFont = 'settings_term_font';
+const _keyTermWindow = 'settings_term_window';
 const _keyConnectionMode = 'settings_connection_mode';
 const _keyAgentAddress = 'settings_agent_address';
 const _keyFingerprint = 'settings_fingerprint';
@@ -33,6 +34,7 @@ class SharedPreferencesSettingsRepository implements SettingsRepository {
       tempAlert: prefs.getBool(_keyTempAlert) ?? true,
       tempLimit: prefs.getInt(_keyTempLimit) ?? 85,
       termFont: prefs.getInt(_keyTermFont) ?? 13,
+      termWindow: prefs.getBool(_keyTermWindow) ?? false,
       connectionMode: ConnectionMode.values[prefs.getInt(_keyConnectionMode) ?? 0],
       agentAddress: prefs.getString(_keyAgentAddress) ?? kDefaultAgentAddress,
       fingerprint: prefs.getString(_keyFingerprint) ?? '',
@@ -51,6 +53,7 @@ class SharedPreferencesSettingsRepository implements SettingsRepository {
     await prefs.setBool(_keyTempAlert, data.tempAlert);
     await prefs.setInt(_keyTempLimit, data.tempLimit);
     await prefs.setInt(_keyTermFont, data.termFont);
+    await prefs.setBool(_keyTermWindow, data.termWindow);
     await prefs.setInt(_keyConnectionMode, data.connectionMode.index);
     await prefs.setString(_keyAgentAddress, data.agentAddress);
     await prefs.setString(_keyFingerprint, data.fingerprint);
