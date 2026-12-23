@@ -86,14 +86,14 @@ Tres subpestañas propias, que cambian el contenido del mismo marco sin volver a
 
 ### Historial
 - Tabla con tres columnas: **Fecha y hora** (dd/mm/aaaa hh:mm:ss), **Origen** y **Comando**.
-- Origen: `MACRO` (ejecuciones de acciones rápidas, tabla `ejecucion`, fase 5). Los comandos escritos
+- Origen: `MACRO` (ejecuciones de acciones rápidas, tabla `ejecucion`). Los comandos escritos
   en la terminal no aparecen (ver "Historial de comandos de terminal").
-- Orden: lo más reciente primero. Las filas se pueden seleccionar con el cursor.
-- Vacía hasta que existan las acciones rápidas.
+- Las 200 últimas, con lo más reciente primero. Las filas se pueden seleccionar con el cursor.
+- Se actualiza cada segundo mientras se ve. Un comando de varias líneas se muestra en una, con `⏎`.
 
 ### Base de datos
-**Diseño, todavía sin implementar:** la base de datos ya existe (fase 3), pero la sección solo
-muestra "Sin tablas todavía.". Cuando se implemente:
+**Los dos botones de exportar funcionan.** El navegador de tablas sigue sin implementar: la
+sección muestra "Sin tablas todavía.". Su diseño:
 - Lista de **todas las tablas** del esquema real (`usuario`, `sesion`, `intento_login`,
   `solicitud_login`, `codigo_registro`, `grupo`, `accion_rapida`, `ejecucion`, `regla_alerta`,
   `notificacion`, `nota`, según se vayan creando fase a fase), una debajo de otra y separadas por
@@ -104,8 +104,9 @@ muestra "Sin tablas todavía.". Cuando se implemente:
      Columna · Tipo · Clave primaria · No nulo · Por defecto.
   3. Un espacio y la etiqueta **Datos** con las filas de la tabla.
 - Si el contenido no cabe, **toda la lista hace scroll** (con la rueda del ratón o con las flechas).
-- Debajo de la lista, fijos, dos botones: **Exportar datos** y **Exportar estructura** (fase 5,
-  ver `01-memoria-tecnica.md` §6.3). Deshabilitados hasta esa fase.
+- Debajo de la lista, fijos, dos botones: **Exportar datos** y **Exportar estructura** (ver
+  `01-memoria-tecnica.md` §6.3). Al terminar, una notificación dice dónde ha quedado el archivo, o
+  por qué no se ha podido exportar.
 
 ### Notas (fase 8)
 - Tabla con **Fecha**, **Origen** (Móvil/PC) y **Contenido** — datos de la tabla `nota`.
@@ -154,10 +155,9 @@ ahí se escriben también contraseñas (`../documentos-generales-del-proyecto/07
 
 ## Pendiente (marcado con TODO en el código)
 
-- Exportar datos y Exportar estructura: deshabilitados hasta la fase 5.
 - Quitar servicio: cuando exista el WebSocket (fase 5), el agente avisará a la app conectada antes
   de pararse, para que olvide el equipo (`contrato-api-fase3.md`, «Desemparejar», fila 5).
 - El QR ya se muestra en la fase 3; el escáner en la app (que lo lee) llega con la fase 8, y hasta
   entonces la app introduce a mano dirección, huella, identificador iroh y código.
-- Historial y Base de datos: vacíos hasta que existan acciones rápidas (fase 5).
+- Base de datos: falta el navegador de tablas.
 - Notas: deshabilitada hasta la fase 8.

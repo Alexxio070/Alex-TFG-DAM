@@ -1,6 +1,6 @@
 # Tests del agente
 
-Documentación de los tests de [`agent/tests/`](../../agent/tests/): qué prueba cada archivo y para qué sirve. Hay 229 tests (216 del agente y 13 del túnel iroh), todos automáticos; ninguno requiere pasos manuales.
+Documentación de los tests de [`agent/tests/`](../../agent/tests/): qué prueba cada archivo y para qué sirve. Hay 265 tests (252 del agente y 13 del túnel iroh), todos automáticos; ninguno requiere pasos manuales.
 
 ```bash
 cd agent && .venv/bin/pytest -q
@@ -34,6 +34,10 @@ cd agent && .venv/bin/pytest -q
 | [`test_servicio_service.py`](../../agent/tests/test_servicio_service.py) | 13 | El servicio systemd de usuario, con `systemctl` y `loginctl` simulados | Unitario |
 | [`test_tui_servicio.py`](../../agent/tests/test_tui_servicio.py) | 11 | La subpestaña Servicio y el arranque de la TUI con otro agente en marcha | Interfaz (arnés de Textual) |
 | [`test_terminal.py`](../../agent/tests/test_terminal.py) | 21 | La terminal remota: rutas, WebSocket y ventana del PC | Integración (tmux real) |
+| [`test_acciones.py`](../../agent/tests/test_acciones.py) | 14 | Grupos, acciones y orden de la cuadrícula | Integración |
+| [`test_ejecuciones.py`](../../agent/tests/test_ejecuciones.py) | 13 | Ejecutar acciones y su historial | Integración (tmux real) |
+| [`test_exportacion.py`](../../agent/tests/test_exportacion.py) | 5 | Exportar los datos y la estructura de la base de datos | Unitario (SQLite) |
+| [`test_tui_historial.py`](../../agent/tests/test_tui_historial.py) | 4 | Las secciones Historial y Base de datos de la TUI | Interfaz (arnés de Textual) |
 
 ## `test_metrics.py`: endpoint `GET /metrics`
 
@@ -262,3 +266,47 @@ Usa un tmux real y `systemd-run --user`, con `/bin/sh` como shell. Sin `tmux` in
 | Seguridad | El WebSocket sin token da 401; revocar la sesión corta una terminal ya abierta, sin cerrarla | Una terminal que sigue abierta tras «Cerrar todas las sesiones» |
 | Errores | Terminal desconocida (404), límite de sesiones (409), falta tmux (503) | Un 500 sin explicación |
 | Ventana del PC | Solo se abre si se pide; lo que sobra queda vacío; qué terminal gráfica se elige (4 casos); cerrarla cierra la sesión solo si el escritorio sigue en pie (3 casos) | Matar un comando largo al caerse el escritorio |
+
+## `test_acciones.py`: grupos, acciones y orden
+
+| Test | Qué comprueba | Qué fallo detecta |
+|---|---|---|
+| Crear, editar y borrar | Acciones y carpetas, con sus datos | Cambios que no se guardan |
+| Orden | El orden y el contenido de las carpetas se conservan; lo nuevo va al final; un orden que no coincide con lo guardado se rechaza | Que un móvil con datos antiguos pierda acciones |
+| Borrar una carpeta | Sus acciones quedan sueltas en su sitio o se borran, según se pida (2 casos) | Borrar comandos sin querer |
+| Reglas | Nombre único en su sitio, 40 elementos como máximo, datos no válidos (4 casos) | Datos que la app no sabría mostrar |
+| Errores y sesión | 404 si no existe; sin sesión no se ve ni se ejecuta nada | Ejecutar comandos sin haber entrado |
+
+## `test_ejecuciones.py`: ejecutar acciones
+
+Usa un tmux real, como `test_terminal.py`, y espera a que cada comando termine de verdad.
+
+| Test | Qué comprueba | Qué fallo detecta |
+|---|---|---|
+| Correcta | Guarda su salida y cierra la terminal (3 formas de comando) | Terminales olvidadas en el PC |
+| Con error | Código de salida, o la señal que la mató; la terminal se queda abierta | No poder leer el error |
+| Cancelada e interrumpida | Ctrl+C la cancela; cerrar su terminal la deja interrumpida | Ejecuciones en curso para siempre |
+| Comando | Llega al shell sin cambios, con sus `$` y comillas | Que `systemd-run` o tmux alteren el comando |
+| Salida larga | Solo se guardan los últimos 2000 caracteres | Una base de datos que crece sin límite |
+| Historial | Por acción, borrado de una o de todas; editar la acción no cambia lo ya ejecutado y borrarla borra su historial | Un historial que no dice lo que se ejecutó |
+| No se puede abrir | Sin sitio o con un fallo de tmux no queda nada en el historial | Ejecuciones que nunca ocurrieron |
+| Ventana del PC | Solo se abre si se pide | Ventanas inesperadas en el escritorio |
+
+## `test_exportacion.py`: exportaciones
+
+| Test | Qué comprueba | Qué fallo detecta |
+|---|---|---|
+| Datos | El JSON no lleva tablas de seguridad ni el hash de la contraseña, y solo lo puede leer el usuario | Un archivo en el escritorio con datos de acceso |
+| Tabla nueva | Cada tabla del esquema está en la lista de exportadas o en la de excluidas | Que una tabla futura se exporte sin haberlo decidido |
+| Estructura | Los archivos `.sql` crean una base de datos idéntica; los vacíos lo explican | Una exportación que no se puede volver a usar |
+| Destino | El escritorio de `user-dirs.dirs`, o la carpeta personal si no está definido o no existe | Archivos que no aparecen donde se buscan |
+| Mismo minuto | No sobrescribe la exportación anterior | Perder una exportación |
+
+## `test_tui_historial.py`: Historial y Base de datos
+
+| Test | Qué comprueba | Qué fallo detecta |
+|---|---|---|
+| Orden y formato | Lo más reciente primero; un comando con corchetes o varias líneas se ve entero | Comandos interpretados como formato de Textual |
+| Actualización | Una ejecución nueva aparece sin salir de la sección | Una tabla congelada |
+| Exportar | Los dos botones crean sus archivos y dicen dónde | Botones que no hacen nada |
+| Fallo al escribir | Avisa del error | Que la TUI se cierre |
