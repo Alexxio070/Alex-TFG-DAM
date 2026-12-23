@@ -34,12 +34,13 @@ class Limits:
 
     Attributes:
         max_connections: conexiones simultáneas; al superarlo se cierra la más antigua.
-        max_streams: *streams* simultáneos por conexión; los sobrantes se rechazan.
+        max_streams: *streams* simultáneos por conexión; los sobrantes se rechazan. Cada
+            terminal abierta en la app ocupa uno mientras está enganchada.
         idle_timeout: segundos sin datos en ningún sentido antes de cortar un *stream*.
     """
 
     max_connections: int = 4
-    max_streams: int = 8
+    max_streams: int = 16
     idle_timeout: float = 60.0
 
 
