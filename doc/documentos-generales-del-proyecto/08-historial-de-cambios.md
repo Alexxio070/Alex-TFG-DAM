@@ -805,7 +805,7 @@ Correcciones aplicadas tras revisar todos los documentos frente al código:
 - **Qué es ahora:** el agente puede quedarse en marcha como servicio de usuario de systemd, que se instala, se quita y se consulta desde la TUI. «Quitar servicio» no avisa a la app: el diálogo recomienda desemparejar antes desde ella. La fase se cierra sin la prueba en un equipo limpio y con otras tres pendientes: abrir la TUI con el servicio en marcha, reiniciar el PC sin y con *linger*, y quitar el servicio.
 - **Por qué:** el autor no dispone de un equipo limpio, y las otras tres pruebas se harán más adelante. Lo probado (servicio sin la TUI, iroh, red local y reinicio tras un fallo) basta para empezar la fase 5.
 - **Afecta a:** `01` §8, `04`, `07` (§3.9 y §3.11), `doc/agente/`, `doc/iroh/`, los README y esta entrada. Código: `agent/sysmote/` (`cli.py`, `server.py`, `services/servicio_service.py` y la TUI).
-- **Estado:** aplicado (PR 29). Pruebas pendientes en `04`, fase 4. Por revisar: `contrato-api-fase3.md` aún describe el aviso a la app al quitar el servicio.
+- **Estado:** aplicado (PR 29). Pruebas pendientes en `04`, fase 4. `contrato-api-fase3.md` se corrigió el 23/12/2026: quitar el servicio no avisa a la app.
 
 ### 23/12/2026 — El registro del túnel iroh identifica las conexiones fallidas
 
