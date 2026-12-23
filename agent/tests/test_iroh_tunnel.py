@@ -206,6 +206,9 @@ class _FlakyEndpoint:
 
 
 class _BrokenIncoming:
+    async def remote_addr(self):
+        return "origen de prueba"
+
     async def accept(self):
         raise RuntimeError("fallo inesperado")
 
@@ -222,6 +225,20 @@ async def test_tunnel_keeps_serving_after_an_unexpected_error(
 
     assert (await _get_estado(connection)).startswith(b"HTTP/1.1 200 OK")
     assert "inesperado" in caplog.text
+
+
+async def test_tunnel_logs_who_failed_to_connect_and_why(lab, running_agent, caplog):
+    server = await lab.server()
+    lab.serve(server, running_agent)
+    client = await lab.server()
+
+    with pytest.raises(iroh.IrohError):
+        await client.connect(server.addr(), b"otro protocolo")
+    connection = await lab.connect(server)
+
+    assert (await _get_estado(connection)).startswith(b"HTTP/1.1 200 OK")
+    assert "IncomingAddr.IP(addr=" in caplog.text
+    assert "peer doesn't support any known protocol" in caplog.text
 
 
 async def test_tunnel_resets_the_stream_when_the_local_agent_is_down(lab):
