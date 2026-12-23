@@ -203,7 +203,7 @@ Detalle técnico: `01` §3 (Módulos A y E) y §6.3 (exportaciones), `doc/termin
 **Estado (24/12/2026): fase cerrada, con pruebas pendientes.** La terminal, las acciones rápidas con su historial y la sección «Base de datos» de la TUI están hechas.
 
 - **Probado por el autor** en un móvil físico (Xiaomi), por red local y por iroh con datos móviles: la terminal, recuperar un comando largo tras cerrar la app, y las acciones rápidas con su ficha e historial.
-- **Pendiente:** las pruebas de «Pendientes de cada fase» y las sueltas de conexión, que pasan a la ronda 1. Entre ellas hay un fallo sin resolver: Métricas a veces no recupera la conexión sola.
+- **Pendiente:** las pruebas de «Pendientes de cada fase» y las sueltas de conexión, que pasan a la ronda 1.
 - **Se publica después:** la versión 0.2 del agente y el APK salen con el hito de febrero.
 
 **Nunca se recorta:** la terminal (función estrella del proyecto) ni el CRUD de acciones rápidas (requisito mínimo).
@@ -314,7 +314,6 @@ Lo que no entra estrictamente en ninguna fase (pulidos, auditorías, pruebas pen
 |---|---|
 | Indicador de conexión real del menú lateral («Conectado» / «Desconectado»; hoy no es funcional) | Fase 6, cuando el servicio en primer plano mantiene la conexión |
 | Pruebas pendientes del servicio (fase 4): TUI con el servicio en marcha, reinicio del PC sin y con *linger*, y «Quitar servicio» | Ronda 1 |
-| Métricas a veces no recupera la conexión sola (visto una vez por iroh y otra en red local el 23/12/2026; volvió al salir de la pantalla y entrar). Causa sin determinar | Ronda 1 |
 | Probar de punta a punta `sesion_caducada` con el agente real | Ronda 1 |
 | Probar el cliente HTTPS tras dejar la app parada más de 5 s | Ronda 1 |
 | Comprobar qué camino usa iroh (directo o relé) y el cambio de Wi-Fi a datos con la app abierta | Ronda 1 |

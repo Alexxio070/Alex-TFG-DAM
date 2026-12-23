@@ -132,7 +132,7 @@ Ejemplo con un repositorio ya real, Métricas:
 
 1. `MetricsViewModel.start()` pide `loadInfo()`/`loadHistory()` y se suscribe a `watch()`.
 2. El repositorio activo (`HttpMetricsRepository` o `IrohMetricsRepository`) pide `/metrics` al agente; si tarda más de 3 s o responde mal, lanza `AgentUnavailableException`.
-3. El ViewModel guarda ese error (`error`). Si aún no había datos, la vista (`MetricsView`) muestra el aviso «No se puede conectar con el agente» con un botón «Reintentar»; si ya los había, deja las tarjetas con los últimos valores y muestra encima «Conexión perdida. Reintentando…», que desaparece sola cuando llega una muestra.
+3. El ViewModel guarda ese error (`error`). Si aún no había datos, la vista (`MetricsView`) muestra el aviso «No se puede conectar con el agente» con un botón «Reintentar», y vuelve a intentarlo solo cada segundo; si ya los había, deja las tarjetas con los últimos valores y muestra encima «Conexión perdida. Reintentando…», que desaparece sola cuando llega una muestra.
 4. Al salir de la pantalla se llama a `stop()` (y al volver, `start()` de nuevo), con `AppLifecycleListener` para pausar también en segundo plano: así no se sigue sondeando al agente sin necesidad.
 
 ## Decisiones tomadas

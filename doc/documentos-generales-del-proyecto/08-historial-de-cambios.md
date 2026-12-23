@@ -876,3 +876,12 @@ Correcciones aplicadas tras revisar todos los documentos frente al código:
 - **Por qué:** todas sus funciones están hechas y probadas en el móvil; lo que queda no impide empezar la fase 6.
 - **Afecta a:** `04`, `doc/agente/README.md` y esta entrada.
 - **Estado:** aplicado en la documentación (PR 32).
+
+### 24/12/2026 — Métricas se reconecta sola
+
+- **Qué era:** si fallaba la primera carga al abrir Métricas o al volver a la app, no se volvía a intentar, aunque la pantalla podía decir «Reintentando…».
+- **Qué es ahora:** la carga se reintenta cada segundo mientras Métricas esté abierta, y el error sigue a la vista hasta que llegan datos.
+- **Por qué:** es una causa del fallo visto el 23/12/2026, reproducida con la red simulada.
+- **Afecta a:** `04`, `doc/ui/` y esta entrada. Código: `App-movil/lib/features/metrics/metrics_viewmodel.dart` y su test.
+- **Estado:** aplicado. Comprobado con las pruebas automáticas; sin probar en el móvil.
+
