@@ -86,17 +86,14 @@ Tres subpestañas propias, que cambian el contenido del mismo marco sin volver a
 
 ### Historial
 - Tabla con tres columnas: **Fecha y hora** (dd/mm/aaaa hh:mm:ss), **Origen** y **Comando**.
-- Origen: `MACRO` (ejecuciones de acciones rápidas, tabla `ejecucion`, fase 5) o `TERMINAL`
-  (comandos enviados desde la app en la terminal, fase 5 — ver más abajo).
-- Las dos fuentes se combinan **solo al mostrarlas**, sin guardarlas juntas: `ejecucion` es una
-  tabla SQLite y los comandos de terminal vienen de un archivo de log aparte (ver "Historial de
-  comandos de terminal").
-- Orden: lo más reciente primero. Las filas se pueden seleccionar con el cursor.
-- Vacía hasta que exista alguna de las dos fuentes.
+- Origen: `MACRO` (ejecuciones de acciones rápidas, tabla `ejecucion`). Los comandos escritos
+  en la terminal no aparecen (ver "Historial de comandos de terminal").
+- Las 200 últimas, con lo más reciente primero. Las filas se pueden seleccionar con el cursor.
+- Se actualiza cada segundo mientras se ve. Un comando de varias líneas se muestra en una, con `⏎`.
 
 ### Base de datos
-**Diseño, todavía sin implementar:** la base de datos ya existe (fase 3), pero la sección solo
-muestra "Sin tablas todavía.". Cuando se implemente:
+Solo para consultar: no se puede editar ni borrar nada. Se lee al entrar en la sección, no cada
+segundo, para no mover lo que se está leyendo.
 - Lista de **todas las tablas** del esquema real (`usuario`, `sesion`, `intento_login`,
   `solicitud_login`, `codigo_registro`, `grupo`, `accion_rapida`, `ejecucion`, `regla_alerta`,
   `notificacion`, `nota`, según se vayan creando fase a fase), una debajo de otra y separadas por
@@ -105,10 +102,15 @@ muestra "Sin tablas todavía.". Cuando se implemente:
   1. Título con el nombre y el número de filas (`nombre · N filas`).
   2. Etiqueta **Columnas** y una tabla con las propiedades de cada columna:
      Columna · Tipo · Clave primaria · No nulo · Por defecto.
-  3. Un espacio y la etiqueta **Datos** con las filas de la tabla.
+  3. Un espacio y la etiqueta **Datos** con las 50 últimas filas, la más reciente primero. Los
+     textos se recortan a 40 caracteres en una línea.
+- Los datos que dan acceso salen como `••••`: los hashes de la contraseña, de los tokens y del
+  código de registro, y el identificador de una solicitud de login.
 - Si el contenido no cabe, **toda la lista hace scroll** (con la rueda del ratón o con las flechas).
-- Debajo de la lista, fijos, dos botones: **Exportar datos** y **Exportar estructura** (fase 5,
-  ver `01-memoria-tecnica.md` §6.3). Deshabilitados hasta esa fase.
+  Una tabla más ancha que la pantalla se desplaza a los lados con su barra o con Mayús + rueda.
+- Debajo de la lista, fijos, dos botones: **Exportar datos** y **Exportar estructura** (ver
+  `01-memoria-tecnica.md` §6.3). Al terminar, una notificación dice dónde ha quedado el archivo, o
+  por qué no se ha podido exportar.
 
 ### Notas (fase 8)
 - Tabla con **Fecha**, **Origen** (Móvil/PC) y **Contenido** — datos de la tabla `nota`.
@@ -122,7 +124,7 @@ muestra "Sin tablas todavía.". Cuando se implemente:
 - El botón de la sección activa se resalta con el estilo "primario" del tema de Textual; igual
   para la subpestaña activa dentro de Emparejamiento.
 - Los datos se leen de la base de datos SQLite en `~/.local/share/sysmote/sysmote.db`
-  (creada por `agent/sysmote/schema.sql`), salvo el historial de comandos de terminal. Las rutas de
+  (creada por `agent/sysmote/schema.sql`). Las rutas de
   todos los archivos del agente están en `agent/sysmote/rutas.py`.
 - Consultas previstas para la sección Base de datos: `sqlite_master` para las tablas,
   `PRAGMA table_info` para las columnas y `SELECT * ... LIMIT 200` para las filas.
@@ -140,13 +142,10 @@ muestra "Sin tablas todavía.". Cuando se implemente:
   segundo mientras la subpestaña está visible, y al cambiar de subpestaña.
 
 ### Historial de comandos de terminal
-- El agente solo ve las teclas que la app manda por el WebSocket de la terminal (fase 5); lo
-  escrito directamente en la ventana del PC no pasa por el agente y no se registra (una captura
-  completa necesitaría integración de shell con OSC 133, descartada del TFG — ver
-  `../documentos-generales-del-proyecto/06-ideas-de-futuro.md` §5).
-- Cada línea enviada por la app, al pulsar Enter, se añade a un archivo de log (no a SQLite, para
-  no duplicar el dato) en una carpeta dentro de `~/.cache`, formato `ISO-8601<TAB>comando`, sin
-  límite de tamaño por ahora.
+
+**Descartado el 23/12/2026.** El agente no guarda ni registra lo que se teclea en la terminal, porque
+ahí se escriben también contraseñas (`../documentos-generales-del-proyecto/07-resumen-decisiones-y-contexto.md`
+§3.3).
 
 ## Colores
 
@@ -160,11 +159,8 @@ muestra "Sin tablas todavía.". Cuando se implemente:
 
 ## Pendiente (marcado con TODO en el código)
 
-- Exportar datos y Exportar estructura: deshabilitados hasta la fase 5.
 - Quitar servicio: cuando exista el WebSocket (fase 5), el agente avisará a la app conectada antes
   de pararse, para que olvide el equipo (`contrato-api-fase3.md`, «Desemparejar», fila 5).
 - El QR ya se muestra en la fase 3; el escáner en la app (que lo lee) llega con la fase 8, y hasta
   entonces la app introduce a mano dirección, huella, identificador iroh y código.
-- Historial y Base de datos: vacíos hasta que existan acciones rápidas (fase 5) o comandos de
-  terminal (fase 5) reales.
 - Notas: deshabilitada hasta la fase 8.

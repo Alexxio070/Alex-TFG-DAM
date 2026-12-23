@@ -20,6 +20,8 @@ agent/sysmote/
   migraciones.py  cambios de esquema para las bases de datos que ya existen (la versión se guarda en `PRAGMA user_version`)
   rutas.py        dónde guarda el agente sus archivos (base de datos, certificado, clave iroh, config.toml, unidad de systemd)
   server.py       servidores del agente: HTTPS (USB/LAN), HTTP interno y túnel iroh (que reinicia si falla), en un hilo
+  cierre_ventana.py  lo ejecuta systemd al terminar la ventana del PC de una terminal
+  fin_accion.py   lo ejecuta tmux al terminar el comando de una acción rápida
   iroh_tunnel.py  túnel iroh (fase 2): fuera de las capas, reenvía las conexiones iroh al puerto local del agente
 agent/tests/      tests (ver tests.md)
 ```
@@ -37,12 +39,16 @@ llama directamente a `services/`, igual que la API.
 | 1 | `GET /metrics` | métricas (llama a `psutil`) | — (datos en vivo, no se guardan) | `Metrics`, `Partition` | TUI completa: banner, cuatro secciones fijas (Emparejamiento, Historial, Base de datos, Notas), la mayoría vacías o deshabilitadas hasta sus fases |
 | 3 | `/estado`, `/registro`, `/login`, `/login/solicitud/{id}`, `/logout`, `/desemparejar`, `/sesion`, `/capacidades`; protege `/metrics` | autenticación (`auth_service`), contraseñas con Argon2 (`password_service`), tokens (`token_service`), límite de intentos (`limite_service`), configuración (`config_service`), certificado TLS (`tls_service`), emparejamiento y QR (`pairing_service`) | `usuario`, `sesion`, `intento_login`, `solicitud_login`, `codigo_registro` | `Usuario`, `Sesion`, `IntentoLogin`, `SolicitudLogin`, `CodigoRegistro`, `RegistroRequest`, `LoginRequest` | activa las subpestañas Seguridad (configuración inicial, cambiar contraseña, cerrar sesiones, reiniciar intentos, solicitud de login) y Dispositivo (QR de emparejamiento, sesión activa, desemparejar) |
 | 4 | — | servicio systemd de usuario, *linger* y dependencias del sistema (`servicio_service`) | — | — | activa la subpestaña Servicio de Emparejamiento (instalar/quitar servicio, estado, *linger*) |
-| 5 | `WS /ws/terminal`; CRUD de grupos y acciones rápidas, `PUT /orden`; ejecutar una acción abre una sesión de terminal con su comando | terminal (PTY sobre tmux con `$SHELL -l`, asyncio); acciones rápidas (la ejecución reutiliza la terminal, sin motor propio) | `grupo`, `accion_rapida`, `ejecucion` (comando, fecha y hora y resumen de la salida) | `Grupo`, `AccionRapida` | activa Historial (acciones rápidas + log de terminal) y los botones de exportación en Base de datos (la terminal es de la app; la TUI no tiene botón propio para ella) |
+| 5 | `/terminales` y `WS /ws/terminal/{id}`; grupos, acciones, `PUT /orden`, ejecutar y `/ejecuciones` | terminal (`terminal_service`) y su ventana en el PC (`ventana_service`); cuadrícula (`cuadricula_service`), ejecución e historial (`ejecucion_service`) exportaciones (`exportacion_service`) y vista de las tablas (`tablas_service`) | sesiones de tmux (`tmux_repository`) y enganche en vivo (`tmux_enganche`); `grupo`, `accion_rapida`, `ejecucion`; lectura del esquema y las tablas (`esquema_repository`) | `terminal.py` y `accion.py` | activa Historial (acciones rápidas) y Base de datos, con las tablas y su exportación (la terminal es de la app; la TUI no tiene botón propio para ella) |
 | 6 | notificaciones/reglas de alerta | notificaciones | reglas de notificación | `NotificationRule` | — |
 | 7 | listar, buscar, finalizar y congelar procesos | procesos (`psutil`, señales) | — | — | — |
 | 8 | espacio de notas | notas | `nota` | `Nota` | activa Notas (el QR de Dispositivo ya está desde la fase 3; en la fase 8 llega el escáner en la app) |
 
 Cada fase solo añade un archivo en la capa que le toca; las carpetas vacías de la fase 1 (`repositories/` sobre todo) se van llenando a partir de la fase 3, cuando aparece la primera tabla. La estructura y el comportamiento completos de la TUI están en [`tui.md`](tui.md).
+
+**Fase 5 (terminal).** Solo `tmux_repository.py` y `tmux_enganche.py` hablan con tmux; `ventana_service.py` lanza la ventana del PC. `cierre_ventana.py` queda fuera de las capas: lo ejecuta systemd, en otro proceso, cuando esa ventana termina. Detalle en [`../terminal/02-implementacion.md`](../terminal/02-implementacion.md).
+
+**Fase 5 (acciones rápidas).** Se ejecutan en una sesión de terminal. `fin_accion.py` también queda fuera de las capas: tmux lo lanza en otro proceso cuando acaba el comando, y así el resultado se guarda aunque el agente se haya parado. Detalle en [`../terminal/05-acciones-rapidas.md`](../terminal/05-acciones-rapidas.md).
 
 **Fase 4 (servicio).** `cli.py` queda fuera de las capas: es el punto de entrada. `sysmote serve` arranca los mismos `Servidores` que la TUI y espera a `SIGTERM` o Ctrl+C; si el HTTPS o el HTTP interno no pueden abrir su puerto, termina con error y systemd lo vuelve a intentar a los 5 segundos. Toda la lógica del servicio está en `services/servicio_service.py`, el único sitio que llama a `systemctl --user` y `loginctl`.
 

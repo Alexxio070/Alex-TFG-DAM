@@ -1,6 +1,6 @@
 # Contrato de la API: seguridad (fase 3)
 
-**Estado: implementado en el agente y en la app** (18/11/2026). La app, con sus clientes reales por HTTPS con huella fijada y por iroh, se ha probado contra el agente real por HTTPS; falta probarla en un móvil físico y por iroh. Define lo que el agente y la app se prometen entre sí en la fase 3; el diseño de fondo (flujo de registro, Argon2, amenazas) está en `01-memoria-tecnica.md` §5, y las tablas en §6.2. Los puntos marcados como **[Decisión]** son propuestas a confirmar y los marcados como **[Abierto]** se deciden más adelante; se recogen al final.
+**Estado: implementado en el agente y en la app** (18/11/2026). La app, con sus clientes reales por HTTPS con huella fijada y por iroh, se ha probado contra el agente real por HTTPS y, desde el 19/11/2026, en un móvil físico, también por iroh. Define lo que el agente y la app se prometen entre sí en la fase 3; el diseño de fondo (flujo de registro, Argon2, amenazas) está en `01-memoria-tecnica.md` §5, y las tablas en §6.2. Los puntos marcados como **[Decisión]** son propuestas a confirmar y los marcados como **[Abierto]** se deciden más adelante; se recogen al final.
 
 ## Emparejamiento y login son cosas distintas
 
@@ -256,14 +256,14 @@ El mismo contenido se introduce a mano: dirección, huella y, si procede, códig
 - `GET /capacidades` (protegida). **Para qué sirve:** que la app sepa qué funciones tiene realmente el agente. Lista los módulos implementados:
 
 ```json
-{ "modulos": ["metricas"] }
+{ "modulos": ["metricas", "terminal"] }
 ```
 
 La app usa la lista para elegir entre el repositorio real y el *placeholder* de cada función.
 
 ## 8. Fuera de esta fase
 
-- WebSocket (terminal, eventos): el token viaja en la cabecera `Authorization` del *handshake*. Se detalla en la fase 5.
+- WebSocket: el token viaja en la cabecera `Authorization` del *handshake*. El de la terminal está en [`../terminal/02-implementacion.md`](../terminal/02-implementacion.md) §2; el de eventos llega en la fase 6.
 - Todo el CRUD (acciones, notas, reglas, notificaciones): sus rutas están en `01` §3 y se protegen con este mismo mecanismo.
 
 ## Decisiones y puntos abiertos
