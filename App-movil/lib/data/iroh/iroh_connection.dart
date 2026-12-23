@@ -1,22 +1,60 @@
 // Conexión iroh compartida con el agente y utilidades para mandar HTTP crudo por ella.
 
 import 'dart:convert';
+import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:iroh_flutter/iroh_flutter.dart';
 
 import '../models/settings.dart';
 import '../repositories/agent_exceptions.dart';
+import 'iroh_socket.dart';
 
 const _alpn = 'sysmote/tunnel/0';
 const _connectTimeout = Duration(seconds: 5);
 const _fetchTimeout = Duration(seconds: 3);
+const _readSize = 65536;
 
 /// Conexión abierta con un agente: lo único que el repositorio necesita de ella.
 abstract class IrohLink {
   /// Envía una petición HTTP cruda por un *stream* nuevo y devuelve la respuesta.
   Future<String> exchange(String request);
 
+  /// Abre un *stream* nuevo que se queda abierto en los dos sentidos.
+  Future<IrohChannel> openChannel();
+
   void close();
+}
+
+/// Un *stream* bidireccional de iroh.
+abstract class IrohChannel {
+  Stream<Uint8List> get input;
+  Future<void> write(List<int> data);
+
+  /// Avisa al agente de que no se va a escribir más.
+  Future<void> finish();
+}
+
+class _NativeIrohChannel implements IrohChannel {
+  _NativeIrohChannel(this._send, this._recv);
+
+  final SendStream _send;
+  final RecvStream _recv;
+
+  @override
+  Stream<Uint8List> get input async* {
+    var data = await _recv.read(_readSize);
+    while (data != null) {
+      yield data;
+      data = await _recv.read(_readSize);
+    }
+  }
+
+  @override
+  Future<void> write(List<int> data) => _send.writeAll(data);
+
+  @override
+  Future<void> finish() => _send.finish();
 }
 
 /// Abre la conexión iroh con el agente de identificador [endpointId]; los tests lo sustituyen por uno falso.
@@ -33,6 +71,12 @@ class _NativeIrohLink implements IrohLink {
     await send.writeAll(utf8.encode(request));
     await send.finish();
     return utf8.decode(await recv.readToEnd(1000000));
+  }
+
+  @override
+  Future<IrohChannel> openChannel() async {
+    final (send, recv) = await _connection.openBi();
+    return _NativeIrohChannel(send, recv);
   }
 
   @override
@@ -139,6 +183,41 @@ class IrohConnection {
   /// Envía una petición HTTP cruda y devuelve la respuesta cruda, o lanza
   /// [AgentUnavailableException] si no se puede hablar con el agente.
   Future<String> request(String rawRequest) async {
+    final link = await _connected();
+    try {
+      return await link.exchange(rawRequest).timeout(_fetchTimeout);
+    } catch (_) {
+      _dropDead(link);
+      throw _noAnswer();
+    }
+  }
+
+  /// Abre un *stream* con forma de [Socket], o lanza [AgentUnavailableException] si no se puede
+  /// hablar con el agente.
+  Future<Socket> openSocket() async {
+    final link = await _connected();
+    try {
+      final channel = await link.openChannel().timeout(_fetchTimeout);
+      return IrohSocket(channel, answerTimeout: _fetchTimeout, onNoAnswer: () => _dropDead(link));
+    } catch (_) {
+      _dropDead(link);
+      throw _noAnswer();
+    }
+  }
+
+  // La conexión puede haber muerto (agente reiniciado, cambio de red). Hay
+  // que cerrarla, no solo olvidarla: si no, el Endpoint la sigue viendo
+  // activa y la reconexión al mismo agente se queda colgada.
+  void _dropDead(IrohLink link) {
+    if (identical(_link, link)) _drop();
+  }
+
+  AgentUnavailableException _noAnswer() => AgentUnavailableException(
+    'El agente no respondió a tiempo',
+    cause: AgentUnavailableCause.timeout,
+  );
+
+  Future<IrohLink> _connected() async {
     final endpointId = _endpointId();
     if (!isValidIrohId(endpointId)) {
       throw AgentUnavailableException(
@@ -147,26 +226,12 @@ class IrohConnection {
       );
     }
 
-    final IrohLink link;
     try {
-      link = await _connect(endpointId);
+      return await _connect(endpointId);
     } catch (_) {
       throw AgentUnavailableException(
         'No se pudo conectar con el agente por iroh',
         cause: AgentUnavailableCause.unreachable,
-      );
-    }
-
-    try {
-      return await link.exchange(rawRequest).timeout(_fetchTimeout);
-    } catch (_) {
-      // La conexión puede haber muerto (agente reiniciado, cambio de red). Hay
-      // que cerrarla, no solo olvidarla: si no, el Endpoint la sigue viendo
-      // activa y la reconexión al mismo agente se queda colgada.
-      if (identical(_link, link)) _drop();
-      throw AgentUnavailableException(
-        'El agente no respondió a tiempo',
-        cause: AgentUnavailableCause.timeout,
       );
     }
   }
