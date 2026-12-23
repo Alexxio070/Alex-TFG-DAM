@@ -38,8 +38,8 @@ lib/
     agent_auth_repository.dart   parte común de los repositorios de autenticación (traduce las respuestas y errores del contrato de la fase 3)
     connection_mode_metrics_repository.dart  elige entre HTTP e iroh según el modo de conexión de Ajustes
     connection_mode_auth_repository.dart     lo mismo para la autenticación
-    http/                        implementación real contra el agente por HTTPS con la huella fijada (HttpAuthRepository, HttpMetricsRepository; pinned_http_client.dart: cliente de huella fijada y envío común con timeout y errores)
-    iroh/                        implementación real contra el agente por un túnel iroh (IrohConnection compartida, IrohAuthRepository, IrohMetricsRepository)
+    http/                        implementación real contra el agente por HTTPS con la huella fijada (HttpAuthRepository, HttpMetricsRepository, HttpTerminalRepository; pinned_http_client.dart: cliente de huella fijada y envío común con timeout y errores)
+    iroh/                        implementación real contra el agente por un túnel iroh (IrohConnection compartida, IrohAuthRepository, IrohMetricsRepository, IrohTerminalRepository; iroh_socket.dart: un stream de iroh con forma de Socket)
     local/                       implementación real con shared_preferences (ajustes) y flutter_secure_storage (token de sesión)
     fake/                        placeholders: datos de ejemplo que usa la app mientras el agente no tenga esa parte
   features/                      una carpeta por sección
@@ -66,8 +66,8 @@ Todo lo relacionado con los datos.
 
 - `models/`: clases simples que solo guardan datos. `note_links.dart` contiene la detección de enlaces; `settings.dart` tiene los enums de ajustes (`TempUnit`, `StorageUnit`, `ConnectionMode`) y sus conversiones; el valor `SettingsData`, con todos los ajustes tal como se guardan (incluida la marca de emparejada), está con su interfaz en `repositories/settings_repository.dart`; `auth.dart` tiene los tipos del login (`AgentStatus`, `LoginOutcome`, `LoginRequestStatus`, `SessionInfo`), según el contrato de la fase 3.
 - `repositories/`: interfaces que dicen qué se puede hacer, sin decir cómo. `agent_exceptions.dart` reúne los errores que comparten métricas y autenticación: `AgentUnavailableException`, con su causa (`AgentUnavailableCause`: sin respuesta a tiempo, sin conexión, huella, identificador iroh no válido o respuesta inesperada) para que la bienvenida diga por qué no responde el PC, y los tres 401 de sesión (`no_autenticado`, `sesion_caducada` y `desemparejado`, con `throwIfSessionError`).
-- `http/`, `iroh/` y `local/`: implementaciones reales (agente por HTTPS, agente por iroh, ajustes con `shared_preferences`, token de sesión con `flutter_secure_storage`). Métricas y autenticación tienen una parte común (`agent_metrics_repository.dart`, `agent_auth_repository.dart`) y cada transporte solo implementa cómo enviar la petición; los `connection_mode_*` eligen uno u otro según el ajuste. En HTTPS, el cliente no trae ninguna CA y solo acepta el certificado cuya huella (SHA-256 del DER) coincide con la guardada en Ajustes; por iroh no hay TLS propio y Métricas y Autenticación comparten una única `IrohConnection`.
-- `fake/`: **placeholders**, implementaciones con datos de ejemplo que se usan de verdad en la app (terminal, macros, notas) mientras no existe esa parte del agente. No son código muerto: se sustituirán por implementaciones reales en `main.dart`. El doble de pruebas de la autenticación (`FakeAuthRepository`, que simula el agente según el contrato de la fase 3) vive en `test/fakes/`, no en `lib/`.
+- `http/`, `iroh/` y `local/`: implementaciones reales (agente por HTTPS, agente por iroh, ajustes con `shared_preferences`, token de sesión con `flutter_secure_storage`). Métricas, autenticación y terminal tienen una parte común (`agent_metrics_repository.dart`, `agent_auth_repository.dart`, `agent_terminal_repository.dart`) y cada transporte solo implementa cómo enviar la petición; los `connection_mode_*` eligen uno u otro según el ajuste. En HTTPS, el cliente no trae ninguna CA y solo acepta el certificado cuya huella (SHA-256 del DER) coincide con la guardada en Ajustes; por iroh no hay TLS propio y Métricas, Autenticación y Terminal comparten una única `IrohConnection`.
+- `fake/`: **placeholders**, implementaciones con datos de ejemplo que se usan de verdad en la app (macros, notas) mientras no existe esa parte del agente. No son código muerto: se sustituirán por implementaciones reales en `main.dart`. El doble de pruebas de la autenticación (`FakeAuthRepository`, que simula el agente según el contrato de la fase 3) vive en `test/fakes/`, no en `lib/`.
 
 ### features/
 Cada sección sigue el mismo patrón:
@@ -106,7 +106,7 @@ Para conectar el agente real basta con escribir la implementación nueva y cambi
 |---|---|---|
 | `MacroRepository` | cargar y guardar la cuadrícula (macros y carpetas) y ejecutar una macro | `FakeMacroRepository` |
 | `MetricsRepository` | datos de la máquina (RAM total, particiones), historial de 60 s y flujo de muestras, con el token de sesión; lanza `AgentUnavailableException` si el agente no responde y la excepción de sesión si da 401 | `ConnectionModeMetricsRepository`, que usa `HttpMetricsRepository` (modo local) o `IrohMetricsRepository` (modo iroh) |
-| `TerminalRepository` | enviar teclas, recibir la salida, crear sesión (`createSession`), avisar de que terminó (`sessionEnded`) y cerrar (`close`); se inyecta una fábrica (`TerminalRepository Function()`), una instancia por pestaña | `FakeTerminalRepository` |
+| `TerminalRepository` | crear, listar y cerrar sesiones del agente, y engancharse a una (`attach`), que devuelve un `TerminalLink` con la salida, las teclas y el tamaño; una sola instancia para todas las pestañas | `HttpTerminalRepository` / `IrohTerminalRepository`, vía `ConnectionModeTerminalRepository` |
 | `NotesRepository` | listar (con búsqueda), crear, editar y borrar notas | `FakeNotesRepository` |
 | `AuthRepository` | estado del agente (`/estado`), registro, login, consultar una solicitud de login pendiente, comprobar la sesión, cerrar sesión y desemparejar | `ConnectionModeAuthRepository`, que usa `HttpAuthRepository` (modo local) o `IrohAuthRepository` (modo iroh) |
 | `TokenStorage` | guardar, leer y borrar el token de sesión | `SecureTokenStorage`, con `flutter_secure_storage` (Android Keystore) |
@@ -142,7 +142,7 @@ Ejemplo con un repositorio ya real, Métricas:
 - Fuentes de la interfaz: Plus Jakarta Sans y JetBrains Mono como assets locales en `assets/fonts/`. La terminal real usa la fuente del sistema, no una empaquetada (ver `xterm-dart.md`).
 - Gráficos de área con `CustomPainter`, sin librería de gráficos.
 - Arrastre de la cuadrícula con `Listener` + `Stack` + `AnimatedPositioned`, sin librería de reordenado (ninguna cubre fusionar, papelera y edición a 1500 ms). La geometría y los cálculos de impacto viven aparte, en `macro_grid_geometry.dart`.
-- Terminal con `xterm.dart` (ver `xterm-dart.md`); el shell simulado se sustituirá por el WebSocket del agente. Varias pestañas, cada una con su propio `TerminalViewModel`.
+- Terminal con `xterm.dart` (ver `xterm-dart.md`); conectado al agente por WebSocket. Varias pestañas, cada una con su propio `TerminalViewModel`.
 - Notas con tarjetas de texto seleccionable y enlaces pulsables, y formulario aparte (ver `historico/ui-v2`).
 - Los ViewModels de las secciones se registran en `app_providers.dart`, así que su estado se conserva al cambiar de sección.
 - Identificador de la app: `io.github.alexxio070.sysmote`; nombre visible: «Sysmote».

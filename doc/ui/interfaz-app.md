@@ -5,9 +5,9 @@
 ## 0. Cómo leer este documento
 
 - Cada pantalla se describe tal como está implementada hoy, no como se planeó. Donde el código y un diseño anterior discrepaban, gana el código, y se anota el porqué.
-- **Qué es simulado y qué no:** Inicio, Terminal y Notas siguen con repositorios `Fake...` en memoria (sección 8), porque esa parte del agente aún no existe. **Métricas, el login y Ajustes ya hablan con implementaciones reales:** por HTTPS (con la huella del certificado fijada) o por un túnel iroh, según el modo de Ajustes (ver secciones 4, 7 bis y 8), y `SharedPreferencesSettingsRepository` guarda los ajustes en el móvil.
+- **Qué es simulado y qué no:** Inicio y Notas siguen con repositorios `Fake...` en memoria (sección 8), porque esa parte del agente aún no existe. **Métricas, Terminal, el login y Ajustes ya hablan con implementaciones reales:** por HTTPS (con la huella del certificado fijada) o por un túnel iroh, según el modo de Ajustes (ver secciones 4, 7 bis y 8), y `SharedPreferencesSettingsRepository` guarda los ajustes en el móvil.
 - **Login (fase 3):** sin sesión, la app solo muestra `LoginView` (sección 7 bis); `ShellView` y todas las secciones solo aparecen con una sesión abierta.
-- El diseño de la terminal del agente (sesiones con tmux) vive en [`../agente/terminal-sesiones-tmux.md`](../agente/terminal-sesiones-tmux.md) y **no está implementado en la app** (la sesión real y la ventana del PC son del agente, que todavía no tiene esa parte); la terminal vacía y las pestañas sí están implementadas sobre una maqueta sin agente. La sección 5 describe lo que hay hoy.
+- Las sesiones de terminal son del agente (tmux): su diseño y su API están en [`../agente/terminal-sesiones-tmux.md`](../agente/terminal-sesiones-tmux.md). La sección 5 describe lo que hace la app con ellas.
 
 ## 1. Estructura general
 
@@ -91,7 +91,9 @@ Lista con scroll (`ListView`, padding 16/16/16/32+margen inferior del sistema) c
 
 ## 5. Terminal
 
-**Dos niveles de estado.** `TerminalTabsViewModel` gestiona la lista de pestañas (cada una, un `TerminalViewModel` independiente con su propio `Terminal` de `xterm.dart` y su propio `TerminalRepository`); cada `TerminalViewModel` tiene su ciclo de vida (`TerminalSessionState`: `empty`, `creating`, `ready`). Aplica el diseño de `doc/agente/terminal-sesiones-tmux.md` §4 y §10 sobre un `FakeTerminalRepository` por pestaña (maqueta sin agente: no hay ventana del PC ni medidas reales de latencia).
+**Dos niveles de estado.** `TerminalTabsViewModel` gestiona la lista de pestañas (cada una, un `TerminalViewModel` independiente con su propio `Terminal` de `xterm.dart`, enganchado a una sesión del agente); cada `TerminalViewModel` tiene su ciclo de vida (`TerminalSessionState`: `opening`, `ready`, `reconnecting`, `closed`). Los detalles del enganche están en [`xterm-dart.md`](xterm-dart.md).
+
+**Al entrar en la sección** se piden al agente las terminales que siguen abiertas («Buscando terminales abiertas…») y cada una se recupera como una pestaña. Si el agente no responde no se avisa: al tocar para abrir una terminal se vuelve a intentar, y solo se crea una nueva si no había ninguna.
 
 **Sin pestañas** (lista vacía): pantalla completa con el aviso **«Toca para abrir una terminal en tu PC»**, centrado, sin barra de pestañas. Dispara la creación de la primera pestaña el primer toque sobre esa zona, o la primera tecla que no sea un modificador solo (CTRL, ALT, SHIFT, META).
 
@@ -99,22 +101,24 @@ Lista con scroll (`ListView`, padding 16/16/16/32+margen inferior del sistema) c
 - Cada pestaña es un chip con su título y un icono «×» para cerrarla; la activa se resalta con fondo `#0D0F12`.
 - **Título:** «Terminal 1», «Terminal 2»… (numeración secuencial, no reutilizada, no renombrable en esta versión — no hay nada de qué deducir un nombre, porque una pestaña nueva no empieza con ningún comando).
 - Botón **«+»** al final de la barra: crea una pestaña nueva y **la deja creándose de inmediato** (sin pasar por su propio aviso «Toca para…»: pulsar «+» ya es la acción explícita de abrir una terminal).
-- **Cerrar una pestaña (×) pide confirmación** («¿Cerrar esta pestaña?» / Cancelar / Cerrar) — se cierra igual tanto si hay algo en marcha como si no, porque la maqueta no puede saber si hay un proceso en primer plano (es del agente, «por verificar» en `terminal-sesiones-tmux.md`).
-- **Escribir `exit` o Ctrl+D con la línea vacía cierra esa pestaña sola, sin confirmación** (ya es una acción explícita del usuario, a diferencia de tocar «×»).
-- **Límite: 6 pestañas.** Al llegar al límite, «+» muestra el aviso «No caben más pestañas» (1,6 s), igual que el límite de macros en Inicio.
+- **Cerrar una pestaña (×) pide confirmación** («¿Cerrar esta pestaña?» / Cancelar / Cerrar) — se cierra igual tanto si hay algo en marcha como si no, porque la app no sabe si hay un proceso en primer plano. Si el agente no confirma el cierre, la pestaña se queda y avisa («No se pudo cerrar la terminal»), para no dejar en el PC una sesión olvidada.
+- **Escribir `exit` o Ctrl+D con la línea vacía, o cerrar su ventana en el PC, cierra esa pestaña sola, sin confirmación** (ya es una acción explícita del usuario, a diferencia de tocar «×»).
+- **Límite: 6 pestañas.** Al llegar al límite, «+» muestra el aviso «No caben más pestañas» (4 s). El agente tiene el mismo límite.
 - Cerrar la última pestaña (por «×» o por `exit`) vuelve a la pantalla sin pestañas.
-- **Cambiar de pestaña no corta nada:** todas las pestañas siguen su curso (en la maqueta, su shell simulado) estén o no en pantalla; no hay indicador de actividad en segundo plano en esta versión.
-- **No se restaura ninguna pestaña al reabrir la app** (es una maqueta: ninguna sesión sobrevive a cerrarla).
+- **Cambiar de pestaña no corta nada:** todas siguen su curso en el PC, estén o no en pantalla; no hay indicador de actividad en segundo plano en esta versión.
+- **Cerrar la app, perder la red o cerrar la sesión de usuario no cierra las terminales:** siguen en el PC y se recuperan al volver.
+- **Si no se puede crear una terminal** (sin conexión, sin tmux en el PC, agente antiguo), la pestaña se quita y se avisa del motivo durante 4 s.
 
-**Dentro de cada pestaña** (`creating`/`ready`):
-- **`creating`:** la terminal real ya está montada y enfocada por debajo (para no perder lo que se teclee con un teclado físico, que se guarda en cola y se envía en orden al quedar lista), pero se superpone un indicador con el texto **«Abriendo terminal…»**. En la maqueta, el retraso es un `Future.delayed` fijo de 600 ms.
-- **`ready`:** `xterm.dart` (`TerminalView`) sobre el `Terminal` del `TerminalViewModel`, con el shell simulado del repositorio de esa pestaña.
+**Dentro de cada pestaña:**
+- **`opening`:** la terminal ya está montada y enfocada por debajo (para no perder lo que se teclee, que se guarda en cola y se envía en orden al quedar lista), pero se superpone un indicador con el texto **«Abriendo terminal…»**.
+- **`ready`:** `xterm.dart` (`TerminalView`) sobre el `Terminal` del `TerminalViewModel`, con hasta 10 000 líneas de historial.
+- **`reconnecting`:** se conserva la última pantalla con el aviso **«Reconectando…»**. Lo que se teclee mientras tanto se descarta.
 - **Fuente: la del sistema** (decisión del 15/10/2026). No se pasa `fontFamily`, así que se usa el valor por defecto del paquete, `'monospace'`, que en Android resuelve a la fuente del dispositivo. Se descartan tanto JetBrains Mono como una Nerd Font.
-  - **Conflicto con el espejo de la sesión** (cuando exista el agente): la ventana del PC y la app mostrarán el mismo contenido, pero no el mismo aspecto — la ventana del PC usa la fuente que tenga el usuario ahí (posiblemente una Nerd Font, con iconos de prompts como Starship), y la app la fuente del sistema Android. Discrepancia visual aceptada, documentada en `xterm-dart.md`.
+  - **Conflicto con el espejo de la sesión:** la ventana del PC y la app muestran el mismo contenido, pero no el mismo aspecto — la ventana del PC usa la fuente que tenga el usuario ahí (posiblemente una Nerd Font, con iconos de prompts como Starship), y la app la fuente del sistema Android. Discrepancia visual aceptada, documentada en `xterm-dart.md`.
 - **Cursor sin parpadeo** (decisión del 15/10/2026: se descarta implementarlo).
 - Fila de teclas extra (`ExtraKeysBar`, 44 dp de alto, solo visible con el teclado abierto en `ready`): ESC, TAB, CTRL y ALT (se quedan pulsadas y afectan a la siguiente tecla: CTRL+letra manda el código de control, ALT antepone `ESC`), `-`, `/`, ↑/↓ (historial) y ocultar teclado.
 - Tamaño de fuente configurable en Ajustes (10–22, por defecto 13).
-- **Simplificaciones de la maqueta:** el disparador por tecla física solo abre la sesión, sin reconstruir qué carácter era (un `KeyEvent` crudo no equivale de forma fiable a texto de IME); en un móvil sin teclado físico el toque es el disparador real. No verificado en emulador si el teclado en pantalla pierde pulsaciones durante los 600 ms de `creating`.
+- **Disparador por tecla física:** solo abre la sesión, sin reconstruir qué carácter era (un `KeyEvent` crudo no equivale de forma fiable a texto de IME); en un móvil sin teclado físico el toque es el disparador real. No verificado en un móvil si el teclado en pantalla pierde pulsaciones durante `opening`.
 
 ## 6. Notas
 
@@ -136,6 +140,7 @@ Lista de grupos (`SettingsGroup`, radio 20, cabecera 13 sp `muted`), cada fila c
 | Métricas | Alerta de temperatura | Interruptor |
 | Métricas | Límite (si la alerta está activa) | Stepper 60–95 °C, pasos de 5 |
 | Terminal | Tamaño de fuente | Stepper 10–22, con vista previa (misma fuente que la terminal real) |
+| Terminal | Ventana en el PC | Interruptor, desactivado por defecto: cada terminal nueva abre también una ventana en el escritorio |
 | Apariencia | Tema | Segmentado Claro / Oscuro |
 | Apariencia | Color de acento | Botón que abre una hoja inferior con los 6 colores |
 | Dispositivo | Modo de conexión | Segmentado Local / iroh (`ConnectionFields`) |
@@ -213,13 +218,13 @@ La comprobación empieza por el token guardado: si el agente lo acepta, la app e
 | Repositorio | Implementación `Fake...` |
 |---|---|
 | `MacroRepository` | 4 macros de ejemplo en memoria; `run()` no hace nada |
-| `TerminalRepository` | Shell simulado con `help`, `ls`, `pwd`, `whoami`, `uname`, `date`, `echo`, `clear`, historial con ↑/↓ y `Ctrl+C`/`Ctrl+L` |
 | `NotesRepository` | 3 notas de ejemplo en memoria |
 
 Todos se registran en `main.dart`; para conectar el agente real basta con escribir la implementación nueva y cambiarla ahí. `FakeMetricsRepository` (CPU/RAM aleatorias, temperatura derivada de la CPU, 3 particiones de ejemplo) ya no está en `lib/`: vive en `test/fakes/` y solo lo usan los tests.
 
 **Repositorios ya no simulados:**
-- `AuthRepository`: `HttpAuthRepository` (HTTPS con la huella del certificado fijada: el cliente no trae ninguna CA y solo acepta el certificado cuyo SHA-256 coincide con la huella guardada) e `IrohAuthRepository` (HTTP crudo por el túnel, sin TLS propio, con el identificador iroh como garantía), elegidos por `ConnectionModeAuthRepository` según el modo de Ajustes; Autenticación y Métricas comparten una única conexión iroh. Probados contra un cliente HTTP simulado y una conexión iroh falsa, y por HTTPS contra el agente real de `feature/agent` (registro, login con sesión activa y su aprobación, `401`, desemparejar y bloqueo por intentos); el camino por iroh con el móvil sigue sin probarse. `FakeAuthRepository` queda para los tests.
+- `TerminalRepository`: `HttpTerminalRepository` e `IrohTerminalRepository`, elegidos por `ConnectionModeTerminalRepository`. Los dos usan el cliente HTTP y el WebSocket de Dart; por iroh, sobre un *stream* de la conexión compartida. Probado por HTTPS contra el agente real en el mismo PC (23/12/2026); por iroh, solo con un *stream* simulado. Falta probarlo en el móvil.
+- `AuthRepository`: `HttpAuthRepository` (HTTPS con la huella del certificado fijada: el cliente no trae ninguna CA y solo acepta el certificado cuyo SHA-256 coincide con la huella guardada) e `IrohAuthRepository` (HTTP crudo por el túnel, sin TLS propio, con el identificador iroh como garantía), elegidos por `ConnectionModeAuthRepository` según el modo de Ajustes; Autenticación, Métricas y Terminal comparten una única conexión iroh. Probados contra un cliente HTTP simulado y una conexión iroh falsa, y por HTTPS contra el agente real de `feature/agent` (registro, login con sesión activa y su aprobación, `401`, desemparejar y bloqueo por intentos); el camino por iroh con el móvil sigue sin probarse. `FakeAuthRepository` queda para los tests.
 - `SettingsRepository`: `SharedPreferencesSettingsRepository` (persistencia local con `shared_preferences`), además de `InMemorySettingsRepository` para los tests.
 - `MetricsRepository`: `HttpMetricsRepository` (nuevo) pide `GET https://<dirección>/metrics` (ahora con huella fijada y token) al agente real (`feature/agent`, commit `8cf02c2`) y traduce su JSON (`cpu_percent`, `cpu_temp_c`, `ram_used_gb`, `ram_total_gb`, `partitions`) a los modelos de la app. `main.dart` lo envuelve, junto con `IrohMetricsRepository`, en `ConnectionModeMetricsRepository`, que usa uno u otro según el modo de Ajustes. Probado contra un cliente HTTP simulado (`http/testing.dart`) y, ya cerrada la fase 1, por USB con `adb reverse` contra el agente real y con el APK release.
 
@@ -227,5 +232,5 @@ Todos se registran en `main.dart`; para conectar el agente real basta con escrib
 
 Lista completa y actualizada en [`../documentos-generales-del-proyecto/04-plan-de-fases.md`](../documentos-generales-del-proyecto/04-plan-de-fases.md), sección «Pendientes de cada fase» (dentro de «Sueltas y cierres»). El más relevante para esta interfaz:
 
-- Terminal: verificar en el emulador que el teclado en pantalla no pierde pulsaciones durante el retraso de creación de la sesión (intentado el 19/10/2026, sin acceso visual al emulador en esa sesión).
+- Terminal: probar en el móvil el enganche por red local y por iroh, y que el teclado en pantalla no pierde pulsaciones durante el retraso de creación de la sesión (intentado el 19/10/2026, sin acceso visual al emulador en esa sesión).
 - Conexión por USB con `adb reverse`: sin probar. El 19/11/2026 se probaron en un Xiaomi Redmi 13C (Android 15) el registro, el login y las métricas por red local (HTTPS con la huella fijada) y el login completo por iroh con datos móviles.
