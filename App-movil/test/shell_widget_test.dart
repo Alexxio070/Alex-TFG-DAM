@@ -98,6 +98,8 @@ void main() {
     await pumpFor(tester, 600);
     await tester.drag(find.byType(ListView).first, const Offset(0, -3000));
     await pumpFor(tester, 300);
+    await tester.ensureVisible(find.text('Cerrar sesión'));
+    await pumpFor(tester, 300);
     await tester.tap(find.text('Cerrar sesión'));
     await pumpFor(tester, 300);
 

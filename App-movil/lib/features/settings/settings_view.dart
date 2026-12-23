@@ -116,6 +116,20 @@ class SettingsView extends StatelessWidget {
           ],
         ),
         SettingsGroup(
+          title: 'Macros',
+          children: [
+            SettingsRow(
+              label: 'Notificar al terminar',
+              sublabel: 'Se guarda, pero la app aún no envía notificaciones',
+              trailing: AppSwitch(
+                label: 'Notificar al terminar',
+                value: s.notifyOnFinish,
+                onChanged: s.setNotifyOnFinish,
+              ),
+            ),
+          ],
+        ),
+        SettingsGroup(
           title: 'Apariencia',
           children: [
             SettingsRow(
