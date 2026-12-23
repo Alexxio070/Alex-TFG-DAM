@@ -1,12 +1,14 @@
 # Sysmote (agente)
 
-Agente de [Sysmote](https://github.com/Alexxio070/Alex-TFG-DAM) para tu PC Linux: mide el sistema, expone una API protegida con login y trae una interfaz de terminal (`sysmote`) para configurarlo. Se maneja desde la app Android de Sysmote, por la red local, por USB o, desde fuera de casa, por un túnel [iroh](https://www.iroh.computer/) sin abrir puertos en el router.
+Agente de [Sysmote](https://github.com/Alexxio070/Alex-TFG-DAM) para tu PC Linux: mide el sistema, expone una API protegida con login y trae una interfaz de terminal (`sysmote`) para configurarlo. Se maneja desde la app Android de Sysmote, por la red local o, desde fuera de casa, por un túnel [iroh](https://www.iroh.computer/) sin abrir puertos en el router.
 
 > **Proyecto en desarrollo (beta).** Todavía no se ha auditado y solo se ha probado en un móvil físico (Xiaomi Redmi 13C, Android 15). Úsalo solo para probar.
 
 ## Requisitos
 
 - Linux de 64 bits (glibc 2.28 o superior) y Python 3.11 o superior. El binding de iroh solo publica paquetes para Linux.
+- systemd, solo para dejar el agente en marcha como servicio.
+- `tmux` y una terminal gráfica (kitty, Konsole…) para la terminal remota, cuando esté disponible. Se instalan con el gestor de paquetes de tu distribución.
 - La app Android de Sysmote. Por ahora se compila desde el repositorio; las instrucciones están en el [README del proyecto](https://github.com/Alexxio070/Alex-TFG-DAM#readme).
 
 ## Instalación
@@ -28,16 +30,34 @@ python3 -m venv ~/.local/share/sysmote/venv
 
 ## Uso
 
-`sysmote` abre la interfaz de terminal y **levanta el servicio del agente**: HTTPS en el puerto 8443 (toda la red local, para USB y LAN), un HTTP interno solo en `127.0.0.1:8444` y el túnel iroh. Debe estar abierto mientras uses la app; al salir se paran los servidores.
+| Comando | Qué hace |
+|---|---|
+| `sysmote` | Abre la interfaz de terminal y, si no hay ya un agente en marcha, lo arranca hasta que sales |
+| `sysmote serve` | Ejecuta el agente sin interfaz; es lo que arranca el servicio |
+| `sysmote --help` | Muestra la ayuda |
 
-1. En la TUI, ve a **Emparejamiento → Seguridad** y pulsa **Configuración inicial**: muestra un código de registro de un solo uso que caduca a los 10 minutos.
-2. En la app, indica la dirección, la huella del certificado y, si te conectas desde fuera de casa, el identificador de iroh (los dos últimos aparecen en la pestaña **Dispositivo**).
+El agente abre HTTPS en el puerto 8443 (toda la red local), un HTTP interno solo en `127.0.0.1:8444` y el túnel iroh.
+
+### Conectar la app
+
+1. En la TUI, ve a **Emparejamiento → Seguridad** y pulsa **Configuración inicial**: muestra un código de registro de un solo uso que caduca a los 10 minutos, junto a la dirección, la huella del certificado y el identificador de iroh.
+2. En la app, elige cómo conectar:
+   - **Por red local:** modo **Local**, con la dirección que muestra la TUI (por ejemplo, `192.168.1.20:8443`) y la huella. El cortafuegos del PC debe permitir el puerto 8443.
+   - **Desde cualquier red, por iroh:** modo **iroh**, con el identificador. Para probarlo, apaga el Wi-Fi del móvil y usa los datos.
 3. Regístrate en la app con el código, un usuario y una contraseña (mínimo 5 caracteres, un número y una mayúscula).
+
+### Dejarlo en marcha como servicio
+
+> La versión 0.1.0 de PyPI no incluye el servicio ni `sysmote serve`. Hasta la siguiente versión, instala el agente desde una copia del repositorio: `pipx install ./agent`.
+
+En **Emparejamiento → Servicio**, **Instalar servicio** crea un servicio de systemd de tu usuario, sin root ni sudo: arranca al iniciar sesión y se reinicia si falla. Con **Arrancar sin iniciar sesión** (*linger*) arranca al encender el PC. El registro se ve con `journalctl --user -u sysmote`.
+
+**Quitar servicio** lo para y lo borra, sin tocar la cuenta; hazlo antes de desinstalar el agente. La app no recibe ningún aviso: si quieres que olvide el equipo, pulsa antes «Desemparejar» en sus Ajustes.
 
 ## Seguridad
 
 - Sin sesión solo responden `/estado`, `/registro`, `/login` y `/login/solicitud/{id}`; `/docs` y `/openapi.json` están desactivados.
-- Por red local y USB la conexión va por HTTPS con la huella del certificado fijada en la app. Por iroh va cifrada con el propio cifrado de iroh.
+- Por red local la conexión va por HTTPS con la huella del certificado fijada en la app. Por iroh va cifrada con el propio cifrado de iroh.
 - Contraseñas con Argon2, tokens de sesión opacos y revocables, y límite de intentos de login por cuenta.
 
 ## Más información
