@@ -1,21 +1,30 @@
-// Tests de la pantalla de Terminal: estado vacío, creación de la sesión, pestañas y shell de
-// ejemplo.
+// Tests de la pantalla de Terminal: estado vacío, creación y recuperación de sesiones, pestañas y
+// avisos.
+
+import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:sysmote/app.dart';
+import 'package:sysmote/data/repositories/agent_exceptions.dart';
+import 'package:sysmote/data/repositories/terminal_repository.dart';
+import 'package:sysmote/features/auth/auth_viewmodel.dart';
 import 'package:sysmote/features/terminal/terminal_tabs_viewmodel.dart';
 import 'package:sysmote/features/terminal/terminal_viewmodel.dart';
-import 'package:xterm/xterm.dart';
 
+import 'fakes/fake_terminal_repository.dart';
 import 'helpers/app_harness.dart';
 
 void main() {
+  late FakeTerminalRepository repo;
+
+  setUp(() => repo = FakeTerminalRepository());
+
   TerminalTabsViewModel tabsOf(WidgetTester tester) =>
       Provider.of<TerminalTabsViewModel>(tester.element(find.byType(SysmoteApp)), listen: false);
 
   Future<TerminalViewModel> openTerminal(WidgetTester tester) async {
-    await openSection(tester, 'Terminal');
+    await openSection(tester, 'Terminal', root: app(terminalRepository: repo));
     await tester.tap(find.text('Toca para abrir una terminal en tu PC'));
     await pumpFor(tester, 700);
     return tabsOf(tester).active;
@@ -24,83 +33,114 @@ void main() {
   String screen(TerminalViewModel vm) => vm.terminal.buffer.getText();
 
   testWidgets('empieza vacía con el aviso y pasa al prompt real al tocarla', (tester) async {
-    await openSection(tester, 'Terminal');
-
-    expect(find.text('Toca para abrir una terminal en tu PC'), findsOneWidget);
+    repo.creating = Completer<void>();
+    await openSection(tester, 'Terminal', root: app(terminalRepository: repo));
 
     await tester.tap(find.text('Toca para abrir una terminal en tu PC'));
     await tester.pump();
-
     expect(find.text('Abriendo terminal…'), findsOneWidget);
 
-    await pumpFor(tester, 700);
+    repo.creating!.complete();
+    await pumpFor(tester, 300);
 
-    expect(find.text('Toca para abrir una terminal en tu PC'), findsNothing);
     expect(find.text('Abriendo terminal…'), findsNothing);
+    expect(screen(tabsOf(tester).active), contains(r'usuario@pc:~$'));
+    expect(repo.windows, [false]);
   });
 
   testWidgets('las teclas escritas mientras se crea la sesión no se pierden', (tester) async {
-    await openSection(tester, 'Terminal');
-
+    repo.creating = Completer<void>();
+    await openSection(tester, 'Terminal', root: app(terminalRepository: repo));
     await tester.tap(find.text('Toca para abrir una terminal en tu PC'));
     await tester.pump();
-    final vm = tabsOf(tester).active;
-    vm.terminal.textInput('whoami\r');
-    await pumpFor(tester, 700);
 
-    expect(screen(vm), contains('whoami'));
-    expect(screen(vm), contains('usuario\n'));
+    tabsOf(tester).active.terminal.textInput('whoami\r');
+    repo.creating!.complete();
+    await pumpFor(tester, 300);
+
+    expect(repo.links.single.sent.join(), 'whoami\r');
   });
 
-  testWidgets('escribir exit cierra la pestaña y vuelve al aviso', (tester) async {
-    final vm = await openTerminal(tester);
+  testWidgets('si la sesión termina, la pestaña se cierra y vuelve el aviso', (tester) async {
+    await openTerminal(tester);
 
-    vm.terminal.textInput('exit\r');
+    repo.links.single.end(TerminalClosedException());
     await pumpFor(tester, 200);
 
-    expect(vm.state, TerminalSessionState.empty);
     expect(tabsOf(tester).tabs, isEmpty);
     expect(find.text('Toca para abrir una terminal en tu PC'), findsOneWidget);
   });
 
-  // Estos tests prueban el shell simulado de FakeTerminalRepository
-  // (placeholder): se irán con él cuando la terminal hable con el agente.
-  group('shell de ejemplo (placeholder)', () {
-    testWidgets('muestra el mensaje de conexión y el prompt', (tester) async {
-      final vm = await openTerminal(tester);
+  testWidgets('recupera las terminales del PC y engancha cada una al verla', (tester) async {
+    repo.sessions.addAll(['a', 'b']);
+    await openSection(tester, 'Terminal', root: app(terminalRepository: repo));
 
-      expect(screen(vm), contains('Conectado a pc mediante el agente.'));
-      expect(screen(vm), contains(r'usuario@pc:~$'));
-    });
+    expect(tabsOf(tester).tabs, hasLength(2));
+    expect(repo.links.map((l) => l.id), ['a']);
 
-    testWidgets('un comando desconocido da error', (tester) async {
-      final vm = await openTerminal(tester);
+    await tester.tap(find.text('Terminal 2'));
+    await pumpFor(tester, 200);
+    expect(repo.links.map((l) => l.id), ['a', 'b']);
+  });
 
-      vm.terminal.textInput('foo\r');
-      await pumpFor(tester, 200);
+  testWidgets('si no se pudieron recuperar al entrar, tocar las recupera en vez de abrir otra', (
+    tester,
+  ) async {
+    repo
+      ..sessions.add('a')
+      ..listError = AgentUnavailableException('El agente no respondió a tiempo');
+    await openSection(tester, 'Terminal', root: app(terminalRepository: repo));
 
-      expect(screen(vm), contains('bash: foo: orden no encontrada'));
-    });
+    await tester.tap(find.text('Toca para abrir una terminal en tu PC'));
+    await pumpFor(tester, 200);
+    expect(find.text('El agente no respondió a tiempo'), findsOneWidget);
+    expect(repo.sessions, ['a']);
 
-    testWidgets('la flecha arriba recupera el comando anterior', (tester) async {
-      final vm = await openTerminal(tester);
+    repo.listError = null;
+    await tester.tap(find.text('Toca para abrir una terminal en tu PC'));
+    await pumpFor(tester, 200);
+    expect(tabsOf(tester).tabs.single.id, 'a');
+    await pumpFor(tester, 4000);
+  });
 
-      vm.terminal.textInput('echo hola\r');
-      await pumpFor(tester, 200);
-      vm.pressKey(TerminalKey.arrowUp);
-      await pumpFor(tester, 200);
+  testWidgets('si no se puede crear, avisa y quita la pestaña', (tester) async {
+    repo.createError = AgentUnavailableException('No se pudo conectar con el agente');
+    await openSection(tester, 'Terminal', root: app(terminalRepository: repo));
 
-      expect(screen(vm).trimRight().split('\n').last, endsWith('echo hola'));
-    });
+    await tester.tap(find.text('Toca para abrir una terminal en tu PC'));
+    await pumpFor(tester, 200);
 
-    testWidgets('clear limpia la pantalla', (tester) async {
-      final vm = await openTerminal(tester);
+    expect(tabsOf(tester).tabs, isEmpty);
+    expect(find.text('No se pudo conectar con el agente'), findsOneWidget);
+    await pumpFor(tester, 4000);
+    expect(find.text('No se pudo conectar con el agente'), findsNothing);
+  });
 
-      vm.terminal.textInput('clear\r');
-      await pumpFor(tester, 200);
+  testWidgets('si no se confirma el cierre, la pestaña se queda y avisa', (tester) async {
+    await openTerminal(tester);
+    repo.closeError = AgentUnavailableException('sin red');
 
-      expect(screen(vm), isNot(contains('Conectado a pc')));
-    });
+    await tabsOf(tester).closeTab(tabsOf(tester).active);
+    await tester.pump();
+
+    expect(tabsOf(tester).tabs, hasLength(1));
+    expect(find.text('No se pudo cerrar la terminal'), findsOneWidget);
+    await pumpFor(tester, 4000);
+  });
+
+  testWidgets('cerrar la sesión de usuario suelta las terminales sin cerrarlas en el PC', (
+    tester,
+  ) async {
+    await openTerminal(tester);
+    final tabs = tabsOf(tester);
+    final auth = Provider.of<AuthViewModel>(tester.element(find.byType(SysmoteApp)), listen: false);
+
+    await auth.logout();
+    await tester.pump();
+
+    expect(tabs.tabs, isEmpty);
+    expect(repo.links.single.detached, isTrue);
+    expect(repo.sessions, hasLength(1));
   });
 
   testWidgets('el botón + abre una pestaña nueva ya lista', (tester) async {
@@ -160,21 +200,26 @@ void main() {
 
     expect(tabsOf(tester).tabs, hasLength(6));
     expect(find.text('No caben más pestañas'), findsOneWidget);
+    await pumpFor(tester, 4000);
   });
 
   testWidgets('cerrar una pestaña mientras se crea la sesión no falla', (tester) async {
-    await openSection(tester, 'Terminal');
+    repo.creating = Completer<void>();
+    await openSection(tester, 'Terminal', root: app(terminalRepository: repo));
     await tester.tap(find.text('Toca para abrir una terminal en tu PC'));
     await tester.pump();
 
-    expect(tabsOf(tester).active.state, TerminalSessionState.creating);
+    expect(tabsOf(tester).active.state, TerminalSessionState.opening);
 
     await tester.tap(find.bySemanticsLabel('Cerrar Terminal 1'));
     await pumpFor(tester, 200);
     await tester.tap(find.text('Cerrar'));
+    await tester.pump();
+    repo.creating!.complete();
     await pumpFor(tester, 700);
 
     expect(tester.takeException(), isNull);
+    expect(repo.sessions, isEmpty);
     expect(tabsOf(tester).tabs, isEmpty);
   });
 
@@ -190,13 +235,13 @@ void main() {
     final tab3 = tabs.tabs[2];
 
     // Se cierra la pestaña 1 (índice 0): tab3 pasa de índice 2 a 1.
-    tabs.closeTab(tab1);
+    await tabs.closeTab(tab1);
     await tester.pump();
     expect(tabs.tabs, hasLength(2));
     expect(tabs.tabs.contains(tab3), isTrue);
 
     // "Cerrar" tab3 por instancia, aunque su índice cambiara mientras tanto.
-    tabs.closeTab(tab3);
+    await tabs.closeTab(tab3);
     await tester.pump();
 
     expect(tabs.tabs.contains(tab3), isFalse);

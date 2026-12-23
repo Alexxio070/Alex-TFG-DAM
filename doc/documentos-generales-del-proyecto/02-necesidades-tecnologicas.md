@@ -39,7 +39,7 @@ Cada bloque sigue el mismo esquema:
 | Necesidad | Paquete previsto | Motivo |
 |---|---|---|
 | Peticiones HTTP | `http` | Llamadas REST al agente |
-| WebSocket | `web_socket_channel` | Terminal, métricas y eventos |
+| WebSocket | El de Dart (`dart:io`) | Terminal; sin dependencia extra, y funciona también sobre un *stream* de iroh |
 | Persistencia local de ajustes | `shared_preferences` | Guardar la dirección del agente, el modo de conexión y el resto de ajustes en el móvil |
 | Nombre del móvil | `device_info_plus` | Proponer el fabricante y el modelo como nombre del dispositivo en el login (versión 13.3.0, comprobada en pub.dev el 19/11/2026) |
 | Gráficas | `CustomPainter` (del propio Flutter) | Gráficas de área de CPU, temperatura y RAM en vivo; sin dependencia extra |
@@ -72,22 +72,23 @@ Cada bloque sigue el mismo esquema:
 ### 2.2 Pseudoterminal (PTY)
 - **Necesidad:** ejecutar la shell real del usuario de forma interactiva, como si fuera un emulador de terminal.
 - **Tipo de tecnología:** interfaz de pseudoterminal del sistema operativo.
-- **Elección:** **módulos estándar `pty`, `os`, `fcntl` y `termios` de Python**, integrados con asyncio. No requieren dependencias externas.
+- **Elección:** el PTY lo crea **tmux** (2.2.1); el agente no maneja ninguno.
 - **Alternativas descartadas:**
+  - *Módulos estándar `pty`, `os`, `fcntl` y `termios`:* eran la elección inicial. En el prototipo, enganchar tmux a través de un PTY propio repetía parte del historial al volver (`../terminal/03-problemas-y-soluciones.md` §1).
   - *ptyprocess / pexpect:* cómodos, pero pensados para automatizar programas más que para una terminal interactiva asíncrona.
   - *Ejecutar comandos sueltos (subprocess):* no es interactivo, no carga el prompt ni los alias y no permite programas como `htop` o `vim`.
 
 ### 2.2.1 Sesiones persistentes de terminal (tmux)
 - **Necesidad:** que un comando lanzado desde la app siga ejecutándose si la app se cierra, se limpia de recientes o se pierde la cobertura, y que el usuario pueda ver la misma terminal en la ventana del PC.
 - **Tipo de tecnología:** multiplexor de terminal.
-- **Elección:** **tmux**, instalado en el PC. Cada terminal es una sesión de tmux; la ventana del PC y la app son clientes de esa sesión. tmux aporta el buffer de salida y el reenganche sin código propio.
+- **Elección:** **tmux**, instalado en el PC. Cada terminal es una sesión de tmux; la ventana del PC y la app son clientes de esa sesión. tmux guarda la salida, y su modo control (`tmux -C`) permite recuperarla sin repetir ni perder líneas.
 - **Alternativas:**
   - *Cliente propio en el agente (PTY propio, buffer circular y `sysmote attach`):* sin dependencias nuevas, pero hay que programar y mantener lo que tmux ya hace. **Aplazada a muy largo plazo** (ver `06-ideas-de-futuro.md`).
   - *Zellij:* alternativa equivalente, menos extendida; no se elige.
-  - *PTY ligado a la conexión (diseño inicial):* el comando se corta al desconectar. Se mantiene solo como alternativa si falta tmux.
+  - *PTY ligado a la conexión (diseño inicial):* el comando se corta al desconectar. Tampoco se usa como alternativa si falta tmux: serían dos implementaciones de lo mismo.
   - *Abrir una terminal gráfica y leer su salida:* los emuladores no ofrecen una forma genérica de leer su pantalla desde fuera.
-- **Dependencia del sistema:** `tmux` no lo instala `pipx`. La versión mínima necesaria está **por determinar**; no se ha verificado la licencia ni las opciones concretas de tmux.
-- Diseño detallado en `../agente/terminal-sesiones-tmux.md`.
+- **Dependencia del sistema:** `tmux` no lo instala `pipx`. Versión mínima: **3.2**, según su registro de cambios (consultado el 23/12/2026); solo se ha ejecutado la 3.8a. Su licencia no se ha verificado.
+- Detalle en [`../terminal/`](../terminal/README.md).
 
 ### 2.3 Métricas del sistema
 - **Necesidad:** leer CPU, RAM, swap, discos, temperaturas y carga.

@@ -9,14 +9,16 @@ import 'app.dart';
 import 'app_providers.dart';
 import 'data/connection_mode_auth_repository.dart';
 import 'data/connection_mode_metrics_repository.dart';
+import 'data/connection_mode_terminal_repository.dart';
 import 'data/fake/fake_macro_repository.dart';
 import 'data/fake/fake_notes_repository.dart';
-import 'data/fake/fake_terminal_repository.dart';
 import 'data/http/http_auth_repository.dart';
 import 'data/http/http_metrics_repository.dart';
+import 'data/http/http_terminal_repository.dart';
 import 'data/iroh/iroh_auth_repository.dart';
 import 'data/iroh/iroh_connection.dart';
 import 'data/iroh/iroh_metrics_repository.dart';
+import 'data/iroh/iroh_terminal_repository.dart';
 import 'data/local/secure_token_storage.dart';
 import 'data/local/shared_preferences_settings_repository.dart';
 import 'features/auth/auth_viewmodel.dart';
@@ -28,7 +30,7 @@ Future<void> main() async {
   final settingsRepository = SharedPreferencesSettingsRepository();
   final tokenStorage = SecureTokenStorage();
 
-  // Una sola conexión iroh compartida por Autenticación y Métricas.
+  // Una sola conexión iroh compartida por Autenticación, Métricas y Terminal.
   IrohConnection? irohConnection;
   IrohConnection connectionFor(SettingsViewModel settings) =>
       irohConnection ??= IrohConnection(() => settings.irohId);
@@ -51,7 +53,19 @@ Future<void> main() async {
         tokenStorage: tokenStorage,
         macroRepository: FakeMacroRepository(),
         notesRepository: FakeNotesRepository(),
-        terminalRepositoryFactory: FakeTerminalRepository.new,
+        terminalRepositoryBuilder: (context) {
+          final settings = context.read<SettingsViewModel>();
+          final auth = context.read<AuthViewModel>();
+          return ConnectionModeTerminalRepository(
+            connectionMode: () => settings.connectionMode,
+            local: HttpTerminalRepository(
+              () => settings.agentAddress,
+              () => settings.fingerprint,
+              () => auth.token,
+            ),
+            iroh: IrohTerminalRepository(connectionFor(settings), () => auth.token),
+          );
+        },
         settingsRepository: settingsRepository,
         metricsRepositoryBuilder: (context) {
           final settings = context.read<SettingsViewModel>();

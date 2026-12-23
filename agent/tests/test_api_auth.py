@@ -44,6 +44,9 @@ def test_rutas_protegidas_sin_token_dan_401_no_autenticado(client):
         ("get", "/metrics"),
         ("get", "/sesion"),
         ("get", "/capacidades"),
+        ("get", "/terminales"),
+        ("post", "/terminales"),
+        ("delete", "/terminales/1"),
         ("post", "/logout"),
         ("post", "/desemparejar"),
     ]:
@@ -74,7 +77,9 @@ def test_registro_devuelve_201_con_token_y_el_token_abre_las_rutas_protegidas(cl
     assert respuesta.json()["usuario"] == "alex"
 
     token = respuesta.json()["token"]
-    assert client.get("/capacidades", headers=_con_token(token)).json() == {"modulos": ["metricas"]}
+    assert client.get("/capacidades", headers=_con_token(token)).json() == {
+        "modulos": ["metricas", "terminal"]
+    }
     assert client.get("/metrics", headers=_con_token(token)).status_code == 200
 
 

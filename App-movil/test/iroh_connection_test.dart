@@ -27,6 +27,9 @@ class _FakeLink implements IrohLink {
   Future<String> exchange(String request) => _onExchange();
 
   @override
+  Future<IrohChannel> openChannel() => throw UnimplementedError();
+
+  @override
   void close() => closed = true;
 }
 

@@ -8,7 +8,7 @@ Agente de [Sysmote](https://github.com/Alexxio070/Alex-TFG-DAM) para tu PC Linux
 
 - Linux de 64 bits (glibc 2.28 o superior) y Python 3.11 o superior. El binding de iroh solo publica paquetes para Linux.
 - systemd, solo para dejar el agente en marcha como servicio.
-- `tmux` y una terminal gráfica (kitty, Konsole…) para la terminal remota, cuando esté disponible. Se instalan con el gestor de paquetes de tu distribución.
+- `tmux` 3.2 o superior para la terminal remota y, solo para verla también en una ventana del PC, una terminal gráfica (kitty, Konsole…). Se instalan con el gestor de paquetes de tu distribución.
 - La app Android de Sysmote. Por ahora se compila desde el repositorio; las instrucciones están en el [README del proyecto](https://github.com/Alexxio070/Alex-TFG-DAM#readme).
 
 ## Instalación

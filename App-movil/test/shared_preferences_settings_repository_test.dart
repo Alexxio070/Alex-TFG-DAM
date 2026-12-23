@@ -28,6 +28,7 @@ void main() {
       tempAlert: false,
       tempLimit: 90,
       termFont: 18,
+      termWindow: true,
       connectionMode: ConnectionMode.iroh,
       agentAddress: '192.168.1.50:9000',
       fingerprint: 'a3f5c9d1a3f5c9d1a3f5c9d1a3f5c9d1a3f5c9d1a3f5c9d1a3f5c9d1a3f5c9d1',
@@ -46,6 +47,7 @@ void main() {
     expect(loaded.tempAlert, data.tempAlert);
     expect(loaded.tempLimit, data.tempLimit);
     expect(loaded.termFont, data.termFont);
+    expect(loaded.termWindow, data.termWindow);
     expect(loaded.connectionMode, data.connectionMode);
     expect(loaded.agentAddress, data.agentAddress);
     expect(loaded.fingerprint, data.fingerprint);

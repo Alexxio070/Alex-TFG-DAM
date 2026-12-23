@@ -59,11 +59,16 @@ Este documento complementa a los archivos 01–06, 08 y 09. Aquellos describen *
 - **El agente nunca usa root ni sudo.** Para operaciones de root, la app avisa de que hay que usar la terminal.
 
 ### 3.3 Terminal
-- Se lanza `$SHELL -l` de forma genérica. **No hay que programar soporte por shell**: el PTY funciona igual con Bash, Zsh y Fish. **Shell probada oficialmente: Zsh.**
+- Se lanza `$SHELL -l` de forma genérica. **No hay que programar soporte por shell**: el agente no distingue entre Bash, Zsh y Fish. **Shell probada oficialmente: Zsh.**
 - La paleta y la fuente las pone el móvil, no la shell. **Decisión del 15/10/2026:** se descarta la Nerd Font; la app usa la fuente monoespaciada del sistema Android.
 - Temas de terminal: "si da tiempo".
-- **Sesiones persistentes con tmux (14/10/2026):** la sesión es del agente y no de la conexión, así que un comando sigue en el PC aunque se cierre la app o se pierda la red, y el agente abre además una ventana en la terminal gráfica del PC. Detalle en `01` §3 (Módulo A) y `../agente/terminal-sesiones-tmux.md`.
-- **tmux como dependencia del PC (14/10/2026):** se acepta (en el PC se aceptan dependencias). Sin tmux, la terminal queda ligada a la conexión, con aviso.
+- **Sesiones persistentes con tmux (14/10/2026):** la sesión es del agente y no de la conexión, así que un comando sigue en el PC aunque se cierre la app o se pierda la red. Detalle en `01` §3 (Módulo A) y [`../terminal/`](../terminal/README.md).
+- **tmux como dependencia del PC (14/10/2026):** se acepta (en el PC se aceptan dependencias). **Sin tmux no hay terminal (23/12/2026)**, solo un aviso: mantener aparte una terminal ligada a la conexión sería implementar lo mismo dos veces.
+- **Ventana en el PC, desactivada por defecto (23/12/2026):** un interruptor en Ajustes. Cerrar esa ventana cierra la terminal; que se caiga el escritorio, no.
+- **Manda el tamaño del móvil (23/12/2026):** si mandara el del PC, el móvil recibiría líneas más anchas que su pantalla. En la ventana del PC, lo que sobra queda vacío.
+- **Se recuperan todas las terminales abiertas (23/12/2026)**, sin elegir de una lista. Cerrar la sesión de usuario en la app no las cierra.
+- **Lo tecleado sin conexión se descarta (23/12/2026)**, para que no se ejecute más tarde a ciegas.
+- **No se registra lo que se teclea (23/12/2026):** ahí se escriben también contraseñas. Descarta el historial de comandos previsto el 15/10/2026.
 
 ### 3.4 Notificaciones (dentro del TFG)
 - Quiero recibir en el móvil avisos del PC, por ejemplo cuando **Claude Code termine de trabajar**, cuando un proceso de terminal termine o arranque bien, o si hay **CPU o RAM elevadas**.
@@ -84,14 +89,13 @@ Se evaluó el proyecto contra la normativa del centro. Huecos detectados y cómo
 - **CRUD de 2 entidades relacionadas:** se añadieron las **acciones rápidas**: `grupo` 1:N `accion_rapida` 1:N `ejecucion`, con CRUD completo de grupos y acciones. Refuerzo con `regla_alerta` 1:N `notificacion` y con `nota` (espacio compartido).
 - **BD de 3–4 tablas:** el diseño tiene 9 tablas, con `schema.sql` y repositorios.
 - **Diseño de BD, casos de uso, pruebas y capturas en la memoria:** incluidos en la documentación y en el plan.
-- **Elemento diferenciador:** cubierto de sobra (cámara/QR, servicio en segundo plano con notificaciones, P2P, PTY).
+- **Elemento diferenciador:** cubierto de sobra (cámara/QR, servicio en segundo plano con notificaciones, P2P, terminal remota).
 - **Flutter:** la normativa cita "Android Studio, Kotlin, Java" y Flutter no aparece, pero **el tutor lo aceptó (26/09/2026)**. Riesgo cerrado.
 - **Agente en Python:** es parte fundamental del proyecto; sin él la app no funciona (02/10/2026).
 
 ### 3.7 TUI del agente y exportaciones
 - **TUI en lugar de CLI (12/10/2026; Textual confirmado el 15/10/2026):** al escribir `sysmote` se abre una TUI con botones para todo, en vez de comandos que recordar.
 - **Construida entera en la fase 1 (15/10/2026):** igual que la interfaz de la app, con cuatro secciones fijas (Emparejamiento, Historial, Base de datos y Notas). Las fases posteriores activan contenido dentro de ellas, no añaden botones. Especificación en `../agente/tui.md`.
-- **Historial de comandos de terminal (15/10/2026):** archivo de log aparte en `~/.cache`, no en SQLite. Solo registra lo que la app envía por la terminal; lo escrito directamente en la ventana del PC exigiría integración de shell (OSC 133), descartada del TFG (`06` §5).
 - **Exportar la base de datos (12/10/2026), en la fase 5:** dos botones de la TUI que dejan los archivos en el escritorio. Los datos van en un JSON (descartados CSV, que pierde los tipos, y SQL con `INSERT`, que mezcla datos y estructura); la estructura, en archivos `.sql` leídos de `sqlite_schema`. Detalle en `01` §6.3.
 
 ### 3.8 Decisiones abiertas
@@ -122,7 +126,7 @@ Con su fecha límite para resolverlas. Cuando una se cierre, se pasa a la secci�
 - **Terminal y acciones rápidas, en una sola fase.** Ejecutar una acción rápida es abrir una sesión de terminal con su comando, así que no hay un motor de ejecución aparte (ni `os.killpg` propio). Al pulsar una acción (y confirmar, si lo pide), la app abre la pantalla de Terminal con una pestaña nueva con su salida en directo; la pestaña se cierra sola cuando el comando termina.
 - **Historial de acciones (tabla `ejecucion`).** Recoge el comando ejecutado, la fecha y hora y, si es posible, un pequeño resumen de la salida. No se promete código de salida, tasa de éxito ni duración media. Sustituye al diseño de `01` §3 (Módulo E), que queda pendiente de actualizar.
 - **Notificar al terminar.** Es una opción global de Ajustes, «Enviar notificación cuando un comando termine», no una casilla por acción. Se guarda desde la fase 5 y empieza a funcionar en la fase 6, cuando existe el sistema de notificaciones. Queda por fijar si solo cubre las acciones rápidas o también los comandos de la terminal.
-- **Ventana en el PC, opcional.** Abrir una ventana en el PC por cada sesión no compensa; se decide con una casilla en la sección Terminal de la app. Valor por defecto por confirmar.
+- **Ventana en el PC, opcional.** Abrir una ventana en el PC por cada sesión no compensa; se decide en Ajustes (§3.3).
 - **El control de energía queda fuera del proyecto** (apagar, reiniciar, suspender, hibernar, bloquear). Motivos: una vez apagado el PC no se puede volver a encender desde el móvil (Wake-on-LAN descartado); sin sesión activa polkit puede denegarlo y exigiría una regla manual con sudo; hibernar suele no estar configurado. Solo hay un aviso al crear o ejecutar una acción rápida que apague o reinicie el PC. Pasa a `06`.
 
 ### 3.11 Servicio del agente (fase 4, 23/12/2026)
@@ -149,7 +153,8 @@ Con su fecha límite para resolverlas. Cuando una se cierre, se pasa a la secci�
 - **Campo de texto único compartido para Notas (12/10/2026):** era la pantalla del prototipo v1. Se descartó porque no cubría notas de texto y enlaces con CRUD y búsqueda. Lo sustituye la lista de notas de `../ui/historico/ui-v2/`.
 
 **Descartado por complejidad o por chocar con otros requisitos:**
-- Terminal ligada a la conexión del móvil como comportamiento por defecto (14/10/2026): el comando se cortaba al cerrar o limpiar la app. Sustituida por sesiones persistentes con tmux; queda solo como alternativa si falta tmux.
+- Terminal ligada a la conexión del móvil como comportamiento por defecto (14/10/2026): el comando se cortaba al cerrar o limpiar la app. Sustituida por sesiones persistentes con tmux.
+- Historial de los comandos escritos en la terminal (23/12/2026): guardaría contraseñas (§3.3).
 - Cliente de sesiones propio en lugar de tmux (14/10/2026): **aplazado a muy largo plazo** para eliminar la dependencia; por plazo no entra en el TFG (ver 06).
 - Wake-on-LAN;
 - 2FA;

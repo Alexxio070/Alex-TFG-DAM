@@ -28,7 +28,7 @@ List<SingleChildWidget> buildProviders({
   required TokenStorage tokenStorage,
   required MacroRepository macroRepository,
   required NotesRepository notesRepository,
-  required TerminalRepository Function() terminalRepositoryFactory,
+  required TerminalRepository Function(BuildContext) terminalRepositoryBuilder,
   required SettingsRepository settingsRepository,
   required MetricsRepository Function(BuildContext) metricsRepositoryBuilder,
 }) {
@@ -36,7 +36,6 @@ List<SingleChildWidget> buildProviders({
     Provider<TokenStorage>(create: (_) => tokenStorage),
     Provider<MacroRepository>(create: (_) => macroRepository),
     Provider<NotesRepository>(create: (_) => notesRepository),
-    Provider<TerminalRepository Function()>(create: (_) => terminalRepositoryFactory),
     Provider<SettingsRepository>(create: (_) => settingsRepository),
     ChangeNotifierProvider(
       create: (context) => SettingsViewModel(context.read<SettingsRepository>()),
@@ -60,6 +59,7 @@ List<SingleChildWidget> buildProviders({
       },
     ),
     Provider<MetricsRepository>(create: metricsRepositoryBuilder),
+    Provider<TerminalRepository>(create: terminalRepositoryBuilder),
     ChangeNotifierProvider(create: (context) => ShellViewModel(context.read<AuthViewModel>())),
     ChangeNotifierProvider(create: (context) => HomeViewModel(context.read<MacroRepository>())),
     ChangeNotifierProvider(
@@ -71,7 +71,14 @@ List<SingleChildWidget> buildProviders({
           NotesViewModel(context.read<NotesRepository>(), context.read<AuthViewModel>()),
     ),
     ChangeNotifierProvider(
-      create: (context) => TerminalTabsViewModel(context.read<TerminalRepository Function()>()),
+      create: (context) {
+        final settings = context.read<SettingsViewModel>();
+        return TerminalTabsViewModel(
+          context.read<TerminalRepository>(),
+          context.read<AuthViewModel>(),
+          openWindow: () => settings.termWindow,
+        );
+      },
     ),
   ];
 }

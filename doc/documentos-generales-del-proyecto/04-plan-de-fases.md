@@ -44,7 +44,8 @@ Las fases van numeradas en el orden en que se hacen.
 - **Cerradas:** fases 0 a 4; la 4, con tres pruebas manuales pendientes (ver su apartado). Beta v0.1 publicada el 16/11/2026; agente publicado en PyPI como `sysmote` 0.1.0 (19/11/2026).
 - **Interfaz:** pantalla de bienvenida del primer inicio y avisos de sesión caducada y no válida, implementados (27/11/2026).
 - **Agente:** caducidad de la sesión a 7 días y error `sesion_caducada`, fusionados (PR 25).
-- **Siguiente:** fase 5, Terminal y acciones rápidas.
+- **En curso:** fase 5. La terminal remota está implementada y probada en un móvil físico, por red local y por iroh con datos móviles (23/12/2026).
+- **Siguiente:** las acciones rápidas, la otra parte de la fase 5.
 - **Sin probar de punta a punta:** el aviso de `sesion_caducada` con el agente real; el cliente HTTPS tras dejar la app parada más de 5 s; qué camino usa iroh (directo o relé) y el cambio de Wi-Fi a datos con la app abierta.
 
 ---
@@ -181,12 +182,11 @@ Detalle técnico: `01` §8 (Despliegue) y `02` §7.
 
 **Por qué van juntas:** una acción rápida es un comando que se ejecuta en una sesión de terminal. Ejecutarla es abrir esa sesión con su comando, así que no hace falta un motor de ejecución aparte y las dos piezas comparten agente, WebSocket y pantalla de la app.
 
-**Objetivos, terminal:**
-- Prototipos previos de los puntos abiertos (ver «Pendientes de cada fase»).
-- Agente: sesiones de terminal sobre tmux (crear, listar, cerrar), WebSocket que engancha la sesión y recupera el historial. La ventana en la terminal gráfica del PC es opcional: una casilla en la sección Terminal de la app la abre o no (decisión del 27/11/2026; valor por defecto por confirmar).
-- App: xterm.dart conectado al WebSocket, reenganche al volver a abrir la app; cada pestaña (la maqueta ya está hecha) engancha su propia sesión de tmux.
-- Pruebas con Zsh, un prompt tipo Starship y programas a pantalla completa (`htop`, `vim`), por red local y por iroh (incluido por relé).
-- Pruebas de persistencia: dejar un comando largo en marcha, cerrar la app y cortar la red; comprobar que sigue y se recupera al volver.
+**Objetivos, terminal** (hecha el 23/12/2026; lo que falta por probar está en «Pendientes de cada fase»)**:**
+- Agente: sesiones de terminal sobre tmux (crear, listar, cerrar), WebSocket que engancha la sesión y recupera el historial. La ventana en la terminal gráfica del PC es opcional: un interruptor en Ajustes, desactivado por defecto, la abre o no.
+- App: xterm.dart conectado al WebSocket y reenganche al volver a abrir la app; cada pestaña se engancha a su propia sesión de tmux.
+- Pruebas con Zsh y programas a pantalla completa, por red local y por iroh. `vim` funciona; `btop` necesita una configuración con menos paneles, porque con todos pide 80×24 (`doc/terminal/03-problemas-y-soluciones.md` §9).
+- Pruebas de persistencia: un comando largo sigue tras cerrar la app y cortar la red, y se recupera al volver.
 
 **Objetivos, acciones rápidas:**
 - BD: tablas `grupo`, `accion_rapida` y `ejecucion`, con repositorios. El historial recoge solo el comando ejecutado, la fecha y hora y, si es posible, un pequeño resumen de la salida.
@@ -196,7 +196,7 @@ Detalle técnico: `01` §8 (Despliegue) y `02` §7.
 - Ajustes: la opción «Enviar notificación cuando un comando termine» se guarda aquí; empieza a funcionar en la fase 6.
 - Exportaciones desde la TUI (datos y estructura de la BD).
 
-Detalle técnico: `01` §3 (Módulos A y E, el E pendiente de actualizar al nuevo diseño) y §6.3 (exportaciones), `doc/agente/terminal-sesiones-tmux.md` y `07` §3.10.
+Detalle técnico: `01` §3 (Módulos A y E, el E pendiente de actualizar al nuevo diseño) y §6.3 (exportaciones), `doc/terminal/` y `07` §3.3 y §3.10.
 
 **Terminada cuando:** puedes trabajar con tu shell real desde el móvil, incluidos `htop` y `vim`, desde fuera de casa, y un comando largo sigue ejecutándose tras cerrar la app y se recupera al volver a abrirla; y puedes crear el grupo "Proyecto", añadirle la acción "Actualizar repo", pulsarla y ver su salida en directo en una pestaña de la terminal que se cierra sola al terminar, consultar el historial, editarla y borrarla, y los dos botones de exportación dejan sus archivos en el escritorio.
 
@@ -321,10 +321,10 @@ Lo que no entra estrictamente en ninguna fase (pulidos, auditorías, pruebas pen
 
 | Fase | Qué falta |
 |---|---|
-| Fase 5 (Terminal) | Prototipos previos: cierre al cerrar la ventana del PC, historial sin duplicados, ventana en kitty y Konsole, versión mínima de tmux y supervivencia al reinicio del agente |
-| Fase 5 (Terminal) | Decidir límite de sesiones, tamaño del historial y *keepalive*; completar la tabla «emulador → cómo lanzarlo» |
-| Fase 5 (Terminal) | Medir la latencia real de crear sesión + enganche (estimada en 200 ms–1 s en LAN, sin verificar); hoy la maqueta simula 600 ms fijos |
-| Fase 5 (Terminal, maqueta de UI ya hecha) | Verificar en el emulador que el teclado en pantalla no pierde pulsaciones durante el retraso de creación de la sesión |
+| Fase 5 (Terminal) | Probar qué pasa con las terminales al cerrar la sesión del usuario en el PC, con *linger* y sin él |
+| Fase 5 (Terminal) | Probar la ventana del PC con otras terminales gráficas: solo se ha probado kitty |
+| Fase 5 (Terminal) | Medir desde el móvil lo que tarda en abrirse una terminal, en red local y por relé |
+| Fase 5 (Terminal) | Comprobar en el móvil que el teclado no pierde letras mientras se abre una terminal |
 | Fase 5 (Acciones rápidas) | Cómo saber cuándo termina el comando de una acción, cerrar su pestaña y guardar el resumen de la salida (prototipo); alcance de «Enviar notificación cuando un comando termine» (solo acciones rápidas o también la terminal); acceso a la ficha y al historial; valores por defecto de la creación rápida |
 | Agente (general) | Documentar la API, el esquema, la seguridad y la instalación en `doc/agente/` |
 

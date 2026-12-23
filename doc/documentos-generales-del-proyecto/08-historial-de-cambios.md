@@ -86,6 +86,10 @@ Este documento recoge, por orden cronológico, las cosas que **originalmente era
 | 27/11/2026 | Plan / Documentación | Categorías de rama reducidas a vistas parciales, funciones, documentación y reestructuración | Aplicado |
 | 23/12/2026 | Agente / Plan | Fase 4 (instalación y servicio) cerrada con tres pruebas pendientes; «Quitar servicio» no avisa a la app | Aplicado en código y en la documentación; pruebas pendientes en `04` |
 | 23/12/2026 | Agente | El registro del túnel iroh dice quién falla al conectar y por qué | Aplicado en código y en la documentación |
+| 23/12/2026 | Agente / Interfaz | Terminal remota implementada: modo control de tmux en vez de un PTY, ventana del PC opcional y sin alternativa si falta tmux; el shell simulado desaparece | Aplicado en código y en la documentación; pruebas pendientes en `04` |
+| 23/12/2026 | Agente | El historial de los comandos escritos en la terminal se descarta | Aplicado en la documentación |
+| 23/12/2026 | Agente | Lo que sobra en la ventana del PC queda vacío en vez de lleno de puntos | Aplicado en código y en la documentación |
+| 23/12/2026 | Documentación | Carpeta `doc/terminal/` para la terminal remota, que sustituye a `doc/agente/terminal-sesiones-tmux.md` | Aplicado |
 
 ---
 
@@ -812,4 +816,36 @@ Correcciones aplicadas tras revisar todos los documentos frente al código:
 - **Qué era:** cuando una conexión entrante fallaba, el registro solo decía «Fallo al aceptar una conexión entrante». Con el servicio instalado el aviso se repetía y no había forma de saber de dónde venía.
 - **Qué es ahora:** el aviso incluye la dirección de origen y el error de iroh. Los tres primeros avisos con detalle venían de `aps1-1.relay.n0.iroh.link`, uno de los relés públicos de iroh, y no del móvil. Que sea tráfico propio de la red de iroh es una deducción; la causa exacta no se ha comprobado.
 - **Afecta a:** `agent/sysmote/iroh_tunnel.py`, su test, `doc/agente/tests.md` y esta entrada.
+- **Estado:** aplicado.
+
+### 23/12/2026 — Terminal remota implementada
+
+- **Qué era:** la app mostraba un shell simulado. El diseño preveía enganchar tmux a través de un PTY, abrir siempre una ventana en el PC, recuperar solo las sesiones que la app tenía abiertas y, si faltaba tmux, una terminal ligada a la conexión.
+- **Qué es ahora:** terminales reales por red local y por iroh. El agente se engancha con el modo control de tmux. La ventana del PC es un ajuste, desactivado por defecto. La app recupera todas las sesiones abiertas. Sin tmux no hay terminal, solo un aviso. El historial de la app pasa de 1000 a 10 000 líneas, y el túnel iroh admite 16 *streams* por conexión en vez de 8. El shell simulado se elimina.
+- **Por qué:** en el prototipo, el PTY repetía líneas del historial al volver. Abrir siempre una ventana no compensa, y una segunda implementación sin tmux sería duplicar trabajo.
+- **Afecta a:** `01`, `02`, `04` a `07`, `09`, `doc/terminal/`, `doc/agente/`, `doc/ui/`, `doc/iroh/`, los README y esta entrada. Código: `agent/sysmote/` (`api/terminal.py`, `services/`, `repositories/tmux_*.py`, `cierre_ventana.py`) y `App-movil/lib/` (`data/` y `features/terminal/`).
+- **Estado:** aplicado (PR 31). Probado en un móvil físico por red local y por iroh; lo que falta está en `04`.
+
+### 23/12/2026 — El historial de los comandos de la terminal se descarta
+
+- **Qué era:** desde el 15/10/2026 se preveía guardar en un archivo de `~/.cache` cada línea escrita desde la app, para mostrarla en la sección Historial de la TUI.
+- **Qué es ahora:** no se guarda ni se registra nada de lo que se teclea. La sección Historial mostrará solo las acciones rápidas.
+- **Por qué:** en la terminal se escriben también contraseñas, y el agente no puede distinguirlas de un comando.
+- **Afecta a:** `01` §6, `07` (§3.3, §3.7 y §4), `09`, `doc/agente/tui.md` y esta entrada.
+- **Estado:** aplicado.
+
+### 23/12/2026 — La ventana del PC deja vacío lo que sobra
+
+- **Qué era:** al abrir la ventana del PC, la terminal ocupaba una esquina, con el tamaño del móvil, y tmux llenaba el resto de puntos.
+- **Qué es ahora:** el resto queda vacío, con la opción `fill-character` de tmux. El tamaño lo sigue decidiendo el móvil.
+- **Por qué:** parecía un fallo. Usar el tamaño del PC no es una opción: el móvil recibiría líneas más anchas que su pantalla.
+- **Afecta a:** `agent/sysmote/repositories/tmux_repository.py`, su test, `doc/terminal/` y esta entrada.
+- **Estado:** aplicado (PR 31).
+
+### 23/12/2026 — Carpeta propia para la terminal remota
+
+- **Qué era:** el diseño, la API y los pendientes de la terminal estaban en `doc/agente/terminal-sesiones-tmux.md`, mezclados con ideas anteriores a la implementación.
+- **Qué es ahora:** `doc/terminal/`, con el mismo esquema que `doc/iroh/`: qué es, implementación, problemas y pruebas. El archivo anterior se elimina; las entradas antiguas de este historial que lo nombran no se modifican.
+- **Por qué:** la terminal ya no es solo del agente: incluye la app y el paso por iroh.
+- **Afecta a:** los enlaces de `01`, `02`, `04`, `06`, `07`, `09`, `doc/agente/` y `doc/ui/`, y esta entrada.
 - **Estado:** aplicado.

@@ -67,6 +67,15 @@ void main() {
     expect(settings.tempLimit, 95);
   });
 
+  testWidgets('la ventana en el PC empieza desactivada y se puede activar', (tester) async {
+    await openSettings(tester);
+    expect(settings.termWindow, isFalse);
+
+    await tester.tap(find.bySemanticsLabel('Ventana en el PC').first);
+    await tester.pump();
+    expect(settings.termWindow, isTrue);
+  });
+
   testWidgets('el tamaño de fuente cambia dentro de 10–22', (tester) async {
     await openSettings(tester);
     expect(find.text('13 px'), findsOneWidget);

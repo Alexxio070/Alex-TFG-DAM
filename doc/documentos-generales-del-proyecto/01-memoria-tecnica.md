@@ -35,14 +35,15 @@ Las herramientas existentes cubren partes del problema, pero ninguna lo resuelve
 ### Módulo A — Terminal remota
 - **La sesión es del agente, no de la conexión.** La app solo pide al agente «abre una terminal y ejecuta esto». El agente crea una sesión de **tmux** con la shell configurada del usuario (`$SHELL`) en modo login (`-l`), así que se cargan sus alias, variables y prompt (Starship, Oh My Zsh…), y la app se engancha para ver la salida en tiempo real y teclear.
 - **Persistencia:** si la app se cierra, pasa a segundo plano, se limpia de recientes o se pierde la cobertura, **la sesión y el comando siguen** en el PC. Al volver, la app se reengancha y recupera la salida que se perdió. Esto permite, por ejemplo, actualizar el sistema desde el móvil sin riesgo de dejarlo a medias.
-- **Ventana en el PC:** al crear la sesión, el agente abre una ventana de la terminal gráfica del usuario (kitty, Konsole…) conectada a la misma sesión, para que al volver al PC se vea lo ocurrido. Sin sesión gráfica, la sesión funciona igual, solo en la app.
+- **Ventana en el PC, opcional:** con el ajuste activado (viene desactivado), cada terminal nueva abre también una ventana de la terminal gráfica del usuario (kitty, Konsole…) conectada a la misma sesión, para que al volver al PC se vea lo ocurrido. El tamaño lo decide el móvil.
 - **Cierre:** la sesión termina con `exit` (o Ctrl+D), al cerrar su ventana en la app o al cerrar su ventana en el PC. No hay caducidad por inactividad.
 - **Sin sesiones activas, terminal vacía con aviso** («Toca para abrir una terminal en tu PC»): la sesión se crea al primer toque o tecla, con shell real desde ese momento.
-- **Varias pestañas**, como las de un navegador: cada una es una terminal independiente con su propia sesión y su propia ventana en el PC; cerrar una pestaña cierra su terminal en el PC.
-- **Requisitos en el PC:** `tmux`, y una terminal gráfica para la ventana. Sin `tmux`, la terminal funciona ligada a la conexión (se corta al desconectar) y la app avisa.
-- La app muestra la terminal con **xterm.dart** (secuencias ANSI, color de 24 bits), con barra de teclas especiales (Ctrl, Alt, Tab, Esc, flechas) y redimensionado dinámico (`TIOCSWINSZ`). Usa la fuente monoespaciada del sistema Android, no una Nerd Font (ver `../ui/xterm-dart.md`).
-- **Shells:** el agente lanza `$SHELL` de forma genérica; Bash, Zsh y Fish funcionan igual a través del PTY. **La shell probada oficialmente es Zsh.**
-- Diseño detallado en `../agente/terminal-sesiones-tmux.md`.
+- **Varias pestañas** (hasta seis), como las de un navegador: cada una es una terminal independiente con su propia sesión; cerrar una pestaña cierra su terminal en el PC. Al volver a la app se recuperan todas las que sigan abiertas.
+- **Requisitos en el PC:** `tmux` 3.2 o posterior y, solo para la ventana, una terminal gráfica. Sin `tmux` no hay terminal y la app avisa.
+- La app muestra la terminal con **xterm.dart** (secuencias ANSI, color de 24 bits), con barra de teclas especiales (Ctrl, Alt, Tab, Esc, flechas) y redimensionado dinámico. Usa la fuente monoespaciada del sistema Android, no una Nerd Font (ver `../ui/xterm-dart.md`).
+- **Shells:** el agente lanza `$SHELL` de forma genérica; Bash, Zsh y Fish deberían funcionar igual. **La shell probada oficialmente es Zsh.**
+- No se guarda ni se registra lo que se teclea.
+- Detalle en [`../terminal/`](../terminal/README.md).
 
 ### Módulo B — Monitorización del sistema
 - Uso de CPU, temperatura de CPU, RAM y discos, leídos con **psutil** (`/proc` y `/sys/class/hwmon`).
@@ -188,7 +189,7 @@ App Android (Flutter): Vistas → ViewModels (provider) → Repositorios → Ser
   LAN: conexión directa TLS, descubrimiento mDNS  │  WAN: túnel iroh (QUIC cifrado; relé → directa si el NAT lo permite)
         └──────────────────────────┬──────────────────────────┘
 Agente PC (Python): Rutas API (FastAPI) → Servicios → Repositorios → SQLite
-  PTY · psutil · dbus-fast · iroh · TUI "sysmote" · socket Unix para "sysmote notify"
+  tmux · psutil · dbus-fast · iroh · TUI "sysmote" · socket Unix para "sysmote notify"
         │
 GNU/Linux: /proc y /sys · D-Bus (systemd-logind) · systemd (usuario)
 ```
@@ -270,7 +271,7 @@ Sin 2FA, a propósito (motivo en `02` §5.2).
 
 Base de datos **SQLite** en el agente (`~/.local/share/sysmote/sysmote.db`), creada con `agent/sysmote/schema.sql` y accesible solo a través de la capa de repositorios. El esquema tiene versión (`PRAGMA user_version`): cuando una actualización del agente cambia una tabla, las bases de datos que ya tienen los usuarios se migran al abrirse con los cambios de `agent/sysmote/migraciones.py`, y una base de una versión más nueva que el agente se rechaza con un error claro (detalles de SQLite, como `PRAGMA foreign_keys`, en `02` §6.1).
 
-El historial de comandos de terminal **no** vive en esta base de datos: va en un archivo de log aparte (ver `../agente/tui.md`, «Historial de comandos de terminal»).
+Los comandos escritos en la terminal remota no se guardan, ni en esta base de datos ni en ningún archivo (`07` §3.3).
 
 ### 6.1 Diagrama entidad-relación (simplificado)
 
@@ -373,7 +374,7 @@ Escribir `sysmote` abre una **TUI** hecha con **Textual**, con cuatro secciones 
 
 Solo quedan como comandos de terminal (con **Typer**) `sysmote serve`, que es lo que arranca systemd, y `sysmote notify "mensaje"`, pensado para scripts y *hooks*.
 
-**Dependencias del sistema** (las instala el gestor de paquetes de la distribución, no `pipx`): `tmux` y una terminal gráfica (kitty, Konsole…) para la ventana del PC. La TUI avisa si faltan al instalar el servicio y al consultar su estado.
+**Dependencias del sistema** (las instala el gestor de paquetes de la distribución, no `pipx`): `tmux` para la terminal remota y, solo para su ventana en el PC, una terminal gráfica (kitty, Konsole…). La TUI avisa si faltan al instalar el servicio y al consultar su estado.
 
 Elección de **pipx** y límites de compatibilidad del binding de iroh (glibc, arquitecturas): ver `02` §7.2.
 
@@ -460,7 +461,7 @@ El proyecto incluye varias funcionalidades no vistas en clase, entre ellas algun
 - **Uso de la cámara:** registro y emparejamiento escaneando el código QR que muestra la TUI.
 - **Servicios en segundo plano y notificaciones:** servicio en primer plano que mantiene la conexión y muestra avisos del PC.
 - **Comunicación P2P con travesía de NAT (iroh):** acceso remoto sin configurar el router.
-- **Terminal remota con pseudoterminal (PTY):** ejecución interactiva de la shell real del usuario.
+- **Terminal remota con sesiones persistentes (tmux):** la shell real del usuario, que sigue en marcha aunque se cierre la app.
 - **Seguridad avanzada:** TLS con *certificate pinning*, hash Argon2 y límite de intentos.
 - **Integración con el sistema operativo:** D-Bus (systemd-logind) y servicios de usuario de systemd.
 - **Flutter** como framework de desarrollo (aceptado por el tutor).

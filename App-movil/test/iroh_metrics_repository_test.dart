@@ -23,6 +23,9 @@ class _FakeLink implements IrohLink {
   }
 
   @override
+  Future<IrohChannel> openChannel() => throw UnimplementedError();
+
+  @override
   void close() {}
 }
 

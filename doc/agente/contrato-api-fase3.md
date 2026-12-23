@@ -256,14 +256,14 @@ El mismo contenido se introduce a mano: dirección, huella y, si procede, códig
 - `GET /capacidades` (protegida). **Para qué sirve:** que la app sepa qué funciones tiene realmente el agente. Lista los módulos implementados:
 
 ```json
-{ "modulos": ["metricas"] }
+{ "modulos": ["metricas", "terminal"] }
 ```
 
 La app usa la lista para elegir entre el repositorio real y el *placeholder* de cada función.
 
 ## 8. Fuera de esta fase
 
-- WebSocket (terminal, eventos): el token viaja en la cabecera `Authorization` del *handshake*. Se detalla en la fase 5.
+- WebSocket: el token viaja en la cabecera `Authorization` del *handshake*. El de la terminal está en [`../terminal/02-implementacion.md`](../terminal/02-implementacion.md) §2; el de eventos llega en la fase 6.
 - Todo el CRUD (acciones, notas, reglas, notificaciones): sus rutas están en `01` §3 y se protegen con este mismo mecanismo.
 
 ## Decisiones y puntos abiertos

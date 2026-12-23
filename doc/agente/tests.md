@@ -1,12 +1,12 @@
 # Tests del agente
 
-Documentación de los tests de [`agent/tests/`](../../agent/tests/): qué prueba cada archivo y para qué sirve. Hay 208 tests (195 del agente y 13 del túnel iroh), todos automáticos; ninguno requiere pasos manuales.
+Documentación de los tests de [`agent/tests/`](../../agent/tests/): qué prueba cada archivo y para qué sirve. Hay 229 tests (216 del agente y 13 del túnel iroh), todos automáticos; ninguno requiere pasos manuales.
 
 ```bash
 cd agent && .venv/bin/pytest -q
 ```
 
-**Aislamiento.** [`conftest.py`](../../agent/tests/conftest.py) redirige a una carpeta temporal, en todos los tests, la configuración (`config.toml`), la base de datos, el certificado TLS, la clave de iroh y la unidad de systemd. Ningún test toca tu `~/.config/sysmote`, tu `~/.local/share/sysmote` ni tu `~/.config/systemd`. La fixture `systemd` sustituye en todos los tests las llamadas a `systemctl` y `loginctl` por un doble que solo apunta las órdenes, y cambia el puerto en el que se busca otro agente, para que uno real en marcha no influya. También define la fixture `connection`: una base de datos vacía en esa carpeta, abierta igual que la abre el agente.
+**Aislamiento.** [`conftest.py`](../../agent/tests/conftest.py) redirige a una carpeta temporal, en todos los tests, la configuración (`config.toml`), la base de datos, el certificado TLS, la clave de iroh y la unidad de systemd. Ningún test toca tu `~/.config/sysmote`, tu `~/.local/share/sysmote` ni tu `~/.config/systemd`. La fixture `systemd` sustituye en todos los tests las llamadas a `systemctl` y `loginctl` por un doble que solo apunta las órdenes, y cambia el puerto en el que se busca otro agente, para que uno real en marcha no influya. Las sesiones de tmux de los tests van a un servidor propio en esa carpeta: no se ven ni se tocan las terminales reales. También define la fixture `connection`: una base de datos vacía en esa carpeta, abierta igual que la abre el agente.
 
 **Criterio.** Los repositorios no tienen tests propios: los tests de servicios, API y TUI los ejercitan sobre SQLite real. En la auditoría de simplificación se quitaron los tests repetidos; antes de quitar cada uno se rompió a propósito el código que protegía y se comprobó que otro test fallaba.
 
@@ -33,6 +33,7 @@ cd agent && .venv/bin/pytest -q
 | [`test_cli.py`](../../agent/tests/test_cli.py) | 4 | El comando `sysmote` y `sysmote serve` | Integración |
 | [`test_servicio_service.py`](../../agent/tests/test_servicio_service.py) | 13 | El servicio systemd de usuario, con `systemctl` y `loginctl` simulados | Unitario |
 | [`test_tui_servicio.py`](../../agent/tests/test_tui_servicio.py) | 11 | La subpestaña Servicio y el arranque de la TUI con otro agente en marcha | Interfaz (arnés de Textual) |
+| [`test_terminal.py`](../../agent/tests/test_terminal.py) | 21 | La terminal remota: rutas, WebSocket y ventana del PC | Integración (tmux real) |
 
 ## `test_metrics.py`: endpoint `GET /metrics`
 
@@ -182,7 +183,7 @@ Usa el cliente de pruebas de FastAPI; las peticiones abren la base de datos real
 
 | Grupo | Qué comprueba | Qué fallo detecta |
 |---|---|---|
-| Protección | `/metrics`, `/sesion`, `/capacidades`, `/logout` y `/desemparejar` sin token dan `401 no_autenticado`; un esquema distinto de `Bearer` también | Una ruta que quede abierta |
+| Protección | `/metrics`, `/sesion`, `/capacidades`, `/logout`, `/desemparejar` y las rutas de `/terminales` sin token dan `401 no_autenticado`; un esquema distinto de `Bearer` también | Una ruta que quede abierta |
 | Rutas públicas | `/estado` responde sin token | Que la app no pueda ni consultar el estado |
 | Registro y login | `201` con token; `422 contrasena_debil` con motivos; `403 codigo_invalido`, `codigo_caducado` y `registro_cerrado`; `401 credenciales_invalidas`; `200` o `202` en el login según haya sesión activa | Códigos HTTP que la app no espera |
 | Solicitud de login | Flujo completo: `202`, consulta pendiente, aprobación desde la TUI, token entregado una vez y `404` después | Cualquier paso roto del flujo de una sola sesión |
@@ -248,3 +249,16 @@ Ningún test instala el servicio: que systemd acepte la unidad y que el agente s
 | Estado | Resume lo que dice systemd y si el agente responde; los botones caben en 80 columnas | Un resumen que no se corresponde con la realidad |
 | *Linger* | El interruptor muestra el valor real, abrir la pestaña no lo cambia y, si falla, vuelve a su sitio | Cambiar el *linger* solo por mirar la pestaña |
 | Otro agente en marcha | La TUI no crea servidores, lo avisa y Seguridad lo indica (2 casos en el arranque) | Arrancar un segundo agente |
+
+## `test_terminal.py`: terminal remota
+
+Usa un tmux real y `systemd-run --user`, con `/bin/sh` como shell. Sin `tmux` instalado se saltan. La ventana del PC no se abre en los tests: se probó a mano con kitty.
+
+| Grupo | Qué comprueba | Qué fallo detecta |
+|---|---|---|
+| Ciclo de vida | Crear, listar y cerrar; el comando inicial se ejecuta y el shell sigue abierto; `exit` y `DELETE` cierran el WebSocket con el código 4000 | Pestañas que no se cierran o un shell que desaparece con el comando |
+| Reenganche | Desconectar en plena salida y volver: 3000 líneas sin repetir ni perder ninguna; un programa a pantalla completa se recupera con la pantalla normal debajo | Historial duplicado o incompleto |
+| Tamaño | Llega al programa y se puede cambiar; un mensaje inválido cierra con 1008 (2 casos) | `htop` o `vim` dibujados con otro tamaño |
+| Seguridad | El WebSocket sin token da 401; revocar la sesión corta una terminal ya abierta, sin cerrarla | Una terminal que sigue abierta tras «Cerrar todas las sesiones» |
+| Errores | Terminal desconocida (404), límite de sesiones (409), falta tmux (503) | Un 500 sin explicación |
+| Ventana del PC | Solo se abre si se pide; lo que sobra queda vacío; qué terminal gráfica se elige (4 casos); cerrarla cierra la sesión solo si el escritorio sigue en pie (3 casos) | Matar un comando largo al caerse el escritorio |

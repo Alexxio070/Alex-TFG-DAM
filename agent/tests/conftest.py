@@ -15,6 +15,8 @@ def entorno_aislado(tmp_path, monkeypatch):
     monkeypatch.setattr(rutas, "KEY_PATH", tmp_path / "tls" / "key.pem")
     monkeypatch.setattr(rutas, "IROH_KEY_PATH", tmp_path / "iroh" / "iroh_secret_key.bin")
     monkeypatch.setattr(rutas, "UNIDAD_PATH", tmp_path / "systemd" / "user" / "sysmote.service")
+    # Un servidor de tmux propio de cada test: nunca se ven las terminales reales del agente.
+    monkeypatch.setenv("TMUX_TMPDIR", str(tmp_path))
 
 
 class SystemdFalso:
