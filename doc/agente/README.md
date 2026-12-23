@@ -2,7 +2,7 @@
 
 El **agente** es el programa que corre en el PC Linux del usuario y hace todo el trabajo: abre las terminales, mide el sistema, ejecuta acciones y guarda los datos. La app del móvil es solo el cliente que lo muestra y le manda órdenes.
 
-**Estado:** ver `04-plan-de-fases.md` (fases 1 a 4 cerradas; la 4, con pruebas manuales pendientes).
+**Estado:** ver `04-plan-de-fases.md` (fases 1 a 5 cerradas; la 4 y la 5, con pruebas pendientes).
 
 ## Stack (resumen)
 

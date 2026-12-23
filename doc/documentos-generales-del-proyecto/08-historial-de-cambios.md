@@ -90,6 +90,9 @@ Este documento recoge, por orden cronológico, las cosas que **originalmente era
 | 23/12/2026 | Agente | El historial de los comandos escritos en la terminal se descarta | Aplicado en la documentación |
 | 23/12/2026 | Agente | Lo que sobra en la ventana del PC queda vacío en vez de lleno de puntos | Aplicado en código y en la documentación |
 | 23/12/2026 | Documentación | Carpeta `doc/terminal/` para la terminal remota, que sustituye a `doc/agente/terminal-sesiones-tmux.md` | Aplicado |
+| 23/12/2026 | Agente / Interfaz | Acciones rápidas implementadas sobre las sesiones de la terminal, con historial y sin tiempo máximo, estadísticas ni filtros | Aplicado en código y en la documentación |
+| 23/12/2026 | Agente | Historial y base de datos en la TUI, con la exportación de los datos y la estructura | Aplicado en código y en la documentación |
+| 24/12/2026 | Plan | Fase 5 (terminal y acciones rápidas) cerrada con pruebas pendientes, que pasan a la ronda 1 | Aplicado en la documentación; pruebas pendientes en `04` |
 
 ---
 
@@ -865,3 +868,11 @@ Correcciones aplicadas tras revisar todos los documentos frente al código:
 - **Por qué:** estaba previsto para la fase 5. Las dos tablas añadidas a la exclusión son de seguridad y no sirven fuera del agente.
 - **Afecta a:** `01` §6.3, `doc/agente/` y esta entrada. Código: `agent/sysmote/` (`services/exportacion_service.py`, `services/tablas_service.py`, `repositories/esquema_repository.py` y la TUI).
 - **Estado:** aplicado en la rama `feature/acciones-rapidas`.
+
+### 24/12/2026 — Fase 5 cerrada con pruebas pendientes
+
+- **Qué era:** la fase 5 figuraba en curso, y las pruebas pendientes de la fase 4 debían hacerse antes de cerrarla.
+- **Qué es ahora:** la fase 5 está cerrada. Sus pruebas pendientes, las de la fase 4 y el fallo de reconexión de Métricas pasan a la ronda 1 (hito de febrero).
+- **Por qué:** todas sus funciones están hechas y probadas en el móvil; lo que queda no impide empezar la fase 6.
+- **Afecta a:** `04`, `doc/agente/README.md` y esta entrada.
+- **Estado:** aplicado en la documentación (PR 32).

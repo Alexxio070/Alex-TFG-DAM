@@ -27,7 +27,7 @@ Las fases van numeradas en el orden en que se hacen.
 | **Beta v0.1** | Interfaz + métricas por iroh, sin login | | **Publicada el 16/11/2026** |
 | 3 | Seguridad (login, dentro de la TUI ya construida en la fase 1) | 🔴 | Dic – Ene (cerrada el 19/11/2026) |
 | 4 | Instalación y servicio | 🟡 | Dic (cerrada el 23/12/2026, con tres pruebas pendientes) |
-| 5 | Terminal y acciones rápidas (v0.2) | 🔴 | Mediados de dic – principios de feb |
+| 5 | Terminal y acciones rápidas (v0.2) | 🔴 | Dic (cerrada el 24/12/2026, con pruebas pendientes) |
 | **Hito** | iroh + terminal + gráficas | | **Febrero** |
 | 6 | Notificaciones, reglas de alerta y servicio en primer plano | 🟡🔴 | Mediados de feb – principios de mar |
 | 7 | Procesos | 🟢 | Mediados – finales de mar (segunda evaluación en la segunda semana) |
@@ -39,13 +39,13 @@ Las fases van numeradas en el orden en que se hacen.
 
 ---
 
-## Estado actual (23/12/2026)
+## Estado actual (24/12/2026)
 
-- **Cerradas:** fases 0 a 4; la 4, con tres pruebas manuales pendientes (ver su apartado). Beta v0.1 publicada el 16/11/2026; agente publicado en PyPI como `sysmote` 0.1.0 (19/11/2026).
+- **Cerradas:** fases 0 a 5; la 4 y la 5, con pruebas pendientes (ver sus apartados). Beta v0.1 publicada el 16/11/2026; agente publicado en PyPI como `sysmote` 0.1.0 (19/11/2026).
 - **Interfaz:** pantalla de bienvenida del primer inicio y avisos de sesión caducada y no válida, implementados (27/11/2026).
 - **Agente:** caducidad de la sesión a 7 días y error `sesion_caducada`, fusionados (PR 25).
-- **En curso:** fase 5. La terminal remota y las acciones rápidas están implementadas y probadas en un móvil físico, por red local y por iroh con datos móviles (24/12/2026). También el historial y las exportaciones de la TUI.
-- **Siguiente:** cerrar la fase 5; después, la fase 6.
+- **Fase 5:** la terminal remota y las acciones rápidas funcionan en un móvil físico, por red local y por iroh con datos móviles.
+- **Siguiente:** la fase 6.
 - **Sin probar de punta a punta:** el aviso de `sesion_caducada` con el agente real; el cliente HTTPS tras dejar la app parada más de 5 s; qué camino usa iroh (directo o relé) y el cambio de Wi-Fi a datos con la app abierta.
 
 ---
@@ -200,6 +200,12 @@ Detalle técnico: `01` §3 (Módulos A y E) y §6.3 (exportaciones), `doc/termin
 
 **Terminada cuando:** puedes trabajar con tu shell real desde el móvil, incluidos `htop` y `vim`, desde fuera de casa, y un comando largo sigue ejecutándose tras cerrar la app y se recupera al volver a abrirla; y puedes crear el grupo "Proyecto", añadirle la acción "Actualizar repo", pulsarla y ver su salida en directo en una pestaña de la terminal que se cierra sola al terminar, consultar el historial, editarla y borrarla, y los dos botones de exportación dejan sus archivos en el escritorio.
 
+**Estado (24/12/2026): fase cerrada, con pruebas pendientes.** La terminal, las acciones rápidas con su historial y la sección «Base de datos» de la TUI están hechas.
+
+- **Probado por el autor** en un móvil físico (Xiaomi), por red local y por iroh con datos móviles: la terminal, recuperar un comando largo tras cerrar la app, y las acciones rápidas con su ficha e historial.
+- **Pendiente:** las pruebas de «Pendientes de cada fase» y las sueltas de conexión, que pasan a la ronda 1. Entre ellas hay un fallo sin resolver: Métricas a veces no recupera la conexión sola.
+- **Se publica después:** la versión 0.2 del agente y el APK salen con el hito de febrero.
+
 **Nunca se recorta:** la terminal (función estrella del proyecto) ni el CRUD de acciones rápidas (requisito mínimo).
 
 ---
@@ -307,11 +313,11 @@ Lo que no entra estrictamente en ninguna fase (pulidos, auditorías, pruebas pen
 | Suelta | Se hace con |
 |---|---|
 | Indicador de conexión real del menú lateral («Conectado» / «Desconectado»; hoy no es funcional) | Fase 6, cuando el servicio en primer plano mantiene la conexión |
-| Pruebas pendientes del servicio (fase 4): TUI con el servicio en marcha, reinicio del PC sin y con *linger*, y «Quitar servicio» | Antes de cerrar la fase 5 |
-| Métricas a veces no recupera la conexión sola (visto una vez por iroh y otra en red local el 23/12/2026; volvió al salir de la pantalla y entrar). Causa sin determinar | Fase 5 |
-| Probar de punta a punta `sesion_caducada` con el agente real | Fase 5 |
-| Probar el cliente HTTPS tras dejar la app parada más de 5 s | Fase 5 |
-| Comprobar qué camino usa iroh (directo o relé) y el cambio de Wi-Fi a datos con la app abierta | Fase 5 |
+| Pruebas pendientes del servicio (fase 4): TUI con el servicio en marcha, reinicio del PC sin y con *linger*, y «Quitar servicio» | Ronda 1 |
+| Métricas a veces no recupera la conexión sola (visto una vez por iroh y otra en red local el 23/12/2026; volvió al salir de la pantalla y entrar). Causa sin determinar | Ronda 1 |
+| Probar de punta a punta `sesion_caducada` con el agente real | Ronda 1 |
+| Probar el cliente HTTPS tras dejar la app parada más de 5 s | Ronda 1 |
+| Comprobar qué camino usa iroh (directo o relé) y el cambio de Wi-Fi a datos con la app abierta | Ronda 1 |
 | Barrido de menciones al USB con `adb reverse`, obsoleto desde el 19/11/2026 | Ronda 1 |
 | Comprobación legal del nombre «Sysmote» (`07` §3.8) | Antes de publicar la primera versión |
 | Limpieza del historial de git (autores, etiqueta `v0.1-beta`) | Ronda 3 |
