@@ -6,6 +6,7 @@ TLS propio: iroh ya cifra la conexión y autentica al agente por su identificado
 """
 
 import asyncio
+import logging
 import threading
 
 import uvicorn
@@ -15,6 +16,9 @@ from sysmote.main import app
 from sysmote.services import pairing_service, tls_service
 
 PUERTO_INTERNO = 8444
+ESPERA_REINICIO_IROH_SEGUNDOS = 5
+
+logger = logging.getLogger(__name__)
 
 
 class Servidores:
@@ -116,11 +120,21 @@ class Servidores:
         await asyncio.gather(*tareas, return_exceptions=True)
 
     async def _tunel(self) -> None:
-        self._iroh_vivo = True
-        try:
-            await iroh_tunnel.run(self._puerto_interno, rutas.IROH_KEY_PATH)
-        finally:
-            self._iroh_vivo = False
+        """Mantiene el túnel iroh: si falla o termina, lo vuelve a arrancar tras una espera."""
+        while True:
+            self._errores.pop("iroh", None)
+            self._iroh_vivo = True
+            try:
+                await iroh_tunnel.run(self._puerto_interno, rutas.IROH_KEY_PATH)
+                motivo = "el túnel se ha cerrado"
+            except Exception as error:  # noqa: BLE001
+                # Igual que en `_ejecutar`: iroh puede lanzar casi cualquier cosa.
+                motivo = str(error)
+            finally:
+                self._iroh_vivo = False
+            self._errores["iroh"] = f"error: {motivo}"
+            logger.warning("El túnel iroh ha fallado (%s); se reinicia", motivo)
+            await asyncio.sleep(ESPERA_REINICIO_IROH_SEGUNDOS)
 
     async def _ejecutar(self, nombre: str, corrutina) -> None:
         try:

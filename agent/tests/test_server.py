@@ -1,5 +1,6 @@
 """Los servidores del agente, arrancados de verdad en puertos libres."""
 
+import asyncio
 import hashlib
 import http.client
 import json
@@ -9,7 +10,7 @@ import time
 
 import pytest
 
-from sysmote import database
+from sysmote import database, iroh_tunnel, server
 from sysmote.server import Servidores
 from sysmote.services import auth_service, tls_service
 from sysmote.tui.app import SysmoteApp
@@ -197,3 +198,31 @@ def test_con_iroh_el_estado_incluye_el_tunel_y_detener_no_se_cuelga():
     servidores.detener()
 
     assert time.monotonic() - inicio < 5
+
+
+@pytest.mark.parametrize("fallo", [RuntimeError("sin red"), None])
+def test_el_tunel_iroh_se_reinicia_si_falla_o_si_termina(monkeypatch, fallo):
+    arranques = []
+
+    async def tunel_que_cae_una_vez(*_args):
+        arranques.append(None)
+        if len(arranques) > 1:
+            await asyncio.Event().wait()
+        if fallo:
+            raise fallo
+
+    monkeypatch.setattr(iroh_tunnel, "run", tunel_que_cae_una_vez)
+    monkeypatch.setattr(server, "ESPERA_REINICIO_IROH_SEGUNDOS", 0.5)
+    servidores = Servidores(puerto_https=_puerto_libre(), puerto_interno=_puerto_libre())
+    estados = set()
+    servidores.iniciar()
+    try:
+        limite = time.monotonic() + 5
+        while len(arranques) < 2 and time.monotonic() < limite:
+            estados.add(servidores.estado()["iroh"])
+            time.sleep(0.02)
+        time.sleep(0.05)
+        assert f"error: {fallo or 'el túnel se ha cerrado'}" in estados
+        assert servidores.estado()["iroh"] == "en marcha"
+    finally:
+        servidores.detener()
