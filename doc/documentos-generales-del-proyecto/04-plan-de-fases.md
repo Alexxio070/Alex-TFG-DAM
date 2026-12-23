@@ -26,7 +26,7 @@ Las fases van numeradas en el orden en que se hacen.
 | 2 | Conexión remota con iroh (prueba de concepto, integración y pruebas) | 🔴 | Nov – Dic (cerrada) |
 | **Beta v0.1** | Interfaz + métricas por iroh, sin login | | **Publicada el 16/11/2026** |
 | 3 | Seguridad (login, dentro de la TUI ya construida en la fase 1) | 🔴 | Dic – Ene (cerrada el 19/11/2026) |
-| 4 | Instalación y servicio | 🟡 | Dic (primera quincena; semana de exámenes el 8) |
+| 4 | Instalación y servicio | 🟡 | Dic (cerrada el 23/12/2026, con tres pruebas pendientes) |
 | 5 | Terminal y acciones rápidas (v0.2) | 🔴 | Mediados de dic – principios de feb |
 | **Hito** | iroh + terminal + gráficas | | **Febrero** |
 | 6 | Notificaciones, reglas de alerta y servicio en primer plano | 🟡🔴 | Mediados de feb – principios de mar |
@@ -39,12 +39,12 @@ Las fases van numeradas en el orden en que se hacen.
 
 ---
 
-## Estado actual (27/11/2026)
+## Estado actual (23/12/2026)
 
-- **Cerradas:** fases 0 a 3. Beta v0.1 publicada el 16/11/2026; agente publicado en PyPI como `sysmote` 0.1.0 (19/11/2026).
+- **Cerradas:** fases 0 a 4; la 4, con tres pruebas manuales pendientes (ver su apartado). Beta v0.1 publicada el 16/11/2026; agente publicado en PyPI como `sysmote` 0.1.0 (19/11/2026).
 - **Interfaz:** pantalla de bienvenida del primer inicio y avisos de sesión caducada y no válida, implementados (27/11/2026).
-- **En curso:** caducidad de la sesión a 7 días y error `sesion_caducada` en el agente (rama `feature/caducidad-sesion`, en revisión).
-- **Siguiente:** fase 4, Instalación y servicio.
+- **Agente:** caducidad de la sesión a 7 días y error `sesion_caducada`, fusionados (PR 25).
+- **Siguiente:** fase 5, Terminal y acciones rápidas.
 - **Sin probar de punta a punta:** el aviso de `sesion_caducada` con el agente real; el cliente HTTPS tras dejar la app parada más de 5 s; qué camino usa iroh (directo o relé) y el cambio de Wi-Fi a datos con la app abierta.
 
 ---
@@ -163,6 +163,16 @@ Detalle técnico: `01` §5 (Seguridad).
 Detalle técnico: `01` §8 (Despliegue) y `02` §7.
 
 **Terminada cuando:** en un equipo limpio, con `pipx install`, la TUI y el APK, todo funciona, también por iroh, y sobrevive a un reinicio.
+
+**Estado (23/12/2026): fase cerrada, con tres pruebas manuales pendientes.** El agente se instala con `pipx` desde el repositorio y se queda en marcha como servicio de usuario, que se instala, se quita y se consulta desde la TUI, con *linger* opcional y aviso de las dependencias que faltan. La versión de PyPI sigue siendo la 0.1.0, anterior al servicio; la 0.2 sale con el hito de febrero.
+
+- **Probado por el autor** en su PC y en un móvil físico (Xiaomi): instalar el servicio desde la TUI, que siga activo con la TUI cerrada, login y métricas por iroh, conexión por red local y reinicio automático a los 5 segundos tras cortar el proceso, sin perder la sesión de la app.
+- **Pendiente de probar:**
+  1. Abrir `sysmote` con el servicio en marcha: debe avisar de que ya hay un agente y no arrancar otro.
+  2. Reiniciar el PC, sin y con *linger*: el agente debe volver solo, con el mismo identificador iroh.
+  3. «Quitar servicio».
+- **Sin comprobar:** la instalación en un equipo limpio, porque el autor no dispone de uno. Esa parte de «Terminada cuando» no se ha cumplido.
+- **Cambio respecto al objetivo:** «Quitar servicio» no avisa a la app; el diálogo recomienda pulsar antes «Desemparejar» en ella.
 
 ---
 
@@ -297,9 +307,11 @@ Lo que no entra estrictamente en ninguna fase (pulidos, auditorías, pruebas pen
 | Suelta | Se hace con |
 |---|---|
 | Indicador de conexión real del menú lateral («Conectado» / «Desconectado»; hoy no es funcional) | Fase 6, cuando el servicio en primer plano mantiene la conexión |
-| Probar de punta a punta `sesion_caducada` con el agente real | Al fusionar la rama de la caducidad a 7 días |
-| Probar el cliente HTTPS tras dejar la app parada más de 5 s | Fase 4 |
-| Comprobar qué camino usa iroh (directo o relé) y el cambio de Wi-Fi a datos con la app abierta | Fase 4 (con el servicio instalado) |
+| Pruebas pendientes del servicio (fase 4): TUI con el servicio en marcha, reinicio del PC sin y con *linger*, y «Quitar servicio» | Antes de cerrar la fase 5 |
+| Métricas a veces no recupera la conexión sola (visto una vez por iroh y otra en red local el 23/12/2026; volvió al salir de la pantalla y entrar). Causa sin determinar | Fase 5 |
+| Probar de punta a punta `sesion_caducada` con el agente real | Fase 5 |
+| Probar el cliente HTTPS tras dejar la app parada más de 5 s | Fase 5 |
+| Comprobar qué camino usa iroh (directo o relé) y el cambio de Wi-Fi a datos con la app abierta | Fase 5 |
 | Barrido de menciones al USB con `adb reverse`, obsoleto desde el 19/11/2026 | Ronda 1 |
 | Comprobación legal del nombre «Sysmote» (`07` §3.8) | Antes de publicar la primera versión |
 | Limpieza del historial de git (autores, etiqueta `v0.1-beta`) | Ronda 3 |

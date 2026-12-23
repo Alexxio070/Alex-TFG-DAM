@@ -75,7 +75,7 @@ La TUI tiene la estructura completa. Emparejamiento (Dispositivo, Seguridad y Se
 
 ## Estado actual
 
-Noviembre de 2026. La app y el agente ya tienen login: se crea la cuenta con un código de un solo uso que da la TUI, y las métricas reales del PC solo se ven con la sesión iniciada, tanto por red local (con HTTPS) como desde otra red a través de iroh. Las dos vías se han probado con el login en un móvil físico. El resto de pantallas tienen la interfaz definitiva con datos de ejemplo. El agente se instala con `pipx` y puede quedarse en marcha como servicio de usuario (ver más abajo); el servicio todavía no se ha probado en un equipo limpio.
+Diciembre de 2026. La app y el agente ya tienen login: se crea la cuenta con un código de un solo uso que da la TUI, y las métricas reales del PC solo se ven con la sesión iniciada, tanto por red local (con HTTPS) como desde otra red a través de iroh. Las dos vías se han probado con el login en un móvil físico. El resto de pantallas tienen la interfaz definitiva con datos de ejemplo. El agente se instala con `pipx` y puede quedarse en marcha como servicio de usuario (ver más abajo); el servicio todavía no se ha probado en un equipo limpio.
 
 > [!IMPORTANT]
 > El APK de la release `v0.1-beta` es **anterior al login** y no funciona con el agente actual. Hasta que se publique uno nuevo, compila la app desde el código fuente (ver más abajo).
@@ -86,7 +86,7 @@ Noviembre de 2026. La app y el agente ya tienen login: se crea la cuenta con un 
 - [x] Agente con métricas reales y TUI
 - [x] Acceso remoto por iroh
 - [x] Login, emparejamiento seguro y cifrado (TLS)
-- [ ] Instalación del agente como servicio del sistema
+- [x] Instalación del agente como servicio de usuario
 - [ ] Terminal remota real y acciones rápidas
 - [ ] Notificaciones y reglas de alerta
 - [ ] Procesos

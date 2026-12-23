@@ -366,14 +366,14 @@ El diagrama de casos de uso y la descripción detallada de los principales se in
 
 ### 8.1 Agente en el PC
 ```bash
-pipx install sysmote   # instala el agente en un entorno aislado
+pipx install ./Alex-TFG-DAM/agent   # desde el repositorio clonado; instala el agente en un entorno aislado
 sysmote                             # abre la TUI: configuración inicial, QR de registro, servicio…
 ```
 Escribir `sysmote` abre una **TUI** hecha con **Textual**, con cuatro secciones fijas (Emparejamiento, Historial, Base de datos, Notas). Especificación completa: `doc/agente/tui.md`.
 
 Solo quedan como comandos de terminal (con **Typer**) `sysmote serve`, que es lo que arranca systemd, y `sysmote notify "mensaje"`, pensado para scripts y *hooks*.
 
-**Dependencias del sistema** (las instala el gestor de paquetes de la distribución, no `pipx`): `tmux` y una terminal gráfica (kitty, Konsole…) para la ventana del PC. La TUI comprueba al arrancar si están y avisa si faltan.
+**Dependencias del sistema** (las instala el gestor de paquetes de la distribución, no `pipx`): `tmux` y una terminal gráfica (kitty, Konsole…) para la ventana del PC. La TUI avisa si faltan al instalar el servicio y al consultar su estado.
 
 Elección de **pipx** y límites de compatibilidad del binding de iroh (glibc, arquitecturas): ver `02` §7.2.
 
@@ -382,20 +382,21 @@ El botón «Instalar servicio» de la TUI crea `~/.config/systemd/user/sysmote.s
 
 ```ini
 [Unit]
-Description=Sysmote agent
+Description=Agente de Sysmote
 
 [Service]
-ExecStart=%h/.local/bin/sysmote serve
+ExecStart="/home/<usuario>/.local/bin/sysmote" serve
 Restart=on-failure
+RestartSec=5
 
 [Install]
 WantedBy=default.target
 ```
 
-El agente arranca con el gestor de usuario de systemd y se reinicia automáticamente si falla. Como casi todas las funciones no dependen del escritorio gráfico, no necesita esperar a la sesión gráfica.
+El agente arranca con el gestor de usuario de systemd y se reinicia automáticamente, a los 5 segundos, si falla. `ExecStart` lleva la ruta del comando con el que se abrió la TUI. Como casi todas las funciones no dependen del escritorio gráfico, no necesita esperar a la sesión gráfica.
 
 ### 8.3 Reinicio remoto (nota para el README)
-Por defecto, el gestor de usuario de systemd solo se ejecuta mientras el usuario tiene una sesión abierta. **Tras un reinicio remoto, el agente no volvería hasta que alguien iniciara sesión en el PC.** Para mantener el acceso después de reiniciar:
+Por defecto, el gestor de usuario de systemd solo se ejecuta mientras el usuario tiene una sesión abierta. **Tras un reinicio remoto, el agente no volvería hasta que alguien iniciara sesión en el PC.** Para mantener el acceso después de reiniciar se activa el interruptor «Arrancar sin iniciar sesión» de la TUI, que equivale a:
 
 ```bash
 loginctl enable-linger $USER
@@ -432,7 +433,7 @@ Métodos y alternativas descartadas: `02` §8.4. Tabla operativa del entorno de 
 - **Hibernación:** muchas instalaciones no la tienen configurada. La app la ofrece solo si logind indica que está disponible.
 - **Apagado o reinicio sin sesión activa:** con la política por defecto de systemd, polkit lo permite si el usuario tiene una sesión activa (aunque haya otras abiertas), pero pide autorización si no la tiene (por ejemplo, con *linger* y nadie conectado) o si la distribución endurece la política. Posible solución (una regla de polkit que lo permita sin sesión) y sus riesgos de seguridad: **pendiente de investigar**, ver `07` §3.8.
 - **Batería del móvil:** el servicio en primer plano consume algo de batería y muestra una notificación persistente, que es el comportamiento estándar de Android. Desde Android 14 el usuario puede descartarla, y sin el permiso `POST_NOTIFICATIONS` solo aparece en el gestor de tareas.
-- **Desemparejamiento al desinstalar:** desinstalar la app del móvil o el agente del PC **no desempareja automáticamente**. Android no avisa a una app cuando se desinstala, y la app no puede distinguir un agente desinstalado de un PC apagado. El emparejamiento se deshace con «Desemparejar» en la TUI o en la app, por caducidad de la sesión (7 días) o con el aviso al quitar el servicio; la TUI muestra la última conexión de cada dispositivo (contrato en `doc/agente/contrato-api-fase3.md`).
+- **Desemparejamiento al desinstalar:** desinstalar la app del móvil o el agente del PC **no desempareja automáticamente**. Android no avisa a una app cuando se desinstala, y la app no puede distinguir un agente desinstalado de un PC apagado. El emparejamiento se deshace con «Desemparejar» en la TUI o en la app o por caducidad de la sesión (7 días); quitar el servicio no avisa a la app; la TUI muestra la última conexión de cada dispositivo (contrato en `doc/agente/contrato-api-fase3.md`).
 - **Relés públicos de iroh:** gratuitos pero con límites de tráfico que pueden cambiar y sin garantía de disponibilidad; el propio proyecto iroh los considera aptos solo para desarrollo y uso aficionado (para un producto real recomienda relés gestionados o propios). Se puede configurar un relé propio.
 - **Android 17 y red local:** las apps que declaren `targetSdk` 37 o superior deben pedir el permiso `ACCESS_LOCAL_NETWORK` para conectar con equipos de la red local y usar mDNS. Flutter 3.47 declara `targetSdk` 36 y el móvil de pruebas usa Android 15, así que de momento no aplica; al subir a 37 habrá que pedirlo en la pantalla de conexión. *Pendiente de confirmar:* que no afecta a `127.0.0.1` (USB con `adb reverse`) y si afecta a iroh cuando la conexión pasa a directa dentro de la red local.
 
