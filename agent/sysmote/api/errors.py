@@ -34,6 +34,7 @@ _ESTADO_DE_TERMINAL = {
 _ESTADO_DE_ACCION = {
     "accion_desconocida": 404,
     "grupo_desconocido": 404,
+    "ejecucion_desconocida": 404,
     "nombre_repetido": 409,
     "cuadricula_llena": 409,
     "cuadricula_cambiada": 409,

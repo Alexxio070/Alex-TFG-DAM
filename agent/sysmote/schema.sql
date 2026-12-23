@@ -88,3 +88,18 @@ CREATE TABLE IF NOT EXISTS accion_rapida (
 -- las acciones sin grupo se comparan como si estuvieran en el grupo 0.
 CREATE UNIQUE INDEX IF NOT EXISTS accion_nombre_unico
     ON accion_rapida (usuario_id, COALESCE(grupo_id, 0), nombre);
+
+-- `comando` guarda el que se ejecutó, aunque la acción se edite después.
+CREATE TABLE IF NOT EXISTS ejecucion (
+    id INTEGER PRIMARY KEY,
+    accion_id INTEGER NOT NULL REFERENCES accion_rapida(id) ON DELETE CASCADE,
+    terminal_id TEXT NOT NULL UNIQUE,
+    comando TEXT NOT NULL,
+    inicio TEXT NOT NULL,
+    fin TEXT,
+    estado TEXT NOT NULL DEFAULT 'en_curso',
+    codigo_salida INTEGER,
+    salida TEXT
+);
+
+CREATE INDEX IF NOT EXISTS ejecucion_accion ON ejecucion (accion_id);

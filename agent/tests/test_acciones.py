@@ -167,16 +167,20 @@ def test_lo_que_no_existe_da_404(client):
     datos = {"nombre": "a", "comando": "true"}
     assert _error(client.put("/acciones/9", json=datos)) == (404, "accion_desconocida")
     assert _error(client.delete("/acciones/9")) == (404, "accion_desconocida")
+    assert _error(client.post("/acciones/9/ejecutar", json={})) == (404, "accion_desconocida")
     grupo = client.put("/grupos/9", json={"nombre": "a", "color": 0})
     assert _error(grupo) == (404, "grupo_desconocido")
+    assert _error(client.get("/ejecuciones/9")) == (404, "ejecucion_desconocida")
 
 
-def test_sin_sesion_no_se_ve_ni_se_borra_nada(client):
+def test_sin_sesion_no_se_ve_ni_se_ejecuta_nada(client):
     accion_id = _accion(client, "a")
     sin_token = TestClient(app)
     for metodo, ruta in [
         ("GET", "/acciones"),
         ("GET", "/grupos"),
+        ("GET", "/ejecuciones"),
+        ("POST", f"/acciones/{accion_id}/ejecutar"),
         ("DELETE", f"/acciones/{accion_id}"),
     ]:
         assert sin_token.request(metodo, ruta, json={}).status_code == 401

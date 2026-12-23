@@ -1,4 +1,4 @@
-"""Modelos de las acciones rápidas: grupos, acciones y su orden."""
+"""Modelos de las acciones rápidas: grupos, acciones, su orden y el historial de ejecuciones."""
 
 from typing import Annotated, Literal
 
@@ -69,3 +69,33 @@ class Orden(BaseModel):
     """Cuerpo de `PUT /orden`: la cuadrícula completa, con el contenido de cada carpeta."""
 
     elementos: list[Annotated[Elemento, Field(discriminator="tipo")]]
+
+
+class NuevaEjecucion(BaseModel):
+    """Cuerpo de `POST /acciones/{id}/ejecutar`. `ventana` abre también una ventana en el PC."""
+
+    ventana: bool = False
+
+
+class Ejecucion(BaseModel):
+    """Una ejecución del historial, sin su salida.
+
+    `estado` es `en_curso`, `correcta`, `error`, `cancelada` (Ctrl+C) o `interrumpida` (la terminal
+    se cerró antes de que el comando terminara).
+    """
+
+    id: int
+    accion_id: int
+    accion: str
+    terminal_id: str
+    comando: str
+    inicio: str
+    fin: str | None
+    estado: str
+    codigo_salida: int | None
+
+
+class EjecucionConSalida(Ejecucion):
+    """Una ejecución con el final de lo que mostró su comando."""
+
+    salida: str | None

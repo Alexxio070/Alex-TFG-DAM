@@ -10,11 +10,13 @@ from sysmote.models.accion import (
     Accion,
     DatosAccion,
     DatosGrupo,
+    EjecucionConSalida,
     Grupo,
+    NuevaEjecucion,
     Orden,
 )
 from sysmote.models.auth import Sesion
-from sysmote.services import cuadricula_service
+from sysmote.services import cuadricula_service, ejecucion_service
 
 router = APIRouter()
 
@@ -91,4 +93,46 @@ def delete_accion(
 def put_orden(orden: Orden, connection: sqlite3.Connection = Depends(get_connection)) -> Response:
     """Guarda la cuadrícula completa: el orden y el contenido de cada carpeta."""
     cuadricula_service.ordenar(connection, orden.elementos)
+    return Response(status_code=204)
+
+
+@router.post("/acciones/{accion_id}/ejecutar", status_code=201)
+def post_ejecutar(
+    accion_id: int, datos: NuevaEjecucion, connection: sqlite3.Connection = Depends(get_connection)
+) -> dict:
+    """Abre una terminal con el comando de la acción."""
+    return ejecucion_service.ejecutar(connection, accion_id, datos.ventana)
+
+
+@router.get("/ejecuciones")
+def get_ejecuciones(
+    accion: int | None = None, connection: sqlite3.Connection = Depends(get_connection)
+) -> dict:
+    """Lista las últimas ejecuciones, de una acción o de todas, sin su salida."""
+    return {"ejecuciones": ejecucion_service.listar(connection, accion)}
+
+
+@router.get("/ejecuciones/{ejecucion_id}")
+def get_ejecucion(
+    ejecucion_id: int, connection: sqlite3.Connection = Depends(get_connection)
+) -> EjecucionConSalida:
+    """Devuelve una ejecución con el final de su salida."""
+    return ejecucion_service.obtener(connection, ejecucion_id)
+
+
+@router.delete("/ejecuciones/{ejecucion_id}", status_code=204)
+def delete_ejecucion(
+    ejecucion_id: int, connection: sqlite3.Connection = Depends(get_connection)
+) -> Response:
+    """Borra una ejecución del historial."""
+    ejecucion_service.eliminar(connection, ejecucion_id)
+    return Response(status_code=204)
+
+
+@router.delete("/ejecuciones", status_code=204)
+def delete_ejecuciones(
+    accion: int | None = None, connection: sqlite3.Connection = Depends(get_connection)
+) -> Response:
+    """Borra el historial de una acción o de todas."""
+    ejecucion_service.vaciar(connection, accion)
     return Response(status_code=204)

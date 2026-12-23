@@ -15,6 +15,15 @@ MAXIMO_TERMINALES = 6
 """El mismo límite que las pestañas de la app."""
 
 
+def nuevo_id() -> str:
+    """Devuelve un identificador para otra sesión, si cabe."""
+    if len(tmux_repository.listar()) >= MAXIMO_TERMINALES:
+        raise TerminalError(
+            "demasiadas_terminales", f"Ya hay {MAXIMO_TERMINALES} terminales abiertas en el PC"
+        )
+    return secrets.token_hex(4)
+
+
 def crear(datos: NuevaTerminal) -> dict:
     """Abre una sesión, con su comando inicial y su ventana en el PC si se piden.
 
@@ -22,11 +31,7 @@ def crear(datos: NuevaTerminal) -> dict:
         El `id` de la sesión y `ventana`: si se ha lanzado la ventana. Que no se pueda abrir no
         impide usar la terminal desde el móvil.
     """
-    if len(tmux_repository.listar()) >= MAXIMO_TERMINALES:
-        raise TerminalError(
-            "demasiadas_terminales", f"Ya hay {MAXIMO_TERMINALES} terminales abiertas en el PC"
-        )
-    terminal_id = secrets.token_hex(4)
+    terminal_id = nuevo_id()
     tmux_repository.crear(terminal_id)
     if datos.comando is not None:
         tmux_repository.escribir_comando(terminal_id, datos.comando)
