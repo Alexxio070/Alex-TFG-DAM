@@ -35,7 +35,7 @@ Xiaomi Redmi 13C (Android 15) con el APK de *release*, hechas por el autor.
 | Comando largo: cerrar la app, esperar y volver | Bien | Bien |
 | Modo avión 20 s con dos pestañas | Bien | — |
 | Ventana en el PC, escribiendo desde los dos lados | Bien, tras quitar los puntos del relleno | — |
-| `btop` | Arranca, pero no cabe con sus cuatro paneles (`03-problemas-y-soluciones.md` §9) | — |
+| `btop` | Arranca; para que quepa hay que configurarlo con menos paneles (`03-problemas-y-soluciones.md` §9) | — |
 
 ## 4. Sin probar
 
@@ -44,4 +44,3 @@ Xiaomi Redmi 13C (Android 15) con el APK de *release*, hechas por el autor.
 - La ventana del PC con Konsole, Alacritty, foot y GNOME Terminal.
 - tmux 3.2, la versión mínima según su registro de cambios.
 - La latencia al abrir una terminal desde el móvil, en red local y por relé: no se ha medido.
-- `btop` en el móvil con menos paneles.

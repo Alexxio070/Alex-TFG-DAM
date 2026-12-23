@@ -71,7 +71,7 @@ Los problemas de la terminal remota, todos del 23/12/2026. Los tres primeros se 
 | CPU y procesos | 60×30 |
 | Los cuatro | 80×24; no en 60×40 |
 
-**Cómo usarlo:** con una configuración aparte que muestre menos paneles, el teclado oculto y una letra más pequeña. Esa configuración no se ha probado en el móvil.
+**Solución:** se da por resuelto (23/12/2026), porque es un ajuste de `btop` y no de Sysmote: una configuración aparte que muestre menos paneles, con el teclado oculto y una letra más pequeña. Los tamaños se comprobaron en el PC, no en el móvil.
 
 ```bash
 echo 'shown_boxes = "proc"' > ~/.config/btop/movil.conf

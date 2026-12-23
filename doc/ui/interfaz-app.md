@@ -233,5 +233,4 @@ Todos se registran en `main.dart`; para conectar el agente real basta con escrib
 Lista completa y actualizada en [`../documentos-generales-del-proyecto/04-plan-de-fases.md`](../documentos-generales-del-proyecto/04-plan-de-fases.md), sección «Pendientes de cada fase» (dentro de «Sueltas y cierres»). El más relevante para esta interfaz:
 
 - Terminal: comprobar en el móvil que el teclado en pantalla no pierde pulsaciones durante el retraso de creación de la sesión (intentado el 19/10/2026, sin acceso visual al emulador en esa sesión).
-- Terminal: los programas que exigen un tamaño mínimo pueden no caber en el móvil. `btop` 1.4.8 pide 80×24 con sus cuatro paneles; solo con el de procesos arranca en 46×30.
 - Conexión por USB con `adb reverse`: sin probar. El 19/11/2026 se probaron en un Xiaomi Redmi 13C (Android 15) el registro, el login y las métricas por red local (HTTPS con la huella fijada) y el login completo por iroh con datos móviles.

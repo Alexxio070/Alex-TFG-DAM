@@ -185,7 +185,7 @@ Detalle técnico: `01` §8 (Despliegue) y `02` §7.
 **Objetivos, terminal** (hecha el 23/12/2026; lo que falta por probar está en «Pendientes de cada fase»)**:**
 - Agente: sesiones de terminal sobre tmux (crear, listar, cerrar), WebSocket que engancha la sesión y recupera el historial. La ventana en la terminal gráfica del PC es opcional: un interruptor en Ajustes, desactivado por defecto, la abre o no.
 - App: xterm.dart conectado al WebSocket y reenganche al volver a abrir la app; cada pestaña se engancha a su propia sesión de tmux.
-- Pruebas con Zsh y programas a pantalla completa, por red local y por iroh. `vim` funciona; `btop` arranca, pero con todos sus paneles pide 80×24 y no cabe en el móvil.
+- Pruebas con Zsh y programas a pantalla completa, por red local y por iroh. `vim` funciona; `btop` necesita una configuración con menos paneles, porque con todos pide 80×24 (`doc/terminal/03-problemas-y-soluciones.md` §9).
 - Pruebas de persistencia: un comando largo sigue tras cerrar la app y cortar la red, y se recupera al volver.
 
 **Objetivos, acciones rápidas:**
