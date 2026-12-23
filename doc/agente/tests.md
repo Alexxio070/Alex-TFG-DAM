@@ -1,6 +1,6 @@
 # Tests del agente
 
-Documentación de los tests de [`agent/tests/`](../../agent/tests/): qué prueba cada archivo y para qué sirve. Hay 265 tests (252 del agente y 13 del túnel iroh), todos automáticos; ninguno requiere pasos manuales.
+Documentación de los tests de [`agent/tests/`](../../agent/tests/): qué prueba cada archivo y para qué sirve. Hay 268 tests (255 del agente y 13 del túnel iroh), todos automáticos; ninguno requiere pasos manuales.
 
 ```bash
 cd agent && .venv/bin/pytest -q
@@ -37,7 +37,7 @@ cd agent && .venv/bin/pytest -q
 | [`test_acciones.py`](../../agent/tests/test_acciones.py) | 14 | Grupos, acciones y orden de la cuadrícula | Integración |
 | [`test_ejecuciones.py`](../../agent/tests/test_ejecuciones.py) | 13 | Ejecutar acciones y su historial | Integración (tmux real) |
 | [`test_exportacion.py`](../../agent/tests/test_exportacion.py) | 5 | Exportar los datos y la estructura de la base de datos | Unitario (SQLite) |
-| [`test_tui_historial.py`](../../agent/tests/test_tui_historial.py) | 4 | Las secciones Historial y Base de datos de la TUI | Interfaz (arnés de Textual) |
+| [`test_tui_historial.py`](../../agent/tests/test_tui_historial.py) | 7 | Las secciones Historial y Base de datos de la TUI | Interfaz (arnés de Textual) |
 
 ## `test_metrics.py`: endpoint `GET /metrics`
 
@@ -308,5 +308,8 @@ Usa un tmux real, como `test_terminal.py`, y espera a que cada comando termine d
 |---|---|---|
 | Orden y formato | Lo más reciente primero; un comando con corchetes o varias líneas se ve entero | Comandos interpretados como formato de Textual |
 | Actualización | Una ejecución nueva aparece sin salir de la sección | Una tabla congelada |
+| Tablas | Salen todas las del esquema, con sus datos al día al volver a entrar y los textos largos recortados | Una sección que dice que no hay tablas |
+| Límite | Solo se leen las últimas filas; el total es el real | Una pantalla lenta con mucho historial |
+| Datos que dan acceso | Los tres hashes y el identificador de una solicitud de login no se ven | Enseñar un secreto al mostrar la pantalla |
 | Exportar | Los dos botones crean sus archivos y dicen dónde | Botones que no hacen nada |
 | Fallo al escribir | Avisa del error | Que la TUI se cierre |

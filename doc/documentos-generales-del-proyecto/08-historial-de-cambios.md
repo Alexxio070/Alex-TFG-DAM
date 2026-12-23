@@ -858,10 +858,10 @@ Correcciones aplicadas tras revisar todos los documentos frente al código:
 - **Afecta a:** `01` (§3, §6), `02` §2.4 y §2.5, `03`, `04`, `06`, `07` (§3.10 y §3.12), `09`, `doc/terminal/`, `doc/agente/`, `doc/ui/`, `doc/iroh/`, los README y esta entrada. Código: `agent/sysmote/` (`api/acciones.py`, `services/`, `repositories/`, `fin_accion.py`) y `App-movil/lib/` (`data/` y `features/home/`).
 - **Estado:** aplicado en la rama `feature/acciones-rapidas`. Probado en un móvil físico, por red local y por iroh con datos móviles (24/12/2026).
 
-### 23/12/2026 — Historial y exportaciones en la TUI
+### 23/12/2026 — Historial y base de datos en la TUI
 
-- **Qué era:** la sección Historial estaba vacía y los botones «Exportar datos» y «Exportar estructura», deshabilitados.
-- **Qué es ahora:** el historial muestra las ejecuciones de las acciones rápidas y los dos botones dejan sus archivos en el escritorio. De los datos se excluyen también `solicitud_login` y `codigo_registro`, que no existían cuando se diseñó la exportación.
+- **Qué era:** la sección Historial estaba vacía, «Base de datos» no mostraba ninguna tabla y los botones «Exportar datos» y «Exportar estructura», deshabilitados.
+- **Qué es ahora:** el historial muestra las ejecuciones de las acciones rápidas, «Base de datos» enseña todas las tablas con sus columnas y sus últimas filas (sin los datos que dan acceso) y los dos botones dejan sus archivos en el escritorio. De los datos se excluyen también `solicitud_login` y `codigo_registro`, que no existían cuando se diseñó la exportación.
 - **Por qué:** estaba previsto para la fase 5. Las dos tablas añadidas a la exclusión son de seguridad y no sirven fuera del agente.
-- **Afecta a:** `01` §6.3, `doc/agente/` y esta entrada. Código: `agent/sysmote/` (`services/exportacion_service.py`, `repositories/esquema_repository.py` y la TUI).
-- **Estado:** aplicado en la rama `feature/acciones-rapidas`. El navegador de tablas de «Base de datos» sigue sin hacerse.
+- **Afecta a:** `01` §6.3, `doc/agente/` y esta entrada. Código: `agent/sysmote/` (`services/exportacion_service.py`, `services/tablas_service.py`, `repositories/esquema_repository.py` y la TUI).
+- **Estado:** aplicado en la rama `feature/acciones-rapidas`.

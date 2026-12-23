@@ -59,7 +59,7 @@ La pantalla de Notas muestra hoy datos de ejemplo: todavía no está conectada a
 
 </div>
 
-La TUI tiene la estructura completa. Funcionan Emparejamiento (Dispositivo, Seguridad y Servicio), Historial y las exportaciones de Base de datos; faltan el navegador de tablas y Notas.
+La TUI tiene la estructura completa. Funcionan Emparejamiento (Dispositivo, Seguridad y Servicio), Historial y Base de datos (ver las tablas y exportarlas); falta Notas.
 
 ## Funciones
 

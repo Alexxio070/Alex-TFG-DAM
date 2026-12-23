@@ -61,7 +61,7 @@ The Notes screen currently shows sample data: it is not connected to the agent y
 
 </div>
 
-The TUI has its complete structure. Pairing (Device, Security and Service), History and the Database exports work; the table browser and Notes are still missing.
+The TUI has its complete structure. Pairing (Device, Security and Service), History and Database (browsing and exporting the tables) work; Notes is still missing.
 
 ## Features
 

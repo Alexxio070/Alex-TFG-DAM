@@ -325,7 +325,6 @@ Lo que no entra estrictamente en ninguna fase (pulidos, auditorías, pruebas pen
 | Fase 5 (Terminal) | Probar la ventana del PC con otras terminales gráficas: solo se ha probado kitty |
 | Fase 5 (Terminal) | Medir desde el móvil lo que tarda en abrirse una terminal, en red local y por relé |
 | Fase 5 (Terminal) | Comprobar en el móvil que el teclado no pierde letras mientras se abre una terminal |
-| Fase 5 (Acciones rápidas) | Sección «Base de datos» de la TUI: falta el navegador de tablas; hoy solo exporta |
 | Agente (general) | Documentar la API, el esquema, la seguridad y la instalación en `doc/agente/` |
 
 ---
