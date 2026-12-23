@@ -1,6 +1,6 @@
 # Tests del agente
 
-Documentación de los tests de [`agent/tests/`](../../agent/tests/): qué prueba cada archivo y para qué sirve. Hay 207 tests (195 del agente y 12 del túnel iroh), todos automáticos; ninguno requiere pasos manuales.
+Documentación de los tests de [`agent/tests/`](../../agent/tests/): qué prueba cada archivo y para qué sirve. Hay 208 tests (195 del agente y 13 del túnel iroh), todos automáticos; ninguno requiere pasos manuales.
 
 ```bash
 cd agent && .venv/bin/pytest -q
@@ -17,7 +17,7 @@ cd agent && .venv/bin/pytest -q
 | [`test_metrics.py`](../../agent/tests/test_metrics.py) | 1 | El endpoint `GET /metrics` completo (con el login saltado) | Integración |
 | [`test_metrics_repository.py`](../../agent/tests/test_metrics_repository.py) | 6 | El repositorio de métricas, con `psutil` simulado | Unitario |
 | [`test_tui.py`](../../agent/tests/test_tui.py) | 6 | La navegación de la TUI `sysmote`, sin terminal real | Interfaz (arnés de Textual) |
-| [`test_iroh_tunnel.py`](../../agent/tests/test_iroh_tunnel.py) | 9 | El túnel iroh del agente (`sysmote/iroh_tunnel.py`) | Integración |
+| [`test_iroh_tunnel.py`](../../agent/tests/test_iroh_tunnel.py) | 10 | El túnel iroh del agente (`sysmote/iroh_tunnel.py`) | Integración |
 | [`test_iroh_secret_key.py`](../../agent/tests/test_iroh_secret_key.py) | 3 | La clave secreta del túnel, que fija el identificador iroh | Unitario |
 | [`test_database.py`](../../agent/tests/test_database.py) | 3 | La conexión a SQLite: permisos, claves foráneas y cuenta única | Unitario |
 | [`test_migraciones.py`](../../agent/tests/test_migraciones.py) | 10 | La versión del esquema y las migraciones de las bases de datos que ya existen | Unitario (SQLite) |
@@ -82,6 +82,7 @@ Túnel real sobre QUIC: cliente y servidor iroh viven en el mismo proceso y se c
 | `test_tunnel_resets_a_stream_that_stays_idle` | Un flujo sin datos más allá del límite de inactividad se resetea | Que un cliente pueda mantener flujos parados para siempre |
 | `test_tunnel_keeps_a_stream_that_keeps_moving_data` | Un flujo que sigue moviendo datos, aunque tarde más que el límite de inactividad en total, no se corta | Que el límite de inactividad corte respuestas lentas pero vivas |
 | `test_tunnel_keeps_serving_after_an_unexpected_error` (2 casos: al esperar y al aceptar) | Si falla de forma inesperada `accept_next` o el saludo de una conexión, el túnel lo registra y sigue sirviendo | Que un error puntual deje el túnel muerto |
+| `test_tunnel_logs_who_failed_to_connect_and_why` | Si un cliente falla al conectar (aquí, por pedir otro protocolo), el registro dice su dirección y el error de iroh, y el túnel sigue sirviendo | Un registro que no permite saber quién falla ni por qué |
 
 Desde la fase 3, las peticiones de estos tests piden `/estado` (ruta pública) y no `/metrics`, que exige sesión.
 

@@ -77,7 +77,7 @@ The TUI has its complete structure. Pairing (Device, Security and Service) alrea
 
 ## Current status
 
-November 2026. The app and the agent now have a login: the account is created with a one-time code given by the TUI, and the PC's real metrics only show with a session open, both over the local network (with HTTPS) and from another network through iroh. Both paths have been tested with the login on a physical phone. The rest of the screens have the final interface with sample data. The agent is installed with `pipx` and can keep running as a user service (see below); the service has not been tested on a clean machine yet.
+December 2026. The app and the agent now have a login: the account is created with a one-time code given by the TUI, and the PC's real metrics only show with a session open, both over the local network (with HTTPS) and from another network through iroh. Both paths have been tested with the login on a physical phone. The rest of the screens have the final interface with sample data. The agent is installed with `pipx` and can keep running as a user service (see below); the service has not been tested on a clean machine yet.
 
 > [!IMPORTANT]
 > The APK in the `v0.1-beta` release **predates the login** and does not work with the current agent. Until a new one is published, build the app from the source code (see below).
@@ -88,7 +88,7 @@ November 2026. The app and the agent now have a login: the account is created wi
 - [x] Agent with real metrics and TUI
 - [x] Remote access through iroh
 - [x] Login, secure pairing and encryption (TLS)
-- [ ] Agent installation as a system service
+- [x] Agent installation as a user service
 - [ ] Real remote terminal and quick actions
 - [ ] Notifications and alert rules
 - [ ] Processes

@@ -223,11 +223,17 @@ async def _serve(endpoint: iroh.Endpoint, local_port: int, limits: Limits = Limi
             continue
         if incoming is None:
             break
+        origin = None
         try:
+            origin = await incoming.remote_addr()
             connection = await (await incoming.accept()).connect()
-        except iroh.IrohError:
+        except iroh.IrohError as error:
             # Un fallo en el saludo de una conexión no debe tumbar el túnel.
-            logger.warning("Fallo al aceptar una conexión entrante; se sigue escuchando")
+            logger.warning(
+                "Fallo al aceptar una conexión de %s (%s); se sigue escuchando",
+                origin,
+                error.message(),
+            )
             continue
         except Exception:
             logger.exception("Error inesperado al aceptar una conexión; se sigue escuchando")

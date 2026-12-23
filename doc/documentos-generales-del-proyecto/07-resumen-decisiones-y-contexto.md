@@ -114,7 +114,7 @@ Con su fecha límite para resolverlas. Cuando una se cierre, se pasa a la secci�
 - **Marca de emparejada:** solo la borran un cambio real de dirección, huella o identificador iroh, y desemparejar. Cambiar entre Local e iroh no la borra.
 - **Arranque:** la comprobación empieza por el token guardado; si el agente lo acepta, se entra sin pasar por la bienvenida. Sin emparejar no se avisa de nada al arrancar: el aviso gris sale tras guardar la hoja de conexión.
 - **Avisos de sesión (27/11/2026, PR 24):** los dos son un popup nativo con «Aceptar»: «Tu sesión ha caducado. Inicia sesión de nuevo.» con `sesion_caducada`, y «Tu sesión ya no es válida. Inicia sesión de nuevo.» con `no_autenticado` (por ejemplo, un token revocado desde la TUI). Se decidió dar más información al usuario final, y el desvío que había respecto al diseño quedó cerrado. No avisan sin token guardado, con `desemparejado` ni con un login fallido, y cada uno sale una sola vez. «Cerrar sesión» y «Desemparejar» con un token que el agente ya no reconoce olvidan igualmente la sesión local.
-- **Sin probar de punta a punta:** `sesion_caducada` solo con dobles de prueba, hasta que el agente la envíe (rama `feature/caducidad-sesion`); la corrección de las conexiones paradas solo con un uvicorn de prueba.
+- **Sin probar de punta a punta:** `sesion_caducada` solo con dobles de prueba, aunque el agente ya la envía (PR 25); la corrección de las conexiones paradas solo con un uvicorn de prueba.
 
 ### 3.10 Plan de fases: terminal y acciones rápidas, y la energía fuera (27/11/2026)
 
@@ -124,6 +124,14 @@ Con su fecha límite para resolverlas. Cuando una se cierre, se pasa a la secci�
 - **Notificar al terminar.** Es una opción global de Ajustes, «Enviar notificación cuando un comando termine», no una casilla por acción. Se guarda desde la fase 5 y empieza a funcionar en la fase 6, cuando existe el sistema de notificaciones. Queda por fijar si solo cubre las acciones rápidas o también los comandos de la terminal.
 - **Ventana en el PC, opcional.** Abrir una ventana en el PC por cada sesión no compensa; se decide con una casilla en la sección Terminal de la app. Valor por defecto por confirmar.
 - **El control de energía queda fuera del proyecto** (apagar, reiniciar, suspender, hibernar, bloquear). Motivos: una vez apagado el PC no se puede volver a encender desde el móvil (Wake-on-LAN descartado); sin sesión activa polkit puede denegarlo y exigiría una regla manual con sudo; hibernar suele no estar configurado. Solo hay un aviso al crear o ejecutar una acción rápida que apague o reinicie el PC. Pasa a `06`.
+
+### 3.11 Servicio del agente (fase 4, 23/12/2026)
+
+- **Un solo juego de servidores.** Los puertos son fijos, así que la TUI no arranca los suyos si ya hay un agente en marcha, y los para antes de instalar el servicio.
+- **`sysmote serve` para systemd.** Es el mismo agente sin la TUI. Si no puede abrir sus puertos termina con error, y systemd lo reintenta a los 5 segundos. El túnel iroh se reinicia solo si falla.
+- **Linger opcional, con un interruptor.** Afecta a todos los servicios del usuario, por eso no se activa al instalar.
+- **«Quitar servicio» no avisa a la app.** Se recomienda desemparejar antes desde ella.
+- **Fase cerrada con pruebas pendientes.** La instalación en un equipo limpio no se puede hacer por falta de equipo; las otras tres pruebas están en `04` (fase 4).
 
 ---
 

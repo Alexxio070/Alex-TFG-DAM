@@ -84,6 +84,8 @@ Este documento recoge, por orden cronológico, las cosas que **originalmente era
 | 27/11/2026 | Plan / Documentación | Fases renumeradas en orden de ejecución, terminal y acciones rápidas fusionadas en la fase 5, y control de energía fuera del proyecto | Aplicado en la documentación; quedan por actualizar `01` (Módulos C y E), `02` y `03` |
 | 27/11/2026 | Plan / Documentación | Las ramas por función ya no se borran al fusionar; se restauran las ya borradas desde sus PR | Aplicado |
 | 27/11/2026 | Plan / Documentación | Categorías de rama reducidas a vistas parciales, funciones, documentación y reestructuración | Aplicado |
+| 23/12/2026 | Agente / Plan | Fase 4 (instalación y servicio) cerrada con tres pruebas pendientes; «Quitar servicio» no avisa a la app | Aplicado en código y en la documentación; pruebas pendientes en `04` |
+| 23/12/2026 | Agente | El registro del túnel iroh dice quién falla al conectar y por qué | Aplicado en código y en la documentación |
 
 ---
 
@@ -795,4 +797,19 @@ Correcciones aplicadas tras revisar todos los documentos frente al código:
 - **Por qué:** menos categorías, más fáciles de recordar y de leer en la lista de ramas.
 - **Qué no se hace:** las ramas ya creadas con `fix/`, `chore/` o `build/` no se renombran, porque su nombre aparece en los mensajes de fusión de `main` y renombrarlas rompería esa correspondencia.
 - **Afecta a:** `07` §7 y esta entrada.
+- **Estado:** aplicado.
+
+### 23/12/2026 — Fase 4 cerrada con pruebas pendientes
+
+- **Qué era:** el agente solo funcionaba con la TUI abierta. El plan pedía probar la instalación en un equipo limpio para cerrar la fase, y que «Quitar servicio» avisara a la app si estaba conectada.
+- **Qué es ahora:** el agente puede quedarse en marcha como servicio de usuario de systemd, que se instala, se quita y se consulta desde la TUI. «Quitar servicio» no avisa a la app: el diálogo recomienda desemparejar antes desde ella. La fase se cierra sin la prueba en un equipo limpio y con otras tres pendientes: abrir la TUI con el servicio en marcha, reiniciar el PC sin y con *linger*, y quitar el servicio.
+- **Por qué:** el autor no dispone de un equipo limpio, y las otras tres pruebas se harán más adelante. Lo probado (servicio sin la TUI, iroh, red local y reinicio tras un fallo) basta para empezar la fase 5.
+- **Afecta a:** `01` §8, `04`, `07` (§3.9 y §3.11), `doc/agente/`, `doc/iroh/`, los README y esta entrada. Código: `agent/sysmote/` (`cli.py`, `server.py`, `services/servicio_service.py` y la TUI).
+- **Estado:** aplicado (PR 29). Pruebas pendientes en `04`, fase 4. Por revisar: `contrato-api-fase3.md` aún describe el aviso a la app al quitar el servicio.
+
+### 23/12/2026 — El registro del túnel iroh identifica las conexiones fallidas
+
+- **Qué era:** cuando una conexión entrante fallaba, el registro solo decía «Fallo al aceptar una conexión entrante». Con el servicio instalado el aviso se repetía y no había forma de saber de dónde venía.
+- **Qué es ahora:** el aviso incluye la dirección de origen y el error de iroh. Los tres primeros avisos con detalle venían de `aps1-1.relay.n0.iroh.link`, uno de los relés públicos de iroh, y no del móvil. Que sea tráfico propio de la red de iroh es una deducción; la causa exacta no se ha comprobado.
+- **Afecta a:** `agent/sysmote/iroh_tunnel.py`, su test, `doc/agente/tests.md` y esta entrada.
 - **Estado:** aplicado.
