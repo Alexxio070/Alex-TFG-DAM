@@ -57,3 +57,34 @@ CREATE TABLE IF NOT EXISTS codigo_registro (
     caduca_en TEXT NOT NULL,
     usado INTEGER NOT NULL DEFAULT 0
 );
+
+-- `usuario_id` relaciona las acciones con la cuenta; como solo hay una, las consultas no lo filtran.
+-- `orden` es la posición en la cuadrícula: los grupos y las acciones sin grupo comparten la misma
+-- secuencia, y las acciones de un grupo llevan la suya.
+CREATE TABLE IF NOT EXISTS grupo (
+    id INTEGER PRIMARY KEY,
+    usuario_id INTEGER NOT NULL REFERENCES usuario(id),
+    nombre TEXT NOT NULL COLLATE NOCASE,
+    color INTEGER NOT NULL,
+    orden INTEGER NOT NULL,
+    creado_en TEXT NOT NULL,
+    UNIQUE (usuario_id, nombre)
+);
+
+CREATE TABLE IF NOT EXISTS accion_rapida (
+    id INTEGER PRIMARY KEY,
+    usuario_id INTEGER NOT NULL REFERENCES usuario(id),
+    grupo_id INTEGER REFERENCES grupo(id) ON DELETE CASCADE,
+    nombre TEXT NOT NULL COLLATE NOCASE,
+    comando TEXT NOT NULL,
+    icono TEXT NOT NULL,
+    confirmar INTEGER NOT NULL,
+    orden INTEGER NOT NULL,
+    creado_en TEXT NOT NULL,
+    actualizado_en TEXT NOT NULL
+);
+
+-- El nombre no se repite dentro de un grupo. SQLite considera distintos todos los NULL, así que
+-- las acciones sin grupo se comparan como si estuvieran en el grupo 0.
+CREATE UNIQUE INDEX IF NOT EXISTS accion_nombre_unico
+    ON accion_rapida (usuario_id, COALESCE(grupo_id, 0), nombre);
