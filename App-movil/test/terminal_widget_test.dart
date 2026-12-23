@@ -247,4 +247,20 @@ void main() {
     expect(tabs.tabs.contains(tab3), isFalse);
     expect(tabs.tabs, hasLength(1));
   });
+
+  testWidgets('la terminal de una macro lleva su nombre y avisa al terminar', (tester) async {
+    repo.sessions.addAll(['otra', 'macro']);
+    await openSection(tester, 'Terminal', root: app(terminalRepository: repo));
+
+    await tabsOf(tester).openMacro('macro', 'Copia');
+    await pumpFor(tester, 300);
+    expect(tabsOf(tester).tabs, hasLength(2));
+    expect(find.text('Copia'), findsOneWidget);
+
+    repo.links.last.end(TerminalClosedException());
+    await pumpFor(tester, 300);
+    expect(tabsOf(tester).tabs, hasLength(1));
+    expect(find.text('«Copia» ha terminado'), findsOneWidget);
+    await pumpFor(tester, 4000);
+  });
 }

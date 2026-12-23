@@ -3,6 +3,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/theme/app_tokens.dart';
+import '../../core/widgets/app_button.dart';
 import '../../core/widgets/app_fab.dart';
 import '../../core/widgets/app_toast.dart';
 import '../../data/models/home_item.dart';
@@ -15,8 +17,21 @@ import 'widgets/macro_grid.dart';
 import 'widgets/new_macro_dialog.dart';
 
 /// Conecta la cuadrícula con [HomeViewModel] y abre los diálogos de Inicio.
-class HomeView extends StatelessWidget {
+class HomeView extends StatefulWidget {
   const HomeView({super.key});
+
+  @override
+  State<HomeView> createState() => _HomeViewState();
+}
+
+class _HomeViewState extends State<HomeView> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) context.read<HomeViewModel>().load();
+    });
+  }
 
   void _handleDelete(BuildContext context, HomeViewModel vm, String id) {
     final item = vm.items.where((i) => i.id == id).firstOrNull;
@@ -37,6 +52,12 @@ class HomeView extends StatelessWidget {
     final vm = context.watch<HomeViewModel>();
     final toast = vm.toast;
     final bottomInset = MediaQuery.paddingOf(context).bottom;
+    if (!vm.loaded) {
+      return switch (vm.loadError) {
+        null => const Center(child: CircularProgressIndicator()),
+        final error => _LoadError(error, onRetry: vm.load),
+      };
+    }
     return Stack(
       children: [
         Positioned.fill(
@@ -53,6 +74,7 @@ class HomeView extends StatelessWidget {
             onDraggingChanged: vm.setDragging,
           ),
         ),
+        if (vm.items.isEmpty) const _EmptyGrid(),
         if (!vm.dragging)
           Positioned(
             right: 20,
@@ -70,6 +92,54 @@ class HomeView extends StatelessWidget {
             child: AppToast(text: toast.title, subtitle: toast.command),
           ),
       ],
+    );
+  }
+}
+
+class _EmptyGrid extends StatelessWidget {
+  const _EmptyGrid();
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 32),
+        child: Text(
+          'Pulsa «+» para guardar un comando y ejecutarlo en tu PC con un toque',
+          textAlign: TextAlign.center,
+          style: TextStyle(fontSize: 15, height: 1.45, color: context.tokens.muted2),
+        ),
+      ),
+    );
+  }
+}
+
+class _LoadError extends StatelessWidget {
+  const _LoadError(this.message, {required this.onRetry});
+
+  final String message;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 16,
+          children: [
+            Text(
+              message,
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 15, height: 1.45, color: t.ink),
+            ),
+            AppButton(label: 'Reintentar', fill: t.accent, onPressed: onRetry),
+          ],
+        ),
+      ),
     );
   }
 }

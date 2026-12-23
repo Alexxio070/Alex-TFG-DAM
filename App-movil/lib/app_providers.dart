@@ -26,7 +26,7 @@ import 'features/terminal/terminal_tabs_viewmodel.dart';
 List<SingleChildWidget> buildProviders({
   required AuthRepository Function(BuildContext) authRepositoryBuilder,
   required TokenStorage tokenStorage,
-  required MacroRepository macroRepository,
+  required MacroRepository Function(BuildContext) macroRepositoryBuilder,
   required NotesRepository notesRepository,
   required TerminalRepository Function(BuildContext) terminalRepositoryBuilder,
   required SettingsRepository settingsRepository,
@@ -34,7 +34,6 @@ List<SingleChildWidget> buildProviders({
 }) {
   return [
     Provider<TokenStorage>(create: (_) => tokenStorage),
-    Provider<MacroRepository>(create: (_) => macroRepository),
     Provider<NotesRepository>(create: (_) => notesRepository),
     Provider<SettingsRepository>(create: (_) => settingsRepository),
     ChangeNotifierProvider(
@@ -60,8 +59,18 @@ List<SingleChildWidget> buildProviders({
     ),
     Provider<MetricsRepository>(create: metricsRepositoryBuilder),
     Provider<TerminalRepository>(create: terminalRepositoryBuilder),
+    Provider<MacroRepository>(create: macroRepositoryBuilder),
     ChangeNotifierProvider(create: (context) => ShellViewModel(context.read<AuthViewModel>())),
-    ChangeNotifierProvider(create: (context) => HomeViewModel(context.read<MacroRepository>())),
+    ChangeNotifierProvider(
+      create: (context) {
+        final settings = context.read<SettingsViewModel>();
+        return HomeViewModel(
+          context.read<MacroRepository>(),
+          context.read<AuthViewModel>(),
+          openWindow: () => settings.termWindow,
+        );
+      },
+    ),
     ChangeNotifierProvider(
       create: (context) =>
           MetricsViewModel(context.read<MetricsRepository>(), context.read<AuthViewModel>()),

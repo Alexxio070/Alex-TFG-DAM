@@ -8,10 +8,10 @@ import 'package:provider/provider.dart';
 import 'app.dart';
 import 'app_providers.dart';
 import 'data/agent_api.dart';
+import 'data/agent_macro_repository.dart';
 import 'data/agent_terminal_repository.dart';
 import 'data/connection_mode_auth_repository.dart';
 import 'data/connection_mode_metrics_repository.dart';
-import 'data/fake/fake_macro_repository.dart';
 import 'data/fake/fake_notes_repository.dart';
 import 'data/http/http_agent_api.dart';
 import 'data/http/http_auth_repository.dart';
@@ -31,12 +31,12 @@ Future<void> main() async {
   final settingsRepository = SharedPreferencesSettingsRepository();
   final tokenStorage = SecureTokenStorage();
 
-  // Una sola conexión iroh compartida por Autenticación, Métricas y Terminal.
+  // Una sola conexión iroh compartida por todos los repositorios.
   IrohConnection? irohConnection;
   IrohConnection connectionFor(SettingsViewModel settings) =>
       irohConnection ??= IrohConnection(() => settings.irohId);
 
-  // Terminal comparte también los clientes de cada modo de conexión.
+  // Inicio y Terminal, por la conexión elegida en Ajustes.
   AgentApi Function() apiFor(BuildContext context) {
     final settings = context.read<SettingsViewModel>();
     final auth = context.read<AuthViewModel>();
@@ -65,7 +65,7 @@ Future<void> main() async {
           );
         },
         tokenStorage: tokenStorage,
-        macroRepository: FakeMacroRepository(),
+        macroRepositoryBuilder: (context) => AgentMacroRepository(apiFor(context)),
         notesRepository: FakeNotesRepository(),
         terminalRepositoryBuilder: (context) => AgentTerminalRepository(apiFor(context)),
         settingsRepository: settingsRepository,
