@@ -39,7 +39,7 @@ class TerminalTabsBar extends StatelessWidget {
                   onClose: () => showConfirmCard(
                     context,
                     title: '¿Cerrar esta pestaña?',
-                    body: 'Se cerrará la sesión de terminal y la ventana del PC, aunque haya algo en marcha.',
+                    body: 'Se cerrará la terminal en el PC, y su ventana si la tiene, aunque haya algo en marcha.',
                     confirmLabel: 'Cerrar',
                     semanticsLabel: 'Cerrar pestaña',
                     onConfirm: () => vm.closeTab(tab),
