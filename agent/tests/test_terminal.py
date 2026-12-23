@@ -117,7 +117,8 @@ def test_desconectar_no_cierra_y_al_volver_no_falta_ni_se_repite_nada(client):
         ws.send_text(TAMANO)
         recibido = _leer_hasta(ws, "FIN-3000")
 
-    numeros = [int(n) for n in re.findall(r"^L(\d+)\.", recibido, re.MULTILINE)]
+    # La primera línea en vivo puede ir justo detrás de la secuencia que coloca el cursor.
+    numeros = [int(n) for n in re.findall(r"(?:^|H)L(\d+)\.", recibido, re.MULTILINE)]
     assert numeros == list(range(3000))
 
 
