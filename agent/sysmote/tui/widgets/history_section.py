@@ -6,7 +6,7 @@ from textual.containers import Container
 from textual.widgets import DataTable
 
 from sysmote.services import ejecucion_service
-from sysmote.tui.widgets.formato import fecha_local
+from sysmote.tui.widgets.formato import fecha_local, una_linea
 
 POLL_SEGUNDOS = 1
 
@@ -38,5 +38,5 @@ class HistorySection(Container):
         tabla.clear()
         for ejecucion in ejecuciones:
             # Con Text, los corchetes de un comando no se interpretan como formato.
-            comando = Text(" ⏎ ".join(ejecucion.comando.splitlines()))
+            comando = Text(una_linea(ejecucion.comando))
             tabla.add_row(fecha_local(ejecucion.inicio), "MACRO", comando)

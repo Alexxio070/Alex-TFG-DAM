@@ -1,11 +1,11 @@
 """Secciones Historial y Base de datos de la TUI."""
 
 import pytest
-from textual.widgets import DataTable
+from textual.widgets import DataTable, Static
 
 from sysmote.models.accion import DatosAccion
-from sysmote.repositories import ejecucion_repository, usuario_repository
-from sysmote.services import cuadricula_service
+from sysmote.repositories import ejecucion_repository, esquema_repository, usuario_repository
+from sysmote.services import auth_service, cuadricula_service, tablas_service
 from sysmote.tui.app import SysmoteApp
 from sysmote.tui.widgets.formato import fecha_local
 from sysmote.tui.widgets.history_section import HistorySection
@@ -58,6 +58,62 @@ async def test_el_historial_se_actualiza_mientras_se_ve(ejecutar):
         ejecutar("ls")
         app.screen.query_one(HistorySection).refrescar()
         assert [fila[2] for fila in _filas(app)] == ["ls"]
+
+
+def _celdas(app) -> list[str]:
+    return [
+        str(celda)
+        for tabla in app.screen.query("#db-scroll DataTable").results(DataTable)
+        for n in range(tabla.row_count)
+        for celda in tabla.get_row_at(n)
+    ]
+
+
+async def test_se_ven_todas_las_tablas_con_sus_datos_al_dia(connection, ejecutar):
+    ejecutar("echo [bold]\n" + "x" * 100)
+    app = SysmoteApp()
+    async with app.run_test(size=SIZE) as pilot:
+        await pilot.click("#btn-database")
+        await pilot.pause()
+        nombres = [str(titulo.content) for titulo in app.screen.query(".db-name").results(Static)]
+        assert [n.split(" · ")[0] for n in nombres] == esquema_repository.tablas(connection)
+        assert "ejecucion · 1 fila" in nombres
+        assert any(c.startswith("echo [bold] ⏎ xxx") and c.endswith("…") for c in _celdas(app))
+
+        ejecutar("nuevo")
+        await pilot.click("#btn-history")
+        await pilot.click("#btn-database")
+        await pilot.pause()
+        assert "nuevo" in _celdas(app)
+        assert len(app.screen.query(".db-name")) == len(nombres)
+
+
+def test_solo_se_leen_las_ultimas_filas(connection, ejecutar, monkeypatch):
+    monkeypatch.setattr(tablas_service, "MAXIMO_FILAS", 2)
+    for comando in ("uno", "dos", "tres"):
+        ejecutar(comando)
+
+    ejecucion = next(t for t in tablas_service.listar(connection) if t["nombre"] == "ejecucion")
+
+    assert ejecucion["total"] == 3
+    assert [fila["comando"] for fila in ejecucion["filas"]] == ["tres", "dos"]
+
+
+def test_no_se_ven_los_datos_que_dan_acceso(connection):
+    codigo, _ = auth_service.abrir_registro(connection)
+    auth_service.registrar(connection, codigo, "alex", "Clave1", "Pixel 8")
+    auth_service.login(connection, "alex", "Clave1", "Otro", "test")
+
+    visto = {
+        (tabla["nombre"], columna): valor
+        for tabla in tablas_service.listar(connection)
+        for fila in tabla["filas"]
+        for columna, valor in fila.items()
+    }
+
+    assert visto["solicitud_login", "id"] == tablas_service.OCULTO
+    hashes = [valor for (_, columna), valor in visto.items() if columna.startswith("hash")]
+    assert hashes == [tablas_service.OCULTO] * 3
 
 
 async def test_los_botones_exportan_y_dicen_donde(connection, tmp_path):
