@@ -69,8 +69,20 @@ Tres subpestañas propias, que cambian el contenido del mismo marco sin volver a
 
 #### Servicio (fase 4)
 - Botones **Instalar servicio**, **Quitar servicio** y **Estado**: gestionan el servicio systemd
-  de usuario que ejecuta `sysmote serve`.
-- Deshabilitados hasta la fase 4.
+  de usuario (`~/.config/systemd/user/sysmote.service`, sin root ni sudo) que ejecuta
+  `sysmote serve`. Instalar solo está activo si no está instalado, y Quitar si lo está.
+- **Instalar servicio** para antes los servidores de la propia TUI, porque los puertos son fijos.
+  El servicio arranca al iniciar sesión y systemd lo reinicia a los 5 segundos si falla. La unidad
+  ejecuta el mismo comando con el que se abrió la TUI (el de `pipx` o el de un entorno virtual).
+- **Quitar servicio** pide confirmación. No borra la cuenta ni otros datos, y tampoco cambia el
+  *linger*. La app **no recibe ningún aviso**: el diálogo recomienda pulsar antes «Desemparejar» en
+  la app para que olvide el equipo.
+- **Estado**: si está instalado, su situación según systemd, si arranca solo y si el agente
+  responde.
+- Interruptor **Arrancar sin iniciar sesión** (*linger*, opcional): con él, el agente arranca al
+  encender el PC y sigue activo al cerrar la sesión. Afecta a todos los servicios del usuario.
+- Al instalar y en Estado se avisa si faltan `tmux` o una terminal gráfica. No impide instalar. La
+  lista de terminales que se buscan es provisional hasta la fase 5.
 
 ### Historial
 - Tabla con tres columnas: **Fecha y hora** (dd/mm/aaaa hh:mm:ss), **Origen** y **Comando**.
@@ -114,11 +126,14 @@ muestra "Sin tablas todavía.". Cuando se implemente:
   todos los archivos del agente están en `agent/sysmote/rutas.py`.
 - Consultas previstas para la sección Base de datos: `sqlite_master` para las tablas,
   `PRAGMA table_info` para las columnas y `SELECT * ... LIMIT 200` para las filas.
-- **El comando `sysmote` abre la TUI y arranca el agente** (hasta que exista el servicio de la
-  fase 4): HTTPS en `0.0.0.0:8443` para USB y LAN, HTTP en `127.0.0.1:8444` como puerto interno
-  y el túnel iroh que reenvía a ese puerto. Al salir de la TUI se paran. Si un servidor no
-  arranca (por ejemplo, un puerto ocupado) la TUI lo avisa con una notificación a los 2 segundos
-  y los demás siguen funcionando.
+- **El comando `sysmote` abre la TUI y arranca el agente**: HTTPS en `0.0.0.0:8443` para la LAN,
+  HTTP en `127.0.0.1:8444` como puerto interno y el túnel iroh que reenvía a ese puerto. Al salir
+  de la TUI se paran. Si un servidor no arranca (por ejemplo, un puerto ocupado) la TUI lo avisa
+  con una notificación a los 2 segundos y los demás siguen funcionando. Si el túnel iroh falla, se
+  reinicia solo a los 5 segundos.
+- **Si ya hay un agente en marcha** (el servicio, un `sysmote serve` u otra TUI), la TUI no arranca
+  otro: lo detecta al abrirse porque algo escucha en `127.0.0.1:8444`, lo avisa y Seguridad indica
+  que los servidores están fuera de esta TUI. Al salir no se paran.
 - La TUI y la API **solo se comunican por la base de datos SQLite**, cada una con su propia
   conexión: no hay socket entre ellas.
 - Los datos de Emparejamiento (dispositivo, QR, estado de los servidores) se refrescan cada
@@ -146,7 +161,8 @@ muestra "Sin tablas todavía.". Cuando se implemente:
 ## Pendiente (marcado con TODO en el código)
 
 - Exportar datos y Exportar estructura: deshabilitados hasta la fase 5.
-- Servicio: deshabilitado hasta la fase 4.
+- Quitar servicio: cuando exista el WebSocket (fase 5), el agente avisará a la app conectada antes
+  de pararse, para que olvide el equipo (`contrato-api-fase3.md`, «Desemparejar», fila 5).
 - El QR ya se muestra en la fase 3; el escáner en la app (que lo lee) llega con la fase 8, y hasta
   entonces la app introduce a mano dirección, huella, identificador iroh y código.
 - Historial y Base de datos: vacíos hasta que existan acciones rápidas (fase 5) o comandos de

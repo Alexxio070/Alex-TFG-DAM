@@ -1,4 +1,4 @@
-"""Diálogos modales de la subpestaña Seguridad."""
+"""Diálogos modales de las subpestañas Seguridad y Servicio."""
 
 from textual.app import ComposeResult
 from textual.containers import Horizontal, Vertical
@@ -92,6 +92,27 @@ class LoginRequestScreen(ModalScreen[bool]):
             with Horizontal(id="dialog-buttons"):
                 yield Button("Sí, sobrescribir la sesión", id="yes", variant="primary")
                 yield Button("No, mantener la sesión anterior", id="no")
+
+    def on_button_pressed(self, event: Button.Pressed) -> None:
+        self.dismiss(event.button.id == "yes")
+
+
+class RemoveServiceScreen(ModalScreen[bool]):
+    """Pide confirmación para quitar el servicio; devuelve `True` si se acepta."""
+
+    DEFAULT_CSS = DIALOG_CSS
+
+    def compose(self) -> ComposeResult:
+        with Vertical(id="dialog"):
+            yield Static(
+                "¿Quitar el servicio? El agente se parará y la app no podrá conectar.\n\n"
+                "La app no recibe ningún aviso y seguirá guardando este equipo. Si quieres que lo "
+                "olvide, cancela y pulsa antes «Desemparejar» en los Ajustes de la app.",
+                markup=False,
+            )
+            with Horizontal(id="dialog-buttons"):
+                yield Button("Quitar servicio", id="yes", variant="error")
+                yield Button("Cancelar", id="no")
 
     def on_button_pressed(self, event: Button.Pressed) -> None:
         self.dismiss(event.button.id == "yes")

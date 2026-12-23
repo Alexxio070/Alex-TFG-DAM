@@ -1,12 +1,12 @@
 # Tests del agente
 
-Documentación de los tests de [`agent/tests/`](../../agent/tests/): qué prueba cada archivo y para qué sirve. Hay 177 tests (165 del agente y 12 del túnel iroh), todos automáticos; ninguno requiere pasos manuales.
+Documentación de los tests de [`agent/tests/`](../../agent/tests/): qué prueba cada archivo y para qué sirve. Hay 208 tests (195 del agente y 13 del túnel iroh), todos automáticos; ninguno requiere pasos manuales.
 
 ```bash
 cd agent && .venv/bin/pytest -q
 ```
 
-**Aislamiento.** [`conftest.py`](../../agent/tests/conftest.py) redirige a una carpeta temporal, en todos los tests, la configuración (`config.toml`), la base de datos, el certificado TLS y la clave de iroh. Ningún test toca tu `~/.config/sysmote` ni tu `~/.local/share/sysmote`. También define la fixture `connection`: una base de datos vacía en esa carpeta, abierta igual que la abre el agente.
+**Aislamiento.** [`conftest.py`](../../agent/tests/conftest.py) redirige a una carpeta temporal, en todos los tests, la configuración (`config.toml`), la base de datos, el certificado TLS, la clave de iroh y la unidad de systemd. Ningún test toca tu `~/.config/sysmote`, tu `~/.local/share/sysmote` ni tu `~/.config/systemd`. La fixture `systemd` sustituye en todos los tests las llamadas a `systemctl` y `loginctl` por un doble que solo apunta las órdenes, y cambia el puerto en el que se busca otro agente, para que uno real en marcha no influya. También define la fixture `connection`: una base de datos vacía en esa carpeta, abierta igual que la abre el agente.
 
 **Criterio.** Los repositorios no tienen tests propios: los tests de servicios, API y TUI los ejercitan sobre SQLite real. En la auditoría de simplificación se quitaron los tests repetidos; antes de quitar cada uno se rompió a propósito el código que protegía y se comprobó que otro test fallaba.
 
@@ -17,7 +17,7 @@ cd agent && .venv/bin/pytest -q
 | [`test_metrics.py`](../../agent/tests/test_metrics.py) | 1 | El endpoint `GET /metrics` completo (con el login saltado) | Integración |
 | [`test_metrics_repository.py`](../../agent/tests/test_metrics_repository.py) | 6 | El repositorio de métricas, con `psutil` simulado | Unitario |
 | [`test_tui.py`](../../agent/tests/test_tui.py) | 6 | La navegación de la TUI `sysmote`, sin terminal real | Interfaz (arnés de Textual) |
-| [`test_iroh_tunnel.py`](../../agent/tests/test_iroh_tunnel.py) | 9 | El túnel iroh del agente (`sysmote/iroh_tunnel.py`) | Integración |
+| [`test_iroh_tunnel.py`](../../agent/tests/test_iroh_tunnel.py) | 10 | El túnel iroh del agente (`sysmote/iroh_tunnel.py`) | Integración |
 | [`test_iroh_secret_key.py`](../../agent/tests/test_iroh_secret_key.py) | 3 | La clave secreta del túnel, que fija el identificador iroh | Unitario |
 | [`test_database.py`](../../agent/tests/test_database.py) | 3 | La conexión a SQLite: permisos, claves foráneas y cuenta única | Unitario |
 | [`test_migraciones.py`](../../agent/tests/test_migraciones.py) | 10 | La versión del esquema y las migraciones de las bases de datos que ya existen | Unitario (SQLite) |
@@ -28,8 +28,11 @@ cd agent && .venv/bin/pytest -q
 | [`test_pairing_service.py`](../../agent/tests/test_pairing_service.py) | 6 | URI de emparejamiento y QR en texto | Unitario + lector real |
 | [`test_auth_service.py`](../../agent/tests/test_auth_service.py) | 61 | Registro, login, solicitud de login, sesiones y acciones de la TUI | Unitario (SQLite) |
 | [`test_api_auth.py`](../../agent/tests/test_api_auth.py) | 22 | Las rutas de autenticación y la protección de `/metrics` | Integración |
-| [`test_server.py`](../../agent/tests/test_server.py) | 7 | Los servidores reales (HTTPS, HTTP interno, iroh) y su ciclo de vida | Integración |
+| [`test_server.py`](../../agent/tests/test_server.py) | 9 | Los servidores reales (HTTPS, HTTP interno, iroh) y su ciclo de vida | Integración |
 | [`test_tui_security.py`](../../agent/tests/test_tui_security.py) | 21 | Las subpestañas Seguridad y Dispositivo de la TUI | Interfaz (arnés de Textual) |
+| [`test_cli.py`](../../agent/tests/test_cli.py) | 4 | El comando `sysmote` y `sysmote serve` | Integración |
+| [`test_servicio_service.py`](../../agent/tests/test_servicio_service.py) | 13 | El servicio systemd de usuario, con `systemctl` y `loginctl` simulados | Unitario |
+| [`test_tui_servicio.py`](../../agent/tests/test_tui_servicio.py) | 11 | La subpestaña Servicio y el arranque de la TUI con otro agente en marcha | Interfaz (arnés de Textual) |
 
 ## `test_metrics.py`: endpoint `GET /metrics`
 
@@ -79,6 +82,7 @@ Túnel real sobre QUIC: cliente y servidor iroh viven en el mismo proceso y se c
 | `test_tunnel_resets_a_stream_that_stays_idle` | Un flujo sin datos más allá del límite de inactividad se resetea | Que un cliente pueda mantener flujos parados para siempre |
 | `test_tunnel_keeps_a_stream_that_keeps_moving_data` | Un flujo que sigue moviendo datos, aunque tarde más que el límite de inactividad en total, no se corta | Que el límite de inactividad corte respuestas lentas pero vivas |
 | `test_tunnel_keeps_serving_after_an_unexpected_error` (2 casos: al esperar y al aceptar) | Si falla de forma inesperada `accept_next` o el saludo de una conexión, el túnel lo registra y sigue sirviendo | Que un error puntual deje el túnel muerto |
+| `test_tunnel_logs_who_failed_to_connect_and_why` | Si un cliente falla al conectar (aquí, por pedir otro protocolo), el registro dice su dirección y el error de iroh, y el túnel sigue sirviendo | Un registro que no permite saber quién falla ni por qué |
 
 Desde la fase 3, las peticiones de estos tests piden `/estado` (ruta pública) y no `/metrics`, que exige sesión.
 
@@ -196,6 +200,7 @@ Arranca los servidores de `sysmote/server.py` en puertos libres, sin mocks. El d
 | HTTPS | Responde, y el certificado que sirve tiene la huella de `tls_service`; no habla HTTP plano | Que la app compare una huella distinta de la mostrada en la TUI |
 | Extremo a extremo | `/metrics` da `401` sin token en los dos puertos; registro con el código, `/metrics` con el token por los dos puertos, login con solicitud pendiente y `429` al sexto intento fallido | Que el conjunto no funcione aunque cada pieza pase sola |
 | Ciclo de vida | Detener libera los puertos; salir de la TUI con `q` los para; un puerto ocupado se notifica sin tumbar el otro; con iroh el estado lo incluye y detener no se cuelga | Un agente que quede vivo tras cerrar la TUI |
+| Reinicio de iroh (2 casos: falla o termina), con el túnel simulado | El error se ve en el estado y el túnel vuelve a arrancar tras la espera | Quedarse sin acceso desde fuera hasta reiniciar el agente |
 
 ### `test_tui_security.py`: subpestañas Seguridad y Dispositivo
 
@@ -211,3 +216,35 @@ Usa el arnés de Textual con la base de datos real de la carpeta temporal.
 | Cambiar contraseña | Contraseña débil muestra los motivos; confirmación distinta da error; correcto cierra las sesiones; cancelar no cambia nada | Cambios de contraseña sin validar |
 | Solicitud de login | Abre un diálogo con los dos dispositivos, no se repite mientras está abierto y no aparece con la pestaña cerrada; Sí cierra la sesión anterior y No la mantiene | Echar a un dispositivo sin confirmación |
 | Servidores | Seguridad muestra el identificador iroh y el estado de cada uno; un error se avisa con una notificación | Un servidor caído sin que se vea |
+
+## Fase 4: instalación y servicio
+
+Ningún test instala el servicio: que systemd acepte la unidad y que el agente sobreviva a un reinicio se comprueba a mano.
+
+### `test_cli.py`: comando `sysmote`
+
+| Grupo | Qué comprueba | Qué fallo detecta |
+|---|---|---|
+| TUI | `sysmote` sin argumentos la abre; `--help` muestra `serve` y no la abre | Que el comando de siempre deje de abrir la TUI |
+| `serve` | Arranca los servidores y con `SIGTERM` los para y termina con código 0; con un puerto ocupado (real) termina con código 1 | Un servicio que no se para bien, o que queda vivo sin atender a nadie |
+
+### `test_servicio_service.py`: servicio systemd
+
+| Grupo | Qué comprueba | Qué fallo detecta |
+|---|---|---|
+| Unidad | Ejecuta `serve` con la ruta entre comillas, se reinicia si falla, arranca con el usuario y no fija otro usuario | Un servicio que no arranca o que no se recupera |
+| Instalar | Escribe la unidad y la activa, con las órdenes exactas y siempre con `--user`; sin el comando `sysmote` no toca nada; un fallo de `systemctl` llega con su mensaje | Una instalación a medias o un error sin explicación |
+| Quitar | Para el servicio y borra la unidad; si no se puede parar, la unidad se conserva | Un servicio en marcha que ya no se puede quitar |
+| Estado y *linger* | Se lee lo que dice systemd; el *linger* se cambia solo para el propio usuario y sin pedir contraseña | Mostrar un estado inventado o pedir permisos de administrador |
+| Otro agente | Se detecta con un puerto real que escucha y otro que no | Dos agentes sobre los mismos puertos |
+| Dependencias | Avisa si falta `tmux` o cualquier terminal gráfica (3 casos); sin systemd el error lo explica | Descubrir que falta algo al usar la terminal |
+
+### `test_tui_servicio.py`: subpestaña Servicio
+
+| Grupo | Qué comprueba | Qué fallo detecta |
+|---|---|---|
+| Instalar | Para los servidores de la TUI antes de llamar a systemd y cambia los botones activos; muestra los fallos y las dependencias que faltan | Un choque de puertos entre la TUI y el servicio |
+| Quitar | Pide confirmación y avisa de que la app no se entera; Cancelar no cambia nada | Quitar el servicio por error |
+| Estado | Resume lo que dice systemd y si el agente responde; los botones caben en 80 columnas | Un resumen que no se corresponde con la realidad |
+| *Linger* | El interruptor muestra el valor real, abrir la pestaña no lo cambia y, si falla, vuelve a su sitio | Cambiar el *linger* solo por mirar la pestaña |
+| Otro agente en marcha | La TUI no crea servidores, lo avisa y Seguridad lo indica (2 casos en el arranque) | Arrancar un segundo agente |

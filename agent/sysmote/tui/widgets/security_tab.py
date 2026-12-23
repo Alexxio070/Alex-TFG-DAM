@@ -5,7 +5,7 @@ from textual.containers import Vertical
 from textual.widgets import Button, Static
 
 from sysmote.models.auth import SolicitudLogin
-from sysmote.services import auth_service, pairing_service, tls_service
+from sysmote.services import auth_service, pairing_service, servicio_service, tls_service
 from sysmote.tui.screens.dialogs import ChangePasswordScreen, LoginRequestScreen
 from sysmote.tui.widgets.formato import ETIQUETAS_SERVIDORES, hora_local
 
@@ -40,6 +40,10 @@ class SecurityTab(Vertical):
         if self.app.servidores is not None:
             for nombre, estado in self.app.servidores.estado().items():
                 lineas.append(f"{ETIQUETAS_SERVIDORES[nombre]}: {estado}")
+        elif servicio_service.agente_en_marcha():
+            lineas.append("Servidores: en marcha fuera de esta TUI (ver la pestaña Servicio)")
+        else:
+            lineas.append("Servidores: parados")
         abierto = self.app.codigo_registro_vigente()
         if abierto:
             lineas.append(

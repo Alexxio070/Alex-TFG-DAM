@@ -203,7 +203,7 @@ El agente reconvierte los `422` por defecto de FastAPI a este formato. Cualquier
 
 ## Desemparejar
 
-El emparejamiento se deshace de cinco maneras. Las dos primeras son inmediatas; las demás cubren los casos en que la app o el agente desaparecen sin avisar.
+El emparejamiento se deshace de cuatro maneras. Las dos primeras son inmediatas; las demás cubren los casos en que la app o el agente desaparecen sin avisar.
 
 | # | Cuándo | Qué ocurre |
 |---|---|---|
@@ -211,11 +211,12 @@ El emparejamiento se deshace de cinco maneras. Las dos primeras son inmediatas; 
 | 2 | El usuario pulsa **Desemparejar en la app** (Ajustes) | `POST /desemparejar`: el agente revoca la sesión y la app olvida el equipo. Hacerlo **antes de desinstalar** la app es la forma fiable. |
 | 3 | **Caducidad** | La sesión caduca 7 días después de iniciarla. La TUI deja de mostrar el dispositivo como emparejado. |
 | 4 | **Última conexión** en la TUI | La TUI muestra cuándo se vio por última vez al dispositivo (`sesion.ultimo_acceso`), para que el usuario decida si desemparejarlo. |
-| 5 | **Quitar el servicio** en la TUI (fase 4) | Si la app está conectada por WebSocket en ese momento, el agente le envía un evento de aviso. Solo funciona con la app conectada. |
+
+**Quitar el servicio** en la TUI no desempareja ni avisa a la app: hoy no hay ningún canal para hacerlo. El diálogo recomienda desemparejar antes desde la app (caso 2).
 
 Al **reinstalar el móvil** no hace falta nada de lo anterior: el login con una sesión activa exige confirmar en la TUI (§«Un solo dispositivo»).
 
-**Limitación (no se puede resolver):** desinstalar la app o el agente **no desempareja automáticamente**. Android no avisa a una app cuando se desinstala ni le deja ejecutar código en ese momento, y la app no puede distinguir un agente desinstalado de un PC apagado o sin red. Por eso existen los cinco mecanismos anteriores.
+**Limitación (no se puede resolver):** desinstalar la app o el agente **no desempareja automáticamente**. Android no avisa a una app cuando se desinstala ni le deja ejecutar código en ese momento, y la app no puede distinguir un agente desinstalado de un PC apagado o sin red. Por eso existen los cuatro mecanismos anteriores.
 
 La cuenta no se borra al desemparejar. Para volver a emparejar: QR sin código de registro (§6) y login.
 
@@ -276,7 +277,7 @@ La app usa la lista para elegir entre el repositorio real y el *placeholder* de 
 | 5 | Decisión | Formato del QR: URI `sysmote://emparejar?...`. | Propuesta. |
 | 6 | Decisión | Versionado: entero `api` en `/estado`, sin prefijo `/v1`. | Propuesta. |
 | 7 | Cerrado | Una sesión activa solo se sobrescribe si el usuario lo confirma en la TUI del PC; la app avisa antes del login. | Confirmado. |
-| 11 | Cerrado | Desemparejamiento: TUI, botón en la app, caducidad de la sesión a los 7 días, última conexión en la TUI y aviso al quitar el servicio. Sin desemparejamiento automático al desinstalar (limitación de Android). | Confirmado. |
+| 11 | Cerrado | Desemparejamiento: TUI, botón en la app, caducidad de la sesión a los 7 días y última conexión en la TUI. Quitar el servicio no avisa a la app (23/12/2026). Sin desemparejamiento automático al desinstalar (limitación de Android). | Confirmado. |
 | 10 | Decisión | La solicitud de login pendiente caduca a los 5 minutos. | Propuesta. |
 | 8 | **Abierto** | Si los límites de intentos sobreviven a la defensa del TFG. | Se decide después. |
 | 9 | **Abierto** | Varios ordenadores desde una misma app. | Si sobra tiempo. |

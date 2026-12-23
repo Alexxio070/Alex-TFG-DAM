@@ -2,7 +2,7 @@
 
 El **agente** es el programa que corre en el PC Linux del usuario y hace todo el trabajo: abre las terminales, mide el sistema, ejecuta acciones y guarda los datos. La app del móvil es solo el cliente que lo muestra y le manda órdenes.
 
-**Estado:** ver `04-plan-de-fases.md` (fases 1 y 2 cerradas; la fase 3, seguridad, implementada en el agente).
+**Estado:** ver `04-plan-de-fases.md` (fases 1 a 4 cerradas; la 4, con pruebas manuales pendientes).
 
 ## Stack (resumen)
 
@@ -43,8 +43,5 @@ Para no duplicar, el resto del diseño del agente sigue en los documentos genera
 ## Implementación actual
 
 - **API:** las rutas de seguridad están en el contrato de la fase 3 ([`contrato-api-fase3.md`](contrato-api-fase3.md)), y `GET /metrics` exige sesión. `/docs` está desactivado. El resto de rutas son diseño en `01-memoria-tecnica.md` §3, sin implementar.
+- **Servicio:** `sysmote serve` y la subpestaña Servicio, descritos en [`estructura.md`](estructura.md) y [`tui.md`](tui.md).
 - **Seguridad:** descrita en [`estructura.md`](estructura.md) y [`tui.md`](tui.md); las tablas, en `agent/sysmote/schema.sql`. Cada archivo del código empieza con un comentario que explica su papel.
-
-## Por crear en esta carpeta
-
-- Instalación, servicio y comprobación de dependencias del sistema (sin implementar, fase 4).
