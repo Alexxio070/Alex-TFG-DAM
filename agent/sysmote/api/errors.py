@@ -9,6 +9,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
+from sysmote.repositories.terminal_error import TerminalError
 from sysmote.services.auth_error import AuthError
 
 _ESTADO_DE_AUTH = {
@@ -22,6 +23,12 @@ _ESTADO_DE_AUTH = {
     "contrasena_debil": 422,
     "solicitud_desconocida": 404,
     "demasiados_intentos": 429,
+}
+_ESTADO_DE_TERMINAL = {
+    "terminal_desconocida": 404,
+    "demasiadas_terminales": 409,
+    "terminal_fallida": 500,
+    "tmux_no_disponible": 503,
 }
 _CODIGO_DE_HTTP = {404: "no_encontrado", 405: "metodo_no_permitido"}
 
@@ -39,6 +46,10 @@ def registrar_manejadores(app: FastAPI) -> None:
         if exc.codigo == "demasiados_intentos":
             respuesta.headers["Retry-After"] = str(exc.extra["espera_s"])
         return respuesta
+
+    @app.exception_handler(TerminalError)
+    async def _terminal(request: Request, exc: TerminalError) -> JSONResponse:
+        return _respuesta(_ESTADO_DE_TERMINAL[exc.codigo], exc.codigo, exc.mensaje)
 
     @app.exception_handler(RequestValidationError)
     async def _validacion(request: Request, exc: RequestValidationError) -> JSONResponse:

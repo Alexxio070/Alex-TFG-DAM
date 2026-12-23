@@ -85,4 +85,4 @@ def get_sesion(
 @protegido.get("/capacidades")
 def get_capacidades() -> dict:
     """Lista los módulos que el agente tiene implementados, para que la app sepa cuáles usar."""
-    return {"modulos": ["metricas"]}
+    return {"modulos": ["metricas", "terminal"]}
