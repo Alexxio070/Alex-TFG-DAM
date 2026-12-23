@@ -8,10 +8,12 @@ import '../../../core/widgets/app_icon.dart';
 import '../../../core/widgets/modal_card.dart';
 import '../../../data/models/home_item.dart';
 import '../home_viewmodel.dart';
+import '../macro_detail_view.dart';
 import '../run_macro.dart';
 import 'item_tile.dart';
 
-/// Abre [folder] con sus macros en cuadrícula; tocar una la ejecuta.
+/// Abre [folder] con sus macros en cuadrícula; tocar una la ejecuta y
+/// mantenerla pulsada abre su ficha.
 Future<void> showFolderDialog(BuildContext context, Folder folder) {
   return showTopCard(context, top: 150, side: 20, builder: (_) => _FolderCard(folderId: folder.id));
 }
@@ -99,6 +101,7 @@ class _ChildButton extends StatelessWidget {
         ),
         child: InkWell(
           onTap: () => runMacro(context, macro),
+          onLongPress: () => showMacroDetail(context, macro),
           customBorder: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
           child: Padding(
             padding: const EdgeInsets.all(12),

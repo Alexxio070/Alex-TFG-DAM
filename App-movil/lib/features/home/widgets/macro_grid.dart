@@ -26,7 +26,7 @@ class MacroGrid extends StatefulWidget {
     super.key,
     required this.items,
     required this.onTap,
-    required this.onEditFolder,
+    required this.onEdit,
     required this.onMove,
     required this.onMerge,
     required this.onDelete,
@@ -35,7 +35,7 @@ class MacroGrid extends StatefulWidget {
 
   final List<HomeItem> items;
   final ValueChanged<HomeItem> onTap;
-  final ValueChanged<Folder> onEditFolder;
+  final ValueChanged<HomeItem> onEdit;
   final void Function(String id, int index) onMove;
   final void Function(String id, int index) onMerge;
   final ValueChanged<String> onDelete;
@@ -117,15 +117,13 @@ class _MacroGridState extends State<MacroGrid> {
     setState(() => _drag = Drag(id: press.id, pos: press.last, offset: press.start - tilePos));
     widget.onDraggingChanged(true);
     final item = widget.items[index];
-    if (item is Folder) {
-      _editTimer = Timer(_editHold - _longPress, () {
-        if (_press != press || press.moved) return;
-        _press = null;
-        setState(() => _drag = null);
-        widget.onDraggingChanged(false);
-        widget.onEditFolder(item);
-      });
-    }
+    _editTimer = Timer(_editHold - _longPress, () {
+      if (_press != press || press.moved) return;
+      _press = null;
+      setState(() => _drag = null);
+      widget.onDraggingChanged(false);
+      widget.onEdit(item);
+    });
   }
 
   void _onMove(PointerMoveEvent e) {

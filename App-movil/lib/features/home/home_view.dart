@@ -9,6 +9,7 @@ import '../../core/widgets/app_fab.dart';
 import '../../core/widgets/app_toast.dart';
 import '../../data/models/home_item.dart';
 import 'home_viewmodel.dart';
+import 'macro_detail_view.dart';
 import 'run_macro.dart';
 import 'widgets/folder_dialog.dart';
 import 'widgets/folder_edit_sheet.dart';
@@ -67,7 +68,10 @@ class _HomeViewState extends State<HomeView> {
               Macro() => runMacro(context, item),
               Folder() => showFolderDialog(context, item),
             },
-            onEditFolder: (folder) => showFolderEditSheet(context, folder),
+            onEdit: (item) => switch (item) {
+              Macro() => showMacroDetail(context, item),
+              Folder() => showFolderEditSheet(context, item),
+            },
             onMove: vm.moveItem,
             onMerge: vm.mergeInto,
             onDelete: (id) => _handleDelete(context, vm, id),
