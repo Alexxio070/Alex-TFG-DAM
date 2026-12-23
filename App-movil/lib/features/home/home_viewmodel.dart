@@ -21,6 +21,9 @@ const _quickRun = Duration(milliseconds: 500);
 /// Texto del aviso inferior: título y comando.
 typedef RunToastData = ({String title, String command});
 
+/// Una macro lanzada y cómo está tras la primera espera ([run], o `null` si no se ha podido saber).
+typedef MacroExecution = ({StartedRun started, MacroRun? run});
+
 /// Mensaje para mostrar un error al hablar con el agente.
 String macroErrorText(Object error) =>
     error is AgentUnavailableException || error is AgentErrorException
@@ -110,9 +113,9 @@ class HomeViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Ejecuta [macro] en el PC. Devuelve su ejecución si hay que mirar su terminal: sigue en marcha o
-  /// ha fallado. Si termina bien enseguida, o no se ha podido lanzar, lo dice en el aviso.
-  Future<StartedRun?> execute(Macro macro) async {
+  /// Ejecuta [macro] en el PC y espera un momento por si es rápida. Si no se ha podido lanzar, lo
+  /// dice en el aviso y devuelve `null`.
+  Future<MacroExecution?> execute(Macro macro) async {
     _showToast((title: 'Ejecutando «${macro.label}»', command: macro.command));
     final StartedRun started;
     try {
@@ -122,14 +125,20 @@ class HomeViewModel extends ChangeNotifier {
       return null;
     }
     await Future<void>.delayed(_quickRun);
+    final run = await loadRun(started.runId);
+    if (run?.state == RunState.ok) {
+      _showToast((title: '«${macro.label}» ha terminado', command: ''));
+    }
+    return (started: started, run: run);
+  }
+
+  /// La ejecución [id] con su salida, o `null` si no se ha podido pedir.
+  Future<MacroRun?> loadRun(int id) async {
     try {
-      final run = await _repository.loadRun(started.runId);
-      if (run.state != RunState.ok) return started;
-      final lastLine = (run.output ?? '').split('\n').last;
-      _showToast((title: '«${macro.label}» ha terminado', command: lastLine));
+      return await _repository.loadRun(id);
+    } catch (error) {
+      _auth.handleSessionError(error);
       return null;
-    } catch (_) {
-      return started;
     }
   }
 

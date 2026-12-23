@@ -81,13 +81,16 @@ class TerminalTabsViewModel extends ChangeNotifier {
   }
 
   /// Muestra la pestaña de una macro que se acaba de ejecutar en la sesión [id].
-  Future<void> openMacro(String id, String label) async {
+  /// [onFinished] se llama si la terminal se cierra sola.
+  Future<void> openMacro(String id, String label, {VoidCallback? onFinished}) async {
     await restore();
     if (!_tabs.any((tab) => tab.id == id)) {
       _add(TerminalViewModel(_repository, id: id, onSessionError: _auth.handleSessionError));
     }
     _activeIndex = _tabs.indexWhere((tab) => tab.id == id);
-    active.macroLabel = label;
+    active
+      ..macroLabel = label
+      ..onMacroFinished = onFinished;
     notifyListeners();
   }
 
@@ -122,6 +125,7 @@ class TerminalTabsViewModel extends ChangeNotifier {
       // propio listener.
       scheduleMicrotask(vm.dispose);
       if (vm.macroLabel case final label?) _showNotice('«$label» ha terminado');
+      vm.onMacroFinished?.call();
     }
     notifyListeners();
   }

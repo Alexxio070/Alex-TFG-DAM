@@ -15,6 +15,7 @@ import '../../data/repositories/macro_repository.dart';
 import '../auth/auth_viewmodel.dart';
 import 'home_viewmodel.dart';
 import 'run_history_viewmodel.dart';
+import 'widgets/run_output.dart';
 
 /// Abre el historial de [macro] o, sin ella, el de todas.
 void showRunHistory(BuildContext context, {Macro? macro}) => Navigator.of(context).push(
@@ -29,12 +30,6 @@ void showRunHistory(BuildContext context, {Macro? macro}) => Navigator.of(contex
     ),
   ),
 );
-
-Color _stateColor(BuildContext context, RunState state) => switch (state) {
-  RunState.error => kRed,
-  RunState.ok => context.tokens.accent,
-  _ => context.tokens.muted2,
-};
 
 /// Lista de ejecuciones, con la más reciente arriba; al tocar una se abre su detalle.
 class RunHistoryView extends StatelessWidget {
@@ -165,7 +160,7 @@ class _RunCard extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
-                      color: _stateColor(context, run.state),
+                      color: runStateColor(context, run.state),
                     ),
                   ),
                 ],
@@ -234,7 +229,7 @@ class _RunDetailViewState extends State<_RunDetailView> {
                       macroErrorText(error),
                       style: const TextStyle(fontSize: 13, color: kRed),
                     ),
-                    AsyncSnapshot(:final data?) => _Output(data.output ?? ''),
+                    AsyncSnapshot(:final data?) => RunOutput(data.output ?? ''),
                     _ => const Center(child: CircularProgressIndicator()),
                   },
                 ],
@@ -272,35 +267,5 @@ class _RunDetailViewState extends State<_RunDetailView> {
           ),
         ),
     ];
-  }
-}
-
-class _Output extends StatelessWidget {
-  const _Output(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.tokens;
-    if (text.isEmpty) {
-      return Text('Sin salida', style: TextStyle(fontSize: 14, color: t.muted));
-    }
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: kTerminalBackground,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: SelectableText(
-        text,
-        style: const TextStyle(
-          fontFamily: kMonoFont,
-          fontSize: 12,
-          height: 1.5,
-          color: kTerminalForeground,
-        ),
-      ),
-    );
   }
 }

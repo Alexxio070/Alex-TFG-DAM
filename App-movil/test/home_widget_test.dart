@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sysmote/data/models/home_item.dart';
 import 'package:sysmote/data/models/macro_run.dart';
 import 'package:sysmote/data/repositories/auth_repository.dart';
+import 'package:sysmote/data/repositories/terminal_repository.dart';
 import 'package:sysmote/features/home/power_command.dart';
 import 'package:sysmote/features/home/widgets/item_tile.dart';
 import 'package:sysmote/features/home/widgets/trash_indicator.dart';
@@ -16,17 +17,18 @@ import 'helpers/app_harness.dart';
 
 void main() {
   late FakeMacroRepository repo;
+  late FakeTerminalRepository terminals;
 
-  setUp(() => repo = FakeMacroRepository());
+  setUp(() {
+    repo = FakeMacroRepository();
+    terminals = FakeTerminalRepository()..sessions.add('t1');
+  });
 
   Future<void> pumpHome(WidgetTester tester) async {
     tester.view.physicalSize = const Size(390 * 3, 844 * 3);
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
-    await startApp(
-      tester,
-      app(macroRepository: repo, terminalRepository: FakeTerminalRepository()..sessions.add('t1')),
-    );
+    await startApp(tester, app(macroRepository: repo, terminalRepository: terminals));
     await tester.pumpAndSettle();
   }
 
@@ -59,7 +61,7 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('una macro rápida se queda en Inicio y dice que ha terminado', (tester) async {
+  testWidgets('una macro rápida se queda en Inicio y enseña lo que ha escrito', (tester) async {
     await pumpHome(tester);
 
     await tester.tap(find.text('Silenciar'));
@@ -68,9 +70,53 @@ void main() {
 
     await pumpFor(tester, 600);
     expect(find.text('«Silenciar» ha terminado'), findsOneWidget);
+    expect(find.text('Correcta · 3,0 s'), findsOneWidget);
     expect(find.text('hecho'), findsOneWidget);
     expect(repo.windows, [false]);
     await tester.pumpAndSettle(const Duration(seconds: 3));
+
+    await tester.tap(find.text('Cerrar'));
+    await tester.pumpAndSettle();
+    expect(find.text('hecho'), findsNothing);
+    expect(find.text('Bloquear'), findsOneWidget);
+  });
+
+  testWidgets('una macro que no escribe nada solo avisa de que ha terminado', (tester) async {
+    repo.output = '';
+    await pumpHome(tester);
+
+    await tester.tap(find.text('Silenciar'));
+    await pumpFor(tester, 700);
+
+    expect(find.text('«Silenciar» ha terminado'), findsOneWidget);
+    expect(find.text('Cerrar'), findsNothing);
+    await tester.pumpAndSettle(const Duration(seconds: 3));
+  });
+
+  testWidgets('una macro lenta enseña lo que ha escrito al cerrarse su terminal', (tester) async {
+    repo.result = RunState.running;
+    await pumpHome(tester);
+    await tester.tap(find.text('Silenciar'));
+    await pumpFor(tester, 700);
+    expect(find.text('Cerrar'), findsNothing);
+
+    final run = repo.history.single;
+    repo.history[0] = MacroRun(
+      id: run.id,
+      macroLabel: run.macroLabel,
+      command: run.command,
+      start: run.start,
+      end: run.start.add(const Duration(seconds: 125)),
+      state: RunState.ok,
+      exitCode: 0,
+      output: 'por fin',
+    );
+    terminals.links.last.end(TerminalClosedException());
+    await pumpFor(tester, 500);
+
+    expect(find.text('Correcta · 2 min 5 s'), findsOneWidget);
+    expect(find.text('por fin'), findsOneWidget);
+    await pumpFor(tester, 5000);
   });
 
   for (final state in [RunState.running, RunState.error]) {

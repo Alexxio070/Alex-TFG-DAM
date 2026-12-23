@@ -24,6 +24,11 @@ String _twoDigits(int value) => value.toString().padLeft(2, '0');
 String _formatDate(DateTime date) =>
     '${_twoDigits(date.day)}/${_twoDigits(date.month)}/${date.year}';
 
+/// Duración en segundos (`0,4 s`) o, desde un minuto, `2 min 5 s`.
+String formatDuration(Duration duration) => duration.inMinutes < 1
+    ? '${formatNumber(duration.inMilliseconds / 1000)} s'
+    : '${duration.inMinutes} min ${duration.inSeconds % 60} s';
+
 /// Fecha y hora exactas: `dd/mm/aaaa hh:mm:ss`.
 String formatDateTime(DateTime date) =>
     '${_formatDate(date)} ${_twoDigits(date.hour)}:${_twoDigits(date.minute)}:'

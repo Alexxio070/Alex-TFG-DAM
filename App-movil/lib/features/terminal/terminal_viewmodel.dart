@@ -35,6 +35,9 @@ class TerminalViewModel extends ChangeNotifier {
   /// Nombre de la macro que ejecuta, si la terminal es de una.
   String? macroLabel;
 
+  /// Se llama si la macro termina y su terminal se cierra sola.
+  VoidCallback? onMacroFinished;
+
   late Terminal terminal;
   String? _id;
   TerminalLink? _link;
