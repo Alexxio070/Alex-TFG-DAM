@@ -1,14 +1,14 @@
-// Terminales del agente por un túnel iroh, sobre la conexión compartida.
+// Peticiones al agente por un túnel iroh, sobre la conexión compartida.
 
 import 'dart:io';
 
-import '../agent_terminal_repository.dart';
+import '../agent_api.dart';
 import 'iroh_connection.dart';
 
-/// Habla con las terminales del agente por iroh: el mismo cliente HTTP y WebSocket que por la red
+/// Habla con el agente por iroh: el mismo cliente HTTP y WebSocket que por la red
 /// local, con un *stream* de iroh en lugar de cada conexión TCP.
-class IrohTerminalRepository extends AgentTerminalRepository {
-  IrohTerminalRepository(IrohConnection connection, super.token)
+class IrohAgentApi extends AgentApi {
+  IrohAgentApi(IrohConnection connection, super.token)
     : client = HttpClient()
         ..idleTimeout = Duration.zero
         ..connectionFactory = ((_, _, _) async =>

@@ -7,18 +7,19 @@ import 'package:provider/provider.dart';
 
 import 'app.dart';
 import 'app_providers.dart';
+import 'data/agent_api.dart';
+import 'data/agent_terminal_repository.dart';
 import 'data/connection_mode_auth_repository.dart';
 import 'data/connection_mode_metrics_repository.dart';
-import 'data/connection_mode_terminal_repository.dart';
 import 'data/fake/fake_macro_repository.dart';
 import 'data/fake/fake_notes_repository.dart';
+import 'data/http/http_agent_api.dart';
 import 'data/http/http_auth_repository.dart';
 import 'data/http/http_metrics_repository.dart';
-import 'data/http/http_terminal_repository.dart';
+import 'data/iroh/iroh_agent_api.dart';
 import 'data/iroh/iroh_auth_repository.dart';
 import 'data/iroh/iroh_connection.dart';
 import 'data/iroh/iroh_metrics_repository.dart';
-import 'data/iroh/iroh_terminal_repository.dart';
 import 'data/local/secure_token_storage.dart';
 import 'data/local/shared_preferences_settings_repository.dart';
 import 'features/auth/auth_viewmodel.dart';
@@ -34,6 +35,19 @@ Future<void> main() async {
   IrohConnection? irohConnection;
   IrohConnection connectionFor(SettingsViewModel settings) =>
       irohConnection ??= IrohConnection(() => settings.irohId);
+
+  // Terminal comparte también los clientes de cada modo de conexión.
+  AgentApi Function() apiFor(BuildContext context) {
+    final settings = context.read<SettingsViewModel>();
+    final auth = context.read<AuthViewModel>();
+    final local = HttpAgentApi(
+      () => settings.agentAddress,
+      () => settings.fingerprint,
+      () => auth.token,
+    );
+    final iroh = IrohAgentApi(connectionFor(settings), () => auth.token);
+    return () => settings.connectionMode == ConnectionMode.iroh ? iroh : local;
+  }
 
   runApp(
     MultiProvider(
@@ -53,19 +67,7 @@ Future<void> main() async {
         tokenStorage: tokenStorage,
         macroRepository: FakeMacroRepository(),
         notesRepository: FakeNotesRepository(),
-        terminalRepositoryBuilder: (context) {
-          final settings = context.read<SettingsViewModel>();
-          final auth = context.read<AuthViewModel>();
-          return ConnectionModeTerminalRepository(
-            connectionMode: () => settings.connectionMode,
-            local: HttpTerminalRepository(
-              () => settings.agentAddress,
-              () => settings.fingerprint,
-              () => auth.token,
-            ),
-            iroh: IrohTerminalRepository(connectionFor(settings), () => auth.token),
-          );
-        },
+        terminalRepositoryBuilder: (context) => AgentTerminalRepository(apiFor(context)),
         settingsRepository: settingsRepository,
         metricsRepositoryBuilder: (context) {
           final settings = context.read<SettingsViewModel>();
