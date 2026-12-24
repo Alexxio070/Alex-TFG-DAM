@@ -156,7 +156,13 @@ def test_limite_de_la_cuadricula(client, monkeypatch):
 
 @pytest.mark.parametrize(
     "cambio",
-    [{"nombre": "  "}, {"nombre": "x" * 51}, {"comando": " "}, {"icono": "otro"}],
+    [
+        {"nombre": "  "},
+        {"nombre": "x" * 51},
+        {"comando": " "},
+        {"comando": "a\0b"},
+        {"icono": "otro"},
+    ],
 )
 def test_datos_no_validos(client, cambio):
     respuesta = client.post("/acciones", json={"nombre": "a", "comando": "true", **cambio})

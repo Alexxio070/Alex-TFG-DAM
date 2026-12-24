@@ -5,8 +5,11 @@ from typing import Annotated, Literal
 from pydantic import BaseModel, Field, StringConstraints
 
 Nombre = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=50)]
-# tmux no admite órdenes de más de 16 KB.
-Comando = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=4000)]
+# tmux no admite órdenes de más de 16 KB, y ningún programa recibe argumentos con el carácter nulo.
+Comando = Annotated[
+    str,
+    StringConstraints(strip_whitespace=True, min_length=1, max_length=4000, pattern=r"^[^\x00]*$"),
+]
 Icono = Literal["volume", "lock", "moon", "bolt"]
 
 
