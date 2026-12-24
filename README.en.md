@@ -121,10 +121,10 @@ sysmote
 
 ### 2. Keep it running (optional)
 
-In **Emparejamiento → Servicio** (Pairing → Service), press **Instalar servicio** (Install service). It is a systemd service of your own user, without root or sudo: it starts when you log in, restarts if it fails, and the TUI no longer needs to be open.
+In the TUI, press `s` and choose **Instalar servicio** (Install service). It is a systemd service of your own user, without root or sudo: it starts when you log in, restarts if it fails, and the TUI no longer needs to be open.
 
 - **Arrancar sin iniciar sesión** (Start without logging in, *linger*): the agent starts when the PC boots, before anyone logs in. It is needed to connect after a remote reboot.
-- **Estado** (Status): shows whether the service is running and which dependencies are missing. The log is available with `journalctl --user -u sysmote`.
+- **Status:** the same window shows whether the service is running and which dependencies are missing. The log is available with `journalctl --user -u sysmote`.
 - **Quitar servicio** (Remove service): stops and deletes it, without touching your account. The app gets no notice: if you want it to forget the PC, press «Desemparejar» (Unpair) in its settings first. Remove the service before uninstalling the agent with `pipx uninstall sysmote`.
 
 ### 3. Install the app
@@ -136,7 +136,7 @@ Once there is an APK with the login in Releases, download it and install it on y
 
 ### 4. Create the account and test the connection
 
-1. In the TUI, go to **Emparejamiento → Seguridad** (Pairing → Security) and press **Configuración inicial** (Initial setup). It shows a one-time registration code that expires after 10 minutes, next to the PC's address, the certificate fingerprint and the iroh identifier.
+1. Open the TUI: if no phone is connected, the **Emparejar el móvil** (Pair the phone) window opens by itself (also with the `e` key). It shows a one-time registration code that expires after 10 minutes, next to the PC's address, the certificate fingerprint and the iroh identifier.
 2. In the app, under **Conexión con el PC** (Connection to the PC, on the login screen or in Ajustes/Settings), choose how to connect:
    - **Over the local network:** **Local** mode, with the phone on the same network as the PC. Type the address shown in the TUI (for example, `192.168.1.20:8443`) and the 64-character fingerprint. If it does not connect, check that the PC's firewall allows port 8443.
    - **From any network, through iroh:** **iroh** mode, and paste the identifier. To test it, turn off the phone's Wi-Fi and use mobile data.

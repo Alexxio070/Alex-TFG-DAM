@@ -49,7 +49,7 @@ Ejemplos: una actualización del sistema no queda a medias porque el móvil pier
 | systemd de usuario | Arrancar tmux fuera del servicio y abrir la ventana | No hay terminal |
 | Escritorio iniciado y una terminal gráfica | Solo la ventana del PC | La terminal funciona igual, solo en la app |
 
-`pipx` no instala `tmux`: se instala con el gestor de paquetes de la distribución. La TUI avisa si falta al instalar el servicio y al consultar su estado.
+`pipx` no instala `tmux`: se instala con el gestor de paquetes de la distribución. La TUI avisa si falta, en el panel y en la ventana Servicio.
 
 ## 5. Límites
 

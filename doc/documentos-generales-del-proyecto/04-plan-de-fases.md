@@ -251,7 +251,7 @@ Detalle técnico: `01` §3 (Módulo D). El control de energía (apagar, reinicia
 **Objetivos:**
 - mDNS: el agente se anuncia y la app lo encuentra sin escribir la dirección.
 - Escáner de QR en la app (la TUI ya muestra el QR desde la fase 3): la app lo escanea, guarda la huella y crea la cuenta sin escribir a mano la dirección, la huella ni el código. *Cubre el elemento diferenciador "uso de sensores/cámara".*
-- Espacio compartido: BD y CRUD de notas, sección «Notas» de la TUI y pantalla de notas de la app conectada al agente (la interfaz ya existe con datos simulados).
+- Espacio compartido: BD y CRUD de notas, vista «Notas» de la TUI, con su propia tecla, y pantalla de notas de la app conectada al agente (la interfaz ya existe con datos simulados).
 
 Detalle técnico: `01` §3 (Módulo F) y §5.1 (registro por QR). Decisión abierta sobre imágenes en el espacio compartido: `07` §3.8.
 

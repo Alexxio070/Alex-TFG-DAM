@@ -46,7 +46,7 @@ Este documento complementa a los archivos 01–06, 08 y 09. Aquellos describen *
 | BD | SQLite con `sqlite3` + patrón repositorio + `schema.sql` | Sencillo, sin servidor, cumple la normativa. El tutor confirmó que SQLite local es válido (28/09/2026) | SQLAlchemy (excesivo), MySQL, Firebase |
 | Instalación del agente | **pipx**, con el agente publicado en PyPI (`sysmote`) | Usa el Python de la distro; evita atar el agente a la glibc con la que se compila, aunque iroh exige glibc ≥ 2.28 | PyInstaller (atado a la glibc de compilación), pip directo (bloqueado en distros modernas), Flatpak (su aislamiento impide PTY y D-Bus) |
 | Servicio | systemd de usuario con `default.target` + linger opcional | Al quitar lo gráfico, no hace falta la sesión gráfica | `graphical-session.target` |
-| Herramienta del PC | **TUI con botones (Textual)** al escribir `sysmote`; **Typer** solo para `sysmote serve` y `sysmote notify`; QR con `qrcode` (ver §3.7) | Botones en lugar de comandos que recordar; Textual es la opción mejor soportada para botones y formularios | Solo CLI con Typer, curses y urwid (bajo nivel), prompt_toolkit (pensado para REPL), py_cui (abandonado) |
+| Herramienta del PC | **TUI (Textual)** al escribir `sysmote`; **Typer** solo para `sysmote serve` y `sysmote notify`; QR con `qrcode` (ver §3.7) | Todo a la vista en lugar de comandos que recordar; Textual es la opción mejor soportada para paneles y formularios | Solo CLI con Typer, curses y urwid (bajo nivel), prompt_toolkit (pensado para REPL), py_cui (abandonado) |
 | Arquitectura app | MVVM con provider + repositorios simulados | Capas claras (requisito); permite trabajar sin el agente | BLoC (demasiado para quien empieza) |
 
 ### 3.2 Seguridad
@@ -95,8 +95,9 @@ Se evaluó el proyecto contra la normativa del centro. Huecos detectados y cómo
 
 ### 3.7 TUI del agente y exportaciones
 - **TUI en lugar de CLI (12/10/2026; Textual confirmado el 15/10/2026):** al escribir `sysmote` se abre una TUI con botones para todo, en vez de comandos que recordar.
-- **Construida entera en la fase 1 (15/10/2026):** igual que la interfaz de la app, con cuatro secciones fijas (Emparejamiento, Historial, Base de datos y Notas). Las fases posteriores activan contenido dentro de ellas, no añaden botones. Especificación en `../agente/tui.md`.
-- **Exportar la base de datos (12/10/2026), en la fase 5:** dos botones de la TUI que dejan los archivos en el escritorio. Los datos van en un JSON (descartados CSV, que pierde los tipos, y SQL con `INSERT`, que mezcla datos y estructura); la estructura, en archivos `.sql` leídos de `sqlite_schema`. Detalle en `01` §6.3.
+- **Construida entera en la fase 1 (15/10/2026):** igual que la interfaz de la app, con cuatro secciones fijas (Emparejamiento, Historial, Base de datos y Notas). Las fases posteriores activan contenido dentro de ellas, no añaden botones. Sustituido por el panel el 24/12/2026.
+- **Panel de una sola vista (24/12/2026):** una TUI se usa sin fricciones, así que lo útil se ve todo a la vez y solo se pulsa una tecla o se cambia de vista para lo que se usa poco. Sin menú, pestañas ni botones de navegación. Especificación en `../agente/tui.md`.
+- **Exportar la base de datos (12/10/2026), en la fase 5:** dos teclas de la ventana Base de datos de la TUI que dejan los archivos en el escritorio. Los datos van en un JSON (descartados CSV, que pierde los tipos, y SQL con `INSERT`, que mezcla datos y estructura); la estructura, en archivos `.sql` leídos de `sqlite_schema`. Detalle en `01` §6.3.
 
 ### 3.8 Decisiones abiertas
 
