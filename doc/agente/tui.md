@@ -127,6 +127,6 @@ ahí se escriben también contraseñas (`../documentos-generales-del-proyecto/07
 ## Pendiente
 
 - Quitar servicio: el agente podría avisar a la app conectada antes de pararse, para que olvide el
-  equipo (`contrato-api-fase3.md`, «Desemparejar», fila 5).
+  equipo (`contrato-api-fase3.md`, «Desemparejar», «Quitar el servicio»).
 - El escáner del QR en la app llega con la fase 8; hasta entonces los datos se escriben a mano.
 - Notas (fase 8): tendrán su propia tecla.

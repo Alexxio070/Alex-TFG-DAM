@@ -36,7 +36,7 @@ Teclado / teclas extra
 | `features/terminal/widgets/extra_keys_bar.dart` | Fila ESC, TAB, CTRL, ALT, `-`, `/`, ↑, ↓ y ocultar teclado. |
 | `data/repositories/terminal_repository.dart` | Interfaz: ver más abajo. |
 | `data/agent_terminal_repository.dart` | Parte común de los dos transportes: rutas de `/terminales`, WebSocket y errores. |
-| `data/http/http_terminal_repository.dart`, `data/iroh/iroh_terminal_repository.dart` | Solo deciden el `HttpClient`, la dirección y el tiempo de espera. |
+| `data/http/http_agent_api.dart`, `data/iroh/iroh_agent_api.dart` | Solo deciden el `HttpClient`, la dirección y el tiempo de espera. |
 | `data/iroh/iroh_socket.dart` | Da a un *stream* de iroh la forma de un `Socket`, para usar sobre él el cliente HTTP y el WebSocket de Dart. |
 
 `TerminalTabsViewModel` se registra una sola vez en `app_providers.dart`, así que la lista de pestañas se conserva al cambiar de sección; cada `TerminalViewModel` vive mientras su pestaña está abierta, no más.
