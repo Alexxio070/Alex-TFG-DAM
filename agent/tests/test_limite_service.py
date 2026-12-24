@@ -2,6 +2,8 @@
 
 from datetime import UTC, datetime, timedelta
 
+import pytest
+
 from sysmote import rutas
 from sysmote.models.auth import IntentoLogin
 from sysmote.services import config_service, limite_service
@@ -89,3 +91,13 @@ def test_duracion_se_lee_de_config_toml():
 def test_config_sin_la_clave_usa_el_valor_por_defecto():
     rutas.CONFIG_PATH.write_text("[otra]\nclave = 1\n")
     assert config_service.duracion_bloqueo() == timedelta(minutes=10)
+
+
+@pytest.mark.parametrize(
+    "contenido",
+    ["[seguridad\nbloqueo_minutos = 2", '[seguridad]\nbloqueo_minutos = "2"', "seguridad = 2"],
+)
+def test_config_mal_escrita_avisa_y_usa_el_valor_por_defecto(caplog, contenido):
+    rutas.CONFIG_PATH.write_text(contenido)
+    assert config_service.duracion_bloqueo() == timedelta(minutes=10)
+    assert "config.toml no es válido" in caplog.text
