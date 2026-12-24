@@ -50,9 +50,11 @@ def terminar(
     connection.commit()
 
 
-def terminales_en_curso(connection: sqlite3.Connection) -> list[str]:
-    """Devuelve las terminales de las ejecuciones que constan en curso."""
-    rows = connection.execute("SELECT terminal_id FROM ejecucion WHERE estado = 'en_curso'")
+def terminales_en_curso(connection: sqlite3.Connection, hasta: str) -> list[str]:
+    """Devuelve las terminales de las ejecuciones que constan en curso, iniciadas como tarde en `hasta`."""
+    rows = connection.execute(
+        "SELECT terminal_id FROM ejecucion WHERE estado = 'en_curso' AND inicio <= ?", (hasta,)
+    )
     return [row[0] for row in rows]
 
 
