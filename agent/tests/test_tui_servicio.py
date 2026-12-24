@@ -1,7 +1,8 @@
-"""Subpestaña Servicio y arranque de la TUI cuando ya hay un agente, con systemd simulado."""
+"""Ventana Servicio y arranque de la TUI cuando ya hay un agente, con systemd simulado."""
 
 import socket
 import sys
+import threading
 
 import pytest
 from textual.widgets import Button, Static, Switch
@@ -54,9 +55,8 @@ async def _esperar(app, pilot) -> None:
 
 
 async def _abrir_servicio(app, pilot) -> None:
-    await pilot.click("#btn-pairing")
     await pilot.pause()
-    await pilot.click("#tab-service")
+    await pilot.press("escape", "s")
     await _esperar(app, pilot)
 
 
@@ -67,6 +67,10 @@ async def _pulsar(app, pilot, selector: str) -> None:
 
 def _info(app) -> str:
     return app.screen.query_one("#service-info", Static).content
+
+
+def _situacion(app) -> list[str]:
+    return app.screen.query_one("#service-state", Static).content.splitlines()
 
 
 def _deshabilitado(app, selector: str) -> bool:
@@ -110,14 +114,13 @@ async def test_un_fallo_al_instalar_se_muestra(connection, systemd):
         assert "Failed to connect to bus" in _info(app)
 
 
-async def test_al_instalar_se_avisa_de_las_dependencias_que_faltan(connection, monkeypatch):
+async def test_se_avisa_de_las_dependencias_que_faltan(connection, monkeypatch):
     monkeypatch.setattr(servicio_service, "dependencias_que_faltan", lambda: ["tmux"])
     app = SysmoteApp(connection=connection)
     async with app.run_test(size=SIZE) as pilot:
         await _abrir_servicio(app, pilot)
-        await _pulsar(app, pilot, "#install-service")
 
-        assert "Falta instalar: tmux" in _info(app)
+        assert "Falta instalar: tmux" in _situacion(app)[-1]
 
 
 async def test_quitar_pide_confirmacion_y_avisa_de_que_la_app_no_se_entera(connection):
@@ -127,7 +130,7 @@ async def test_quitar_pide_confirmacion_y_avisa_de_que_la_app_no_se_entera(conne
         await _abrir_servicio(app, pilot)
 
         await _pulsar(app, pilot, "#remove-service")
-        assert "no recibe ningún aviso" in app.screen.query_one("#dialog Static", Static).content
+        assert "no recibe ningún aviso" in app.screen.query_one("#pregunta", Static).content
         await _pulsar(app, pilot, "#no")
         assert servicio_service.instalado()
 
@@ -138,17 +141,15 @@ async def test_quitar_pide_confirmacion_y_avisa_de_que_la_app_no_se_entera(conne
         assert not _deshabilitado(app, "#install-service")
 
 
-async def test_estado_resume_el_servicio(connection, systemd, agente_externo):
+async def test_al_abrir_se_ve_la_situacion_del_servicio(connection, systemd, agente_externo):
     servicio_service.instalar()
     systemd.salidas = {"is-active": "active\n", "is-enabled": "enabled\n"}
     app = SysmoteApp(connection=connection)
     async with app.run_test(size=SIZE) as pilot:
         await _abrir_servicio(app, pilot)
-        await _pulsar(app, pilot, "#service-status")
 
-        assert _info(app).splitlines() == [
-            "Servicio: instalado",
-            "Situación: en marcha",
+        assert _situacion(app) == [
+            "Servicio: en marcha",
             "Arranque automático: sí",
             "Agente: responde",
         ]
@@ -179,28 +180,46 @@ async def test_si_linger_falla_el_interruptor_vuelve_a_su_sitio(connection, syst
         assert app.screen.query_one("#linger", Switch).value is False
 
 
-async def test_en_una_terminal_de_80_columnas_caben_los_tres_botones(connection):
+async def test_no_se_puede_cerrar_a_mitad_de_una_instalacion(connection, monkeypatch):
+    seguir = threading.Event()
+    monkeypatch.setattr(servicio_service, "instalar", seguir.wait)
     app = SysmoteApp(connection=connection)
-    async with app.run_test(size=(80, 40)) as pilot:
-        await _abrir_servicio(app, pilot)
-        await _pulsar(app, pilot, "#service-status")
-
-        assert "Servicio: no instalado" in _info(app)
-
-
-async def test_con_otro_agente_en_marcha_se_avisa_y_seguridad_lo_indica(connection, agente_externo):
-    app = SysmoteApp(connection=connection)
-    avisos = []
-    app.notify = lambda mensaje, **kwargs: avisos.append(mensaje)
     async with app.run_test(size=SIZE) as pilot:
-        await pilot.click("#btn-pairing")
-        await pilot.pause()
-        await pilot.click("#tab-security")
-        await pilot.pause()
+        await _abrir_servicio(app, pilot)
+        await pilot.click("#install-service")
+        await pilot.press("escape")
+        assert type(app.screen).__name__ == "ServiceScreen"
 
-        assert "ya está en marcha" in avisos[0]
-        info = app.screen.query_one("#security-info", Static).content
-        assert "en marcha fuera de esta TUI" in info
+        seguir.set()
+        await _esperar(app, pilot)
+        await pilot.press("escape")
+        assert type(app.screen).__name__ == "MainScreen"
+
+
+async def test_en_una_terminal_de_80_columnas_caben_los_botones(connection):
+    app = SysmoteApp(connection=connection)
+    async with app.run_test(size=(80, 24)) as pilot:
+        await _abrir_servicio(app, pilot)
+        await _pulsar(app, pilot, "#install-service")
+
+        assert "Servicio instalado" in _info(app)
+
+
+async def test_el_panel_muestra_el_servicio_y_que_hay_otro_agente_en_marcha(
+    connection, systemd, agente_externo
+):
+    servicio_service.instalar()
+    systemd.salidas = {"is-active": "active\n", "is-enabled": "enabled\n", "Linger": "yes\n"}
+    app = SysmoteApp(connection=connection)
+    async with app.run_test(size=SIZE) as pilot:
+        await pilot.press("escape")
+        await _esperar(app, pilot)
+
+        assert app.screen.query_one("#agente", Static).content.plain.splitlines()[1:] == [
+            "Agente   ● en marcha",
+            "Servicio ● en marcha",
+            "Arranque con el PC",
+        ]
 
 
 @pytest.mark.parametrize("hay_agente", [True, False])
