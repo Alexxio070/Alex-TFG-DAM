@@ -317,10 +317,7 @@ void main() {
     await rellenarRegistro(tester);
 
     expect(find.textContaining('ha caducado'), findsOneWidget);
-    expect(
-      find.textContaining('configuración inicial en la TUI para generar otro'),
-      findsOneWidget,
-    );
+    expect(find.textContaining('ventana del QR de la TUI para generar otro'), findsOneWidget);
   });
 
   testWidgets('una contraseña débil muestra los motivos', (tester) async {
