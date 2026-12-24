@@ -97,9 +97,11 @@ def ordenar(connection: sqlite3.Connection, elementos: list[Elemento]) -> None:
     Raises:
         AccionError: `cuadricula_cambiada` si no son exactamente los elementos que hay guardados.
     """
-    if _ids(elementos) != _ids(_elementos(connection)):
+    actuales = _elementos(connection)
+    if _ids(elementos) != _ids(actuales):
         raise AccionError("cuadricula_cambiada", "Los botones han cambiado: vuelve a cargarlos")
-    _exigir_que_quepan(len(elementos))
+    if len(elementos) > len(actuales):
+        _exigir_que_quepan(len(elementos))
     with _transaccion(connection):
         _colocar(connection, elementos)
 
@@ -110,9 +112,12 @@ def listar_grupos(connection: sqlite3.Connection) -> list[Grupo]:
 
 
 def crear_grupo(connection: sqlite3.Connection, usuario_id: int, datos: DatosGrupo) -> Grupo:
-    """Crea una carpeta vacía al final de la cuadrícula."""
+    """Crea una carpeta vacía al final de la cuadrícula.
+
+    Con la cuadrícula llena cabe una más: la app la crea para meter en ella dos acciones sueltas.
+    """
     elementos = _elementos(connection)
-    _exigir_que_quepan(len(elementos) + 1)
+    _exigir_que_quepan(len(elementos))
     with _transaccion(connection):
         _colocar(connection, elementos)
         grupo_id = grupo_repository.crear(connection, usuario_id, datos, len(elementos))

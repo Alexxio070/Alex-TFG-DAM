@@ -20,7 +20,7 @@ El paso 4 es un proceso aparte, así que el resultado se guarda aunque el agente
 | Otro código, o una señal (128 más su número) | `error` | Se queda abierta |
 | La terminal se cierra o el PC se apaga antes de acabar | `interrumpida` | Ya no existe |
 
-tmux no avisa si la terminal se cierra a la fuerza: las interrumpidas se detectan al consultar el historial, cuando una ejecución en curso ya no tiene terminal.
+tmux no avisa si la terminal se cierra a la fuerza: las interrumpidas se detectan al consultar el historial, cuando una ejecución en curso ya no tiene terminal. No cuentan los 5 primeros segundos, porque su terminal puede estar abriéndose.
 
 ## 2. Agente
 
@@ -50,6 +50,8 @@ Todas las rutas exigen la sesión iniciada.
 | `DELETE /ejecuciones/{id}` · `DELETE /ejecuciones?accion=` | — | `204` |
 
 `PUT /orden` lleva la cuadrícula completa: si no coincide con lo que hay guardado (otro cambio se adelantó), se rechaza y la app vuelve a cargarla.
+
+La cuadrícula admite 40 elementos. Al crear una carpeta se admite uno más, para poder agrupar dos acciones con la cuadrícula llena.
 
 | Error | Código HTTP |
 |---|---|

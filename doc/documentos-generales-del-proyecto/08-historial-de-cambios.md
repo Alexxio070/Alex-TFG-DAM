@@ -916,3 +916,11 @@ Correcciones aplicadas tras revisar todos los documentos frente al código:
 - **Por qué:** los encontró la auditoría de la ronda 1.
 - **Afecta a:** `doc/ui/interfaz-app.md`, `doc/ui/tests.md` y esta entrada. Código: `App-movil/lib/`.
 - **Estado:** aplicado y comprobado con las pruebas automáticas; sin probar en el móvil.
+
+### 24/12/2026 — Arreglos del agente en la cuadrícula, la configuración y el historial
+
+- **Qué era:** con la cuadrícula llena no se podían agrupar dos acciones en una carpeta nueva. Un `config.toml` mal escrito impedía iniciar sesión y cerraba la TUI con un error. Si se consultaba el historial mientras se abría la terminal de una acción, constaba como interrumpida hasta que terminaba.
+- **Qué es ahora:** al crear una carpeta se admite un elemento más; un `config.toml` mal escrito se ignora con un aviso y vale el bloqueo de 10 minutos; una ejecución no se da por interrumpida en sus 5 primeros segundos.
+- **Por qué:** los encontró la auditoría de la ronda 1.
+- **Afecta a:** `doc/terminal/05-acciones-rapidas.md`, `doc/agente/tests.md` y esta entrada. Código: `agent/sysmote/`.
+- **Estado:** aplicado y comprobado con las pruebas automáticas.

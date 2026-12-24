@@ -149,9 +149,21 @@ def test_limite_de_la_cuadricula(client, monkeypatch):
     b = _accion(client, "b")
     _ordenar(client, (carpeta, [a, b]))
     _accion(client, "c")
-    assert _error(client.post("/grupos", json={"nombre": "d", "color": 0}))[1] == "cuadricula_llena"
     borrar = client.delete(f"/grupos/{carpeta}", params={"modo": "mover"})
     assert _error(borrar) == (409, "cuadricula_llena")
+
+
+def test_con_la_cuadricula_llena_se_pueden_agrupar_dos_acciones(client, monkeypatch):
+    monkeypatch.setattr(cuadricula_service, "MAXIMO_ELEMENTOS", 2)
+    a, b = _accion(client, "a"), _accion(client, "b")
+
+    carpeta = _grupo(client, "Carpeta")
+    otra = client.post("/grupos", json={"nombre": "Otra", "color": 0})
+    assert _error(otra) == (409, "cuadricula_llena")
+    assert _ordenar(client, b, a, (carpeta, [])).status_code == 204
+
+    assert _ordenar(client, (carpeta, [a, b])).status_code == 204
+    assert _cuadricula(client) == [(carpeta, [a, b])]
 
 
 @pytest.mark.parametrize(
