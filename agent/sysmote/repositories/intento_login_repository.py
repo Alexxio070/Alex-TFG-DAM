@@ -5,6 +5,19 @@ from datetime import UTC, datetime
 
 from sysmote.models.auth import IntentoLogin
 
+_COLUMNAS = "id, usuario_id, nombre_usuario, origen, fecha, exito"
+
+
+def _to_intento(row: tuple) -> IntentoLogin:
+    return IntentoLogin(
+        id=row[0],
+        usuario_id=row[1],
+        nombre_usuario=row[2],
+        origen=row[3],
+        fecha=row[4],
+        exito=bool(row[5]),
+    )
+
 
 def registrar(
     connection: sqlite3.Connection,
@@ -33,16 +46,18 @@ def registrar(
 def listar_de_usuario(connection: sqlite3.Connection, nombre_usuario: str) -> list[IntentoLogin]:
     """Devuelve los intentos con ese nombre de usuario, del más antiguo al más reciente."""
     rows = connection.execute(
-        "SELECT id, usuario_id, nombre_usuario, origen, fecha, exito FROM intento_login "
-        "WHERE nombre_usuario = ? ORDER BY fecha ASC",
+        f"SELECT {_COLUMNAS} FROM intento_login WHERE nombre_usuario = ? ORDER BY fecha ASC",
         (nombre_usuario,),
     ).fetchall()
-    return [
-        IntentoLogin(
-            id=r[0], usuario_id=r[1], nombre_usuario=r[2], origen=r[3], fecha=r[4], exito=bool(r[5])
-        )
-        for r in rows
-    ]
+    return [_to_intento(row) for row in rows]
+
+
+def listar_ultimos(connection: sqlite3.Connection, maximo: int) -> list[IntentoLogin]:
+    """Devuelve los últimos intentos de cualquier usuario, del más reciente al más antiguo."""
+    rows = connection.execute(
+        f"SELECT {_COLUMNAS} FROM intento_login ORDER BY id DESC LIMIT ?", (maximo,)
+    ).fetchall()
+    return [_to_intento(row) for row in rows]
 
 
 def borrar_de_usuario(connection: sqlite3.Connection, nombre_usuario: str) -> None:
