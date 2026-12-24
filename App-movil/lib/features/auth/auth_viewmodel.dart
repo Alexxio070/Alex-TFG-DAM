@@ -63,6 +63,7 @@ class AuthViewModel extends ChangeNotifier {
   AgentUnavailableCause? _unreachableCause;
   String? _error;
   String? _pendingSolicitudId;
+  bool _polling = false;
   String? _pendingSesionActivaEn;
   int _pendingSecondsLeft = 0;
   int _blockedSecondsLeft = 0;
@@ -327,16 +328,21 @@ class AuthViewModel extends ChangeNotifier {
 
   Future<void> _pollPending() async {
     final id = _pendingSolicitudId;
-    if (id == null) return;
+    // El agente entrega el token una sola vez: otra consulta a la vez recibiría un error.
+    if (id == null || _polling) return;
+    _polling = true;
     final LoginRequestStatus result;
     try {
       result = await _repository.checkLoginRequest(id);
     } on AgentUnavailableException {
       return;
     } on AgentErrorException catch (e) {
-      _stopWaitingWithError(e.message);
+      if (id == _pendingSolicitudId) _stopWaitingWithError(e.message);
       return;
+    } finally {
+      _polling = false;
     }
+    if (id != _pendingSolicitudId) return;
     switch (result) {
       case LoginRequestPending():
         return;
