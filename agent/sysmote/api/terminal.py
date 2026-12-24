@@ -24,7 +24,7 @@ router = APIRouter()
 
 @router.post("/terminales", status_code=201)
 def post_terminal(datos: NuevaTerminal) -> dict:
-    """Abre una sesión de terminal en el PC, con un comando inicial opcional."""
+    """Abre una sesión de terminal en el PC, con el shell del usuario."""
     return terminal_service.crear(datos)
 
 

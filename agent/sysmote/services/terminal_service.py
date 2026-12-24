@@ -25,7 +25,7 @@ def nuevo_id() -> str:
 
 
 def crear(datos: NuevaTerminal) -> dict:
-    """Abre una sesión, con su comando inicial y su ventana en el PC si se piden.
+    """Abre una sesión, con su ventana en el PC si se pide.
 
     Returns:
         El `id` de la sesión y `ventana`: si se ha lanzado la ventana. Que no se pueda abrir no
@@ -33,8 +33,6 @@ def crear(datos: NuevaTerminal) -> dict:
     """
     terminal_id = nuevo_id()
     tmux_repository.crear(terminal_id)
-    if datos.comando is not None:
-        tmux_repository.escribir_comando(terminal_id, datos.comando)
     ventana = datos.ventana and ventana_service.abrir(terminal_id)
     return {"id": terminal_id, "ventana": ventana}
 

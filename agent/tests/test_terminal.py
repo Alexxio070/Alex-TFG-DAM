@@ -74,6 +74,11 @@ def _captura(terminal_id) -> str:
     return subprocess.run(orden, capture_output=True, text=True, check=True).stdout
 
 
+def _teclear(terminal_id, texto) -> None:
+    orden = tmux_repository.orden_tmux("send-keys", "-t", f"={terminal_id}:", texto, "Enter")
+    subprocess.run(orden, check=True)
+
+
 def test_crear_listar_y_cerrar(client):
     assert client.get("/terminales").json() == {"terminales": []}
     primera, segunda = _abrir(client), _abrir(client)
@@ -83,16 +88,6 @@ def test_crear_listar_y_cerrar(client):
 
     assert client.delete(f"/terminales/{primera}").status_code == 204
     assert [t["id"] for t in client.get("/terminales").json()["terminales"]] == [segunda]
-
-
-def test_el_comando_inicial_se_ejecuta_y_el_shell_sigue_abierto(client):
-    terminal_id = _abrir(client, comando="echo suma=$((40 + 2)); exit_no=1")
-
-    _esperar(lambda: "suma=42" in _captura(terminal_id))
-    with _enganchar(client, terminal_id) as ws:
-        ws.send_text(TAMANO)
-        ws.send_bytes(b"echo sigue-$exit_no\r")
-        _leer_hasta(ws, "sigue-1")
 
 
 def test_el_tamano_llega_al_programa_y_se_puede_cambiar(client):
@@ -123,9 +118,8 @@ def test_desconectar_no_cierra_y_al_volver_no_falta_ni_se_repite_nada(client):
 
 
 def test_reenganche_con_un_programa_a_pantalla_completa(client):
-    terminal_id = _abrir(
-        client, comando=r"clear; echo normal; printf '\033[?1049h\033[Hcompleta'; cat"
-    )
+    terminal_id = _abrir(client)
+    _teclear(terminal_id, r"clear; echo normal; printf '\033[?1049h\033[Hcompleta'; cat")
     _esperar(lambda: _captura(terminal_id).startswith("completa"))
 
     with _enganchar(client, terminal_id) as ws:
