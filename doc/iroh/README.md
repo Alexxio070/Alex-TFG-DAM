@@ -26,7 +26,6 @@ Para no duplicar, estas cosas siguen en los documentos generales:
 
 (Rutas relativas a `../documentos-generales-del-proyecto/`.)
 
-## Por hacer
+## Limitaciones conocidas
 
-- Medir a mano las fugas de recursos nativos de iroh en el móvil (procedimiento en `04-pruebas.md`, «Limitaciones conocidas»).
-- Decidir si vale la pena montar un `Endpoint` iroh real dentro del entorno de test de Flutter: hoy la lógica de `IrohConnection` se prueba con una conexión falsa, y la conexión iroh real solo está probada a mano (ver `04-pruebas.md` §0).
+Las fugas de recursos nativos en el móvil no se han medido, y la conexión iroh real no tiene un test automático en la app. El autor las dio por cerradas el 19/11/2026: ver `04-pruebas.md`, «Limitaciones conocidas» y «Pendiente de test automático».
