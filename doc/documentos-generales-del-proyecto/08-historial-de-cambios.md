@@ -93,6 +93,13 @@ Este documento recoge, por orden cronológico, las cosas que **originalmente era
 | 23/12/2026 | Agente / Interfaz | Acciones rápidas implementadas sobre las sesiones de la terminal, con historial y sin tiempo máximo, estadísticas ni filtros | Aplicado en código y en la documentación |
 | 23/12/2026 | Agente | Historial y base de datos en la TUI, con la exportación de los datos y la estructura | Aplicado en código y en la documentación |
 | 24/12/2026 | Plan | Fase 5 (terminal y acciones rápidas) cerrada con pruebas pendientes, que pasan a la ronda 1 | Aplicado en la documentación; pruebas pendientes en `04` |
+| 24/12/2026 | Interfaz | Métricas se reconecta sola | Aplicado en código; sin probar en el móvil |
+| 24/12/2026 | Agente | «Cerrar todas las sesiones» y el cambio de contraseña cierran las terminales | Aplicado en código y en la documentación |
+| 24/12/2026 | Agente | La TUI pasa a ser un panel de una sola vista | Aplicado en código y en la documentación |
+| 24/12/2026 | Agente | Tres arreglos al abrir terminales | Aplicado en código y en la documentación |
+| 24/12/2026 | Interfaz | Arreglos de la app en el login, los diálogos y la pérdida de sesión | Aplicado en código; sin probar en el móvil |
+| 24/12/2026 | Agente | Arreglos del agente en la cuadrícula, la configuración y el historial | Aplicado en código y en la documentación |
+| 24/12/2026 | Documentación | La documentación se pone al día tras la ronda 1 | Aplicado |
 
 ---
 
@@ -924,3 +931,11 @@ Correcciones aplicadas tras revisar todos los documentos frente al código:
 - **Por qué:** los encontró la auditoría de la ronda 1.
 - **Afecta a:** `doc/terminal/05-acciones-rapidas.md`, `doc/agente/tests.md` y esta entrada. Código: `agent/sysmote/`.
 - **Estado:** aplicado y comprobado con las pruebas automáticas.
+
+### 24/12/2026 — La documentación se pone al día tras la ronda 1
+
+- **Qué era:** la documentación aún contaba cosas que ya no eran así: el control de energía y D-Bus como parte del proyecto, esperas crecientes en el login, 9 tablas, un registro de comandos, una clase por repositorio, botones que la TUI ya no tiene y el USB como método principal de prueba. Los README enseñaban la TUI antigua.
+- **Qué es ahora:** cada texto describe lo que hay. Los README tienen capturas del panel hechas con datos de ejemplo y dicen que el proyecto está revisado por el autor con ayuda de IA, sin auditoría externa.
+- **Por qué:** lo encontró la auditoría de la ronda 1.
+- **Afecta a:** `01` a `07`, `doc/agente/`, `doc/iroh/README.md`, `doc/terminal/01-que-es-y-como-funciona.md`, `doc/ui/`, los dos README, `doc/img/` y esta entrada. No cambia el código.
+- **Estado:** aplicado.

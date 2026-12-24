@@ -33,12 +33,12 @@ Públicas (sin token): `GET /estado`, `POST /registro`, `POST /login` y `GET /lo
 
 - `api`: versión del contrato (entero). Ver §7.
 - `configurado`: ya existe una cuenta.
-- `registro_abierto`: el agente acepta `POST /registro`. Solo es `true` entre que se pulsa la configuración inicial en la TUI y se crea la primera cuenta.
+- `registro_abierto`: el agente acepta `POST /registro`. Solo es `true` entre que se abre la ventana de emparejar en la TUI y se crea la primera cuenta.
 - `sesion_activa`: hay ahora mismo una sesión abierta (no revocada ni caducada). La app lo usa para avisar **antes del login** de que habrá que confirmar en la TUI (ver «Un solo dispositivo»). Es solo un booleano: no revela qué dispositivo ni qué usuario.
 
 ### `POST /registro`
 
-**Para qué sirve:** crear la cuenta del agente la primera vez. Solo se usa una vez en la vida del agente, justo después de escanear el QR de configuración inicial. Solo funciona con el modo registro abierto y con el código de un solo uso.
+**Para qué sirve:** crear la cuenta del agente la primera vez. Solo se usa una vez en la vida del agente, justo después de escanear el QR de registro. Solo funciona con el modo registro abierto y con el código de un solo uso.
 
 ```json
 { "codigo": "K7QX-M2PD-9WTR-4HNB", "usuario": "alex", "contrasena": "...", "dispositivo": "Pixel 8" }
@@ -242,7 +242,7 @@ sysmote://emparejar?v=1&dir=192.168.1.20:8443&huella=<64 hex>&iroh=<id>&codigo=K
 ```
 
 - `v`: versión del formato. `dir`: dirección del agente en la red local. `iroh`: identificador iroh; es lo que identifica al agente en la conexión remota. Va **siempre** en el QR, porque el agente arranca el túnel iroh junto con el resto.
-- `codigo`: código de registro de **un solo uso**, 16 caracteres en base32 (unos 80 bits), con **caducidad de 10 minutos**. Solo aparece en el QR de configuración inicial.
+- `codigo`: código de registro de **un solo uso**, 16 caracteres en base32 (unos 80 bits), con **caducidad de 10 minutos**. Solo aparece en el QR de registro.
 - El QR para volver a emparejar un móvil (reinstalación) no lleva `codigo`: tras escanearlo, la app fija la huella y pide el login.
 
 ### Hasta que haya escáner de QR (fase 8)

@@ -10,7 +10,7 @@
 **Administra tu PC Linux desde el móvil, estés donde estés, sin abrir puertos en el router ni montar una VPN.**
 
 > [!WARNING]
-> **Proyecto en desarrollo: todavía no se ha auditado y solo se ha probado en un móvil físico (Xiaomi Redmi 13C, Android 15).** Ya hay login (contraseña con Argon2 y sesiones con token) y las conexiones van cifradas: por HTTPS con la huella del certificado fijada en red local, y por el cifrado de iroh desde fuera. Aun así es una beta: úsala solo para probar. El agente escucha en toda la red local (`0.0.0.0:8443`); sin sesión solo responden `/estado`, el registro, el login y la consulta de una solicitud de login.
+> **Proyecto en desarrollo: revisado por el autor con ayuda de IA, sin auditoría externa, y probado solo en un móvil físico (Xiaomi Redmi 13C, Android 15).** Ya hay login (contraseña con Argon2 y sesiones con token) y las conexiones van cifradas: por HTTPS con la huella del certificado fijada en red local, y por el cifrado de iroh desde fuera. Aun así es una beta: úsala solo para probar. El agente escucha en toda la red local (`0.0.0.0:8443`); sin sesión solo responden `/estado`, el registro, el login y la consulta de una solicitud de login.
 
 Sysmote tiene dos piezas que se desarrollan juntas:
 
@@ -48,18 +48,18 @@ La pantalla de Notas muestra hoy datos de ejemplo: todavía no está conectada a
 
 <table>
   <tr>
-    <td align="center"><img src="doc/img/tui-emparejamiento.png" width="420" alt="Emparejamiento"><br><sub>Emparejamiento (con Seguridad y Servicio)</sub></td>
-    <td align="center"><img src="doc/img/tui-historial.png" width="420" alt="Historial"><br><sub>Historial</sub></td>
+    <td align="center"><img src="doc/img/tui-panel.png" width="420" alt="Panel"><br><sub>Panel</sub></td>
+    <td align="center"><img src="doc/img/tui-emparejar.png" width="420" alt="Emparejar el móvil"><br><sub>Emparejar el móvil</sub></td>
   </tr>
   <tr>
+    <td align="center"><img src="doc/img/tui-servicio.png" width="420" alt="Servicio"><br><sub>Servicio</sub></td>
     <td align="center"><img src="doc/img/tui-base-de-datos.png" width="420" alt="Base de datos"><br><sub>Base de datos</sub></td>
-    <td align="center"><img src="doc/img/tui-notas.png" width="420" alt="Notas"><br><sub>Notas</sub></td>
   </tr>
 </table>
 
 </div>
 
-La TUI tiene la estructura completa. Funcionan Emparejamiento (Dispositivo, Seguridad y Servicio), Historial y Base de datos (ver las tablas y exportarlas); falta Notas.
+Todo se ve en una sola pantalla y cada acción tiene una tecla. Faltan las notas, que llegan con la fase 8. Las capturas usan datos de ejemplo.
 
 ## Funciones
 
@@ -96,8 +96,8 @@ Diciembre de 2026. La app y el agente ya tienen login: se crea la cuenta con un 
 
 ## Limitaciones conocidas
 
-- **Desemparejar al desinstalar:** desinstalar la app del móvil o el agente del PC no desempareja automáticamente. Android no avisa a una app cuando se desinstala, y la app no puede distinguir un agente desinstalado de un PC apagado. Se desempareja con el botón «Desemparejar» (en la TUI o en la app), y la sesión caduca sola a los 7 días de iniciarla.
-- **Bloqueo por intentos:** el límite de intentos de login es por cuenta y no por dirección, porque por iroh todas las conexiones llegan desde `127.0.0.1`. Quien alcance el agente puede bloquear el login del dueño durante unos minutos con cinco intentos fallidos. La TUI tiene un botón para levantar el bloqueo.
+- **Desemparejar al desinstalar:** desinstalar la app del móvil o el agente del PC no desempareja automáticamente. Android no avisa a una app cuando se desinstala, y la app no puede distinguir un agente desinstalado de un PC apagado. Se desempareja con «Desemparejar» (tecla `d` en la TUI o botón en la app), y la sesión caduca sola a los 7 días de iniciarla.
+- **Bloqueo por intentos:** el límite de intentos de login es por cuenta y no por dirección, porque por iroh todas las conexiones llegan desde `127.0.0.1`. Quien alcance el agente puede bloquear el login del dueño durante unos minutos con cinco intentos fallidos. La tecla `r` de la TUI levanta el bloqueo.
 - **Sin escáner de QR:** la TUI muestra el QR de emparejamiento, pero la app aún no lo escanea. La dirección, la huella del certificado, el identificador de iroh y el código de registro se escriben a mano en la app.
 
 ## Instalación y uso
