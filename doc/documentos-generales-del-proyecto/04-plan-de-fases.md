@@ -198,7 +198,7 @@ Detalle técnico: `01` §8 (Despliegue) y `02` §7.
 
 Detalle técnico: `01` §3 (Módulos A y E) y §6.3 (exportaciones), `doc/terminal/` y `07` §3.3 y §3.10.
 
-**Terminada cuando:** puedes trabajar con tu shell real desde el móvil, incluidos `htop` y `vim`, desde fuera de casa, y un comando largo sigue ejecutándose tras cerrar la app y se recupera al volver a abrirla; y puedes crear el grupo "Proyecto", añadirle la acción "Actualizar repo", pulsarla y ver su salida en directo en una pestaña de la terminal que se cierra sola al terminar, consultar el historial, editarla y borrarla, y los dos botones de exportación dejan sus archivos en el escritorio.
+**Terminada cuando:** puedes trabajar con tu shell real desde el móvil, incluidos `htop` y `vim`, desde fuera de casa, y un comando largo sigue ejecutándose tras cerrar la app y se recupera al volver a abrirla; y puedes crear el grupo "Proyecto", añadirle la acción "Actualizar repo", pulsarla y ver su salida en directo en una pestaña de la terminal que se cierra sola al terminar, consultar el historial, editarla y borrarla, y las dos teclas de exportación de la TUI dejan sus archivos en el escritorio.
 
 **Estado (24/12/2026): fase cerrada, con pruebas pendientes.** La terminal, las acciones rápidas con su historial y la sección «Base de datos» de la TUI están hechas.
 
@@ -317,7 +317,6 @@ Lo que no entra estrictamente en ninguna fase (pulidos, auditorías, pruebas pen
 | Probar de punta a punta `sesion_caducada` con el agente real | Ronda 1 |
 | Probar el cliente HTTPS tras dejar la app parada más de 5 s | Ronda 1 |
 | Comprobar qué camino usa iroh (directo o relé) y el cambio de Wi-Fi a datos con la app abierta | Ronda 1 |
-| Barrido de menciones al USB con `adb reverse`, obsoleto desde el 19/11/2026 | Ronda 1 |
 | Comprobación legal del nombre «Sysmote» (`07` §3.8) | Antes de publicar la primera versión |
 | Limpieza del historial de git (autores, etiqueta `v0.1-beta`) | Ronda 3 |
 | Firma y versionado del APK | Ronda 3 |

@@ -18,7 +18,6 @@ La app nunca accede al PC directamente: siempre pide las cosas al agente, y es e
 **Qué se puede hacer con ella:**
 - usar una terminal real del PC desde el móvil, como si se estuviera delante;
 - ver en vivo cómo va el PC (uso de CPU, temperatura, memoria, disco);
-- apagar, reiniciar, suspender o bloquear el PC en remoto;
 - ver qué procesos corren en el PC y cuánto consumen, buscarlos, congelarlos o cerrarlos;
 - guardar comandos frecuentes como botones de un toque (por ejemplo, «actualizar el sistema» o «hacer una copia de seguridad»);
 - dejar notas de texto o enlaces compartidos entre el móvil y el PC;
@@ -34,11 +33,11 @@ La app nunca accede al PC directamente: siempre pide las cosas al agente, y es e
 
 ### Primera configuración y emparejamiento
 
-Antes de poder usar la app, hay que emparejar el móvil con el PC una vez. En el PC se escribe `sysmote` y se abre una pantalla de texto con botones, donde se pulsa "configuración inicial". Esa pantalla muestra un **código QR** en la propia terminal. Se abre la app en el móvil, se escanea ese código con la cámara, y con eso el móvil ya sabe cómo encontrar a ese PC y confía en él. A continuación se crea un usuario y una contraseña para la app, y a partir de ahí los dos dispositivos quedan emparejados: el PC se empareja con un único móvil.
+Antes de poder usar la app, hay que emparejar el móvil con el PC una vez. En el PC se escribe `sysmote` y se abre una pantalla de texto que, si aún no hay ningún móvil emparejado, muestra un **código QR** en la propia terminal. Se abre la app en el móvil, se escanea ese código con la cámara, y con eso el móvil ya sabe cómo encontrar a ese PC y confía en él. A continuación se crea un usuario y una contraseña para la app, y a partir de ahí los dos dispositivos quedan emparejados: el PC se empareja con un único móvil.
 
 ### Iniciar sesión y seguridad
 
-Una vez emparejados, cada vez que se usa la app hay que iniciar sesión con el usuario y la contraseña creados al emparejar. El PC guarda la contraseña de forma que ni él mismo puede leerla directamente (solo puede comprobar si una contraseña es correcta, no recuperarla). Si alguien intenta adivinar la contraseña a base de probar, el sistema le obliga a esperar cada vez más entre intentos. Y en cualquier momento se puede, desde el propio PC, cerrar todas las sesiones abiertas, por ejemplo si se pierde el teléfono.
+Una vez emparejados, cada vez que se usa la app hay que iniciar sesión con el usuario y la contraseña creados al emparejar. El PC guarda la contraseña de forma que ni él mismo puede leerla directamente (solo puede comprobar si una contraseña es correcta, no recuperarla). Si alguien intenta adivinar la contraseña a base de probar, el sistema bloquea el acceso diez minutos cada cinco fallos seguidos. Y en cualquier momento se puede, desde el propio PC, cerrar la sesión y todas las terminales abiertas, por ejemplo si se pierde el teléfono.
 
 ### Terminal remota
 
@@ -95,7 +94,7 @@ Según los requisitos mínimos del proyecto final de DAM (apartados generales y 
 | CRUD de al menos dos entidades relacionadas | Grupos y acciones rápidas (fase 5); reforzado con reglas de alerta/notificaciones y notas |
 | Lógica de negocio (búsquedas, cálculos, filtrado) | Reglas y validaciones de la cuadrícula (orden, nombres únicos, límites), estados e historial de las ejecuciones, reglas de alerta por umbral |
 | Gestión de errores y feedback al usuario | Avisos de conexión con reintento, confirmaciones antes de acciones destructivas, mensajes de error claros |
-| Base de datos con mínimo 3-4 tablas y relaciones | 9 tablas relacionadas en `schema.sql` |
+| Base de datos con mínimo 3-4 tablas y relaciones | 8 tablas en `schema.sql`, 11 al terminar (`04`) |
 | Acceso a datos mediante clases o funciones estructuradas | Patrón repository, una clase por tabla, sin ORM |
 | Script de creación o exportación de la base de datos | `schema.sql`, más exportación de datos y estructura desde la TUI |
 | Documentación completa (introducción, planificación, tecnologías, BD, pruebas, manual, estado del arte) | `doc/documentos-generales-del-proyecto/` (01-09) |
@@ -113,10 +112,10 @@ Resultados de Aprendizaje (RA) según el Real Decreto 405/2023, de 29 de mayo (c
 |---|---|---|---|
 | Sistemas Informáticos | 0483 | RA4, RA5, RA6 | Agente como servicio de usuario de systemd (RA4: cuentas, servicios y procesos); redes locales con mDNS y acceso remoto por iroh (RA5, RA6) |
 | Bases de Datos | 0484 | RA2, RA3, RA4, RA6 | Diseño del esquema relacional (`schema.sql`): creación de tablas (RA2), consultas y modificación vía repositorios (RA3, RA4), modelo normalizado con diagrama E/R (RA6) |
-| Programación | 0485 | RA2, RA4, RA5, RA9 | Programación orientada a objetos en Python y Dart (RA2, RA4), E/S con ficheros (log de comandos, config TOML) (RA5), integridad de datos en SQLite (RA9) |
+| Programación | 0485 | RA2, RA4, RA5, RA9 | Programación orientada a objetos en Python y Dart (RA2, RA4), E/S con ficheros (exportaciones, config TOML) (RA5), integridad de datos en SQLite (RA9) |
 | Lenguajes de Marcas | 0373 | RA6, RA7 | Intercambio de información en JSON entre la app y el agente (RA6); exportación de datos y estructura de la BD desde la TUI (RA7) |
-| Entornos de Desarrollo | 0487 | RA3, RA4, RA6 | Pruebas automáticas con pytest y flutter_test (RA3); Git, refactorización e integración continua (RA4); diagrama de casos de uso de la memoria (RA6) |
-| Acceso a Datos | 0486 | RA1, RA2, RA6 | Acceso a ficheros (log de comandos, configuración) (RA1); conexión a SQLite sin ORM (RA2, explícitamente sin usar la herramienta de mapeo del RA3); componentes de acceso a datos con patrón repository (RA6) |
+| Entornos de Desarrollo | 0487 | RA3, RA4, RA6 | Pruebas automáticas con pytest y flutter_test (RA3); Git, refactorización y publicación automática del agente, que pasa antes sus tests (RA4); diagrama de casos de uso de la memoria (RA6) |
+| Acceso a Datos | 0486 | RA1, RA2, RA6 | Acceso a ficheros (exportaciones, configuración) (RA1); conexión a SQLite sin ORM (RA2, explícitamente sin usar la herramienta de mapeo del RA3); componentes de acceso a datos con patrón repository (RA6) |
 | Desarrollo de Interfaces | 0488 | RA3, RA4, RA7 | Componentes visuales propios de la app (RA3); diseño con criterios de usabilidad (RA4); distribución del APK en releases (RA7). No aplica RA2 (interfaces naturales por voz/gestos/realidad aumentada): el proyecto no las usa |
 | Programación Multimedia y Dispositivos Móviles | 0489 | RA1, RA2 | Tecnologías de desarrollo móvil (Flutter) evaluadas y aplicadas (RA1); app con sensores (cámara para el QR), conexiones HTTP/HTTPS y persistencia (RA2). No aplica RA3-RA5 (contenido multimedia y motores de videojuegos): fuera del alcance |
 | Programación de Servicios y Procesos | 0490 | RA1, RA3, RA4, RA5 | Ejecución de acciones rápidas en procesos aparte, sobre tmux, con aviso al terminar (RA1); socket Unix de `sysmote notify` (RA3); servicios REST/WebSocket con FastAPI (RA4); TLS, Argon2 y tokens de sesión (RA5) |

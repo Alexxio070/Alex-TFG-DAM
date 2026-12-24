@@ -62,7 +62,7 @@ Cada bloque sigue el mismo esquema:
 - **Necesidad:** un programa que se ejecute en segundo plano, acceda al sistema (procesos, PTY, D-Bus) y atienda peticiones del móvil de forma concurrente.
 - **Tipo de tecnología:** lenguaje con buen acceso al sistema + framework web asíncrono.
 - **Elección:** **Python 3.11+ con FastAPI y Uvicorn.**
-  - Python tiene las librerías de sistema más maduras para este caso (psutil, dbus-fast, zeroconf, bindings de iroh) y permite desarrollar rápido.
+  - Python tiene las librerías de sistema más maduras para este caso (psutil, zeroconf, bindings de iroh) y permite desarrollar rápido.
   - FastAPI es asíncrono (*asyncio*): una misma instancia puede atender REST y varios WebSocket (terminal, métricas, eventos) a la vez sin bloquearse. Valida los datos automáticamente (con **Pydantic**, declarado como dependencia directa) y genera documentación de la API, útil para probar sin la app.
 - **Alternativas descartadas:**
   - *Go:* muy buen rendimiento y binario único, pero menos librerías listas para D-Bus y un segundo lenguaje nuevo que aprender a la vez que Dart.
@@ -115,7 +115,7 @@ Cada bloque sigue el mismo esquema:
   - *Colas de tareas (Celery, RQ):* requieren un broker externo; excesivo para ejecuciones de un solo usuario.
 
 ### 2.6 Interfaz del agente en el PC (TUI y comandos)
-- **Necesidad:** manejar el agente desde el PC: configuración inicial y QR de registro, QR de emparejamiento, instalar o quitar el servicio, estado, cambiar la contraseña, cerrar todas las sesiones, notas del espacio compartido y exportaciones de la base de datos. Además, dos comandos que no puede lanzar una persona desde una interfaz: `sysmote serve` (lo arranca systemd) y `sysmote notify "mensaje"` (scripts y *hooks*).
+- **Necesidad:** manejar el agente desde el PC: configuración inicial y QR de registro, QR de emparejamiento, instalar o quitar el servicio, estado, cambiar la contraseña, cerrar la sesión, notas del espacio compartido y exportaciones de la base de datos. Además, dos comandos que no puede lanzar una persona desde una interfaz: `sysmote serve` (lo arranca systemd) y `sysmote notify "mensaje"` (scripts y *hooks*).
 - **Tipo de tecnología:** framework de interfaz de texto (TUI) y framework de CLI.
 - **Elección (decidida el 12/10/2026):**
   - **Textual** para la TUI: al escribir `sysmote` se abre un panel que se maneja con el teclado. Es un framework de Python para aplicaciones de terminal (licencia MIT), con widgets como `DataTable`, pantallas modales y una API de *workers* para tareas largas o de red sin bloquear la interfaz.
@@ -199,7 +199,7 @@ Cada bloque sigue el mismo esquema:
 ### 5.2 Autenticación
 - **Necesidad:** que solo el propietario pueda usar el agente.
 - **Tipo de tecnología:** contraseña con hash + tokens de sesión.
-- **Elección:** **contraseña con Argon2** (`argon2-cffi` 25.1, versión comprobada en PyPI el 18/11/2026) y **tokens de sesión opacos** (aleatorios) guardados con hash en SQLite. Se pueden revocar al instante (botón «Cerrar todas las sesiones» de la TUI).
+- **Elección:** **contraseña con Argon2** (`argon2-cffi` 25.1, versión comprobada en PyPI el 18/11/2026) y **tokens de sesión opacos** (aleatorios) guardados con hash en SQLite. Se pueden revocar al instante («Cerrar sesión» en la TUI).
 - **Alternativas descartadas:**
   - *JWT:* no se pueden revocar hasta que caducan; con un único dispositivo no aportan nada frente a tokens opacos.
   - *2FA (TOTP):* descartado para mantener la configuración mínima; se compensa con límite de intentos y contraseña robusta.
@@ -209,7 +209,7 @@ Cada bloque sigue el mismo esquema:
 ## 6. Persistencia
 
 ### 6.1 Base de datos
-- **Necesidad:** guardar de forma persistente y relacionada los usuarios, sesiones, intentos de login, grupos, acciones rápidas, ejecuciones, reglas de alerta, notificaciones y notas (9 tablas; diseño en `01` §6).
+- **Necesidad:** guardar de forma persistente y relacionada los usuarios, sesiones, intentos y solicitudes de login, códigos de registro, grupos, acciones rápidas, ejecuciones, reglas de alerta, notificaciones y notas (11 tablas al terminar, 8 desde la fase 5; diseño en `01` §6).
 - **Tipo de tecnología:** base de datos relacional embebida.
 - **Elección:** **SQLite** con el módulo estándar `sqlite3`, en `~/.local/share/sysmote/sysmote.db`, creada con el script `agent/sysmote/schema.sql`. Sin servidor que instalar ni mantener, con transacciones, claves foráneas y borrado en cascada. SQLite trae las claves foráneas desactivadas por defecto, así que el agente ejecuta `PRAGMA foreign_keys = ON` en cada conexión; sin eso no se aplican ni las claves foráneas ni el `ON DELETE CASCADE`.
 - **Alternativas descartadas:**
@@ -218,10 +218,10 @@ Cada bloque sigue el mismo esquema:
   - *Todo en JSON:* sin relaciones ni transacciones; riesgo de corrupción con escrituras concurrentes.
 
 ### 6.2 Acceso a los datos
-- **Necesidad:** que el resto del agente no dependa de cómo se guardan los datos y que el acceso esté organizado en clases.
+- **Necesidad:** que el resto del agente no dependa de cómo se guardan los datos y que el acceso esté organizado por entidades.
 - **Tipo de tecnología:** patrón repositorio.
-- **Elección:** **una clase repositorio por entidad** (`UsuarioRepository`, `GrupoRepository`, `AccionRepository`…) con consultas SQL parametrizadas. Los servicios de negocio solo usan los repositorios.
-- **Alternativas descartadas:** *ORM (SQLAlchemy):* añade otra herramienta que aprender; con 9 tablas sencillas, SQL directo en repositorios es más claro y más fácil de explicar en la memoria.
+- **Elección:** **un módulo repositorio por entidad** (`usuario_repository.py`, `grupo_repository.py`, `accion_repository.py`…), con funciones que reciben la conexión y ejecutan consultas SQL parametrizadas. No guardan estado, así que no necesitan ser clases. Los servicios de negocio solo usan los repositorios.
+- **Alternativas descartadas:** *ORM (SQLAlchemy):* añade otra herramienta que aprender; con pocas tablas sencillas, SQL directo en repositorios es más claro y más fácil de explicar en la memoria.
 
 ### 6.3 Configuración
 - **Necesidad:** ajustes editables a mano (puertos, relés, umbrales por defecto).
@@ -281,7 +281,7 @@ Cada bloque sigue el mismo esquema:
 - **Necesidad:** probar la app aunque la red del centro bloquee la comunicación entre el móvil y el PC.
 - **Tipo de tecnología:** conexión directa entre dispositivos sin red externa.
 - **Elección:**
-  - **`adb reverse`** por USB (método principal): la app se conecta a `127.0.0.1` y llega al agente del portátil por el cable;
+  - **móvil físico por red local** (método principal): el móvil y el portátil en la misma Wi-Fi;
   - **emulador de Android Studio** (`10.0.2.2` apunta al anfitrión); iroh se prueba en el móvil físico (no se ha comprobado si `iroh_flutter` funciona en el emulador);
   - **punto de acceso del móvil** para probar como LAN real.
-- **Alternativas descartadas:** *usar la red del centro:* no garantizada; *máquina virtual accesible por red:* mismo problema de red.
+- **Alternativas descartadas:** *`adb reverse` por USB:* se usó en la fase 1 y está obsoleto desde el 19/11/2026, porque la red local y iroh ya funcionan en el móvil; *usar la red del centro:* no garantizada; *máquina virtual accesible por red:* mismo problema de red.

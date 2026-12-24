@@ -42,7 +42,7 @@ Este documento complementa a los archivos 01–06, 08 y 09. Aquellos describen *
 | Acceso remoto | **iroh**, túnel local (patrón dumbpipe), en la fase 2 (adelantado el 02/10/2026 por ser la parte más crítica) | Cero configuración para el usuario, sin servidores propios, y si falla se cae automáticamente a "solo LAN" | Tailscale y WireGuard (VPN del sistema en el móvil: Android permite una sola y exigen app y cuenta, o un extremo alcanzable), relé propio (cifrado propio y servidor que pagar), Cloudflare Tunnel. Razonamiento completo y fuentes: `02` §3.3. WebRTC con STUN/TURN **queda como respaldo** solo si iroh da problemas reales (27/09/2026) |
 | Puente Flutter ↔ iroh | Plugin **`iroh_flutter`** (pub.dev) llamado desde Dart, sin puente en Kotlin | La app tiene un `IrohMetricsRepository` con la misma interfaz que el repositorio HTTP; `ConnectionModeMetricsRepository` elige uno u otro según Ajustes, así que ViewModels y vistas no cambian | Platform channel con módulo Kotlin: el binding publicado no incluye Android y habría que compilarlo igualmente |
 | Red restrictiva real | Probado en una red restrictiva real, que no era la del centro: iroh conecta y funciona (confirmado por el autor, 12/11/2026) | Confirma que iroh funciona por el relé en una red restrictiva. La red del centro sigue sin probarse (§3.8) | — |
-| Tokens | Opacos, con hash en SQLite | Revocables al instante (botón «Cerrar todas las sesiones») | JWT (no revocables; innecesarios con un solo dispositivo) |
+| Tokens | Opacos, con hash en SQLite | Revocables al instante («Cerrar sesión» en la TUI) | JWT (no revocables; innecesarios con un solo dispositivo) |
 | BD | SQLite con `sqlite3` + patrón repositorio + `schema.sql` | Sencillo, sin servidor, cumple la normativa. El tutor confirmó que SQLite local es válido (28/09/2026) | SQLAlchemy (excesivo), MySQL, Firebase |
 | Instalación del agente | **pipx**, con el agente publicado en PyPI (`sysmote`) | Usa el Python de la distro; evita atar el agente a la glibc con la que se compila, aunque iroh exige glibc ≥ 2.28 | PyInstaller (atado a la glibc de compilación), pip directo (bloqueado en distros modernas), Flatpak (su aislamiento impide PTY y D-Bus) |
 | Servicio | systemd de usuario con `default.target` + linger opcional | Al quitar lo gráfico, no hace falta la sesión gráfica | `graphical-session.target` |
@@ -87,7 +87,7 @@ Este documento complementa a los archivos 01–06, 08 y 09. Aquellos describen *
 ### 3.6 Requisitos mínimos de DAM
 Se evaluó el proyecto contra la normativa del centro. Huecos detectados y cómo se resolvieron:
 - **CRUD de 2 entidades relacionadas:** se añadieron las **acciones rápidas**: `grupo` 1:N `accion_rapida` 1:N `ejecucion`, con CRUD completo de grupos y acciones. Refuerzo con `regla_alerta` 1:N `notificacion` y con `nota` (espacio compartido).
-- **BD de 3–4 tablas:** el diseño tiene 9 tablas, con `schema.sql` y repositorios.
+- **BD de 3–4 tablas:** el diseño tiene 11 tablas (8 desde la fase 5), con `schema.sql` y repositorios.
 - **Diseño de BD, casos de uso, pruebas y capturas en la memoria:** incluidos en la documentación y en el plan.
 - **Elemento diferenciador:** cubierto de sobra (cámara/QR, servicio en segundo plano con notificaciones, P2P, terminal remota).
 - **Flutter:** la normativa cita "Android Studio, Kotlin, Java" y Flutter no aparece, pero **el tutor lo aceptó (26/09/2026)**. Riesgo cerrado.
@@ -180,7 +180,7 @@ Con su fecha límite para resolverlas. Cuando una se cierre, se pasa a la secci�
 Calendario, criterios, orden de recortes y lo que nunca se recorta: `04-plan-de-fases.md`. Lo esencial:
 - **Beta v0.1 (mediados de diciembre – Navidad):** interfaz definitiva, métricas y conexión por iroh, sin login. No necesita cumplir los mínimos de DAM.
 - **Hito de febrero:** la app se conecta al PC por iroh y ofrece la terminal y las gráficas.
-- **Defensa:** primera semana de junio de 2027. Fechas pendientes: §3.8.
+- **Defensa:** primera o segunda semana de junio de 2027. Fechas pendientes: §3.8.
 
 ---
 

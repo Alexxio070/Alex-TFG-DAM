@@ -12,7 +12,7 @@
 
 Sysmote es una herramienta de código abierto para **administrar un PC con GNU/Linux desde el móvil cuando no estás delante de él**, tanto desde la red de casa como desde fuera (4G/5G u otra Wi-Fi), sin configurar el router ni instalar nada más en el móvil.
 
-El sistema tiene dos piezas: **una app Android** hecha con Flutter y **un agente en el PC** escrito en Python (FastAPI) que se ejecuta como servicio de usuario de systemd. Sus funciones (terminal remota, monitorización, procesos, energía, acciones rápidas, espacio compartido de notas y notificaciones) se detallan en §3.
+El sistema tiene dos piezas: **una app Android** hecha con Flutter y **un agente en el PC** escrito en Python (FastAPI) que se ejecuta como servicio de usuario de systemd. Sus funciones (terminal remota, monitorización, procesos, acciones rápidas, espacio compartido de notas y notificaciones) se detallan en §3.
 
 La filosofía de diseño es: **solo se incluyen funciones que tienen sentido estando lejos del equipo**. Lo que únicamente es útil delante del PC (control multimedia, portapapeles, personalización del escritorio…) queda fuera del alcance y se recoge en `06-ideas-de-futuro.md`.
 
@@ -24,7 +24,7 @@ El desarrollo es incremental: una primera **beta (v0.1)** con la interfaz defini
 
 Las herramientas existentes cubren partes del problema, pero ninguna lo resuelve completo: KDE Connect solo sirve cerca del PC y en la misma red; los clientes SSH móviles exigen exponer el PC a Internet y no monitorizan ni avisan; Cockpit no es una app móvil. Comparativa completa en §11.
 
-**Valor diferencial:** una única app que combina terminal real, monitorización, procesos, energía, acciones rápidas, espacio compartido y avisos, y que funciona desde cualquier sitio con una configuración mínima.
+**Valor diferencial:** una única app que combina terminal real, monitorización, procesos, acciones rápidas, espacio compartido y avisos, y que funciona desde cualquier sitio con una configuración mínima.
 
 > KDE Connect es una herramienta para cuando estás cerca del PC; Sysmote es una herramienta para cuando no lo estás.
 
@@ -100,7 +100,7 @@ En la app se llaman **macros** y aparecen como una **cuadrícula de botones** en
 - **CRUD completo desde la app:** crear, editar, borrar y buscar notas.
 - **Tipo deducido por el agente:** el usuario solo pega o escribe el contenido. Al guardar, el agente marca la nota como `enlace` si incluye alguna dirección web (`http://`, `https://` o `www.`) en cualquier parte del texto, y como `texto` en caso contrario. La app usa la misma regla solo para mostrar los enlaces como pulsables.
 - **Pantalla:** lista de tarjetas con texto seleccionable y enlaces que se abren al pulsarlos, botones de copiar y editar, y un formulario de un único campo.
-- **En el PC:** desde la TUI (`sysmote`), con botones para añadir y ver notas.
+- **En el PC:** desde la TUI (`sysmote`), en una ventana con su propia tecla para añadir y ver notas.
 - La app pide las notas al agente al abrir la pantalla del espacio compartido y al deslizar hacia abajo para recargar; no hace falta actualización al momento, porque es una app pensada para usarla lejos del PC.
 - Si los dos lados editan la misma nota a la vez, se guarda el último cambio.
 - *Imágenes en el espacio compartido: **aún pensándolo**.* No forman parte del alcance confirmado.
@@ -131,9 +131,9 @@ Rutas de la API: ver «API REST (resumen)» al final de esta sección.
 ### Navegación y pantallas de la app
 La app se organiza con un **menú lateral (drawer)** con cinco secciones: **Inicio** (cuadrícula de acciones rápidas, Módulo E), **Métricas** (Módulo B), **Procesos** (Módulo D), **Terminal** (Módulo A) y **Notas** (espacio compartido, Módulo F). En el pie del menú están el botón de **Ajustes** (engranaje) y el estado de conexión ("Conectado" / "Sin emparejar").
 
-- **Ajustes:** unidades de temperatura (°C / °F) y de almacenamiento (GB / GiB), alerta de temperatura, tamaño de fuente de la terminal, tema claro u oscuro, color de acento (uno de seis), modo de conexión **Local / iroh** con la dirección del agente (`host:puerto` en Local, identificador a mano en iroh) y emparejar o desemparejar el móvil. Se guardan en el propio móvil. La alerta de temperatura de Ajustes solo resalta el valor en la pantalla de métricas cuando supera el límite elegido (60–95 °C); no es una regla de alerta del agente (Módulo G) ni genera notificaciones. Cerrar sesión y los datos del servidor se añaden cuando exista el login.
+- **Ajustes:** unidades de temperatura (°C / °F) y de almacenamiento (GB / GiB), alerta de temperatura, tamaño de fuente de la terminal, tema claro u oscuro, color de acento (uno de seis), modo de conexión **Local / iroh** con la dirección del agente (`host:puerto` en Local, identificador a mano en iroh) y emparejar o desemparejar el móvil. Se guardan en el propio móvil. La alerta de temperatura de Ajustes solo resalta el valor en la pantalla de métricas cuando supera el límite elegido (60–95 °C); no es una regla de alerta del agente (Módulo G) ni genera notificaciones. También permite cerrar la sesión.
 - **Pantallas secundarias de Inicio:** carpeta, edición de carpeta, creación rápida, ficha de la acción e historial de ejecuciones (ver Módulo E). A la ficha se llega manteniendo pulsada la acción, y al historial, desde el icono de Inicio o desde la ficha.
-- **Aún sin ubicación decidida:** reglas de alerta e historial de notificaciones (Módulo G), y las pantallas de login, conexión y escaneo del QR (Módulo H y §5). *Ubicación pendiente de revisión.*
+- **Aún sin ubicación decidida:** reglas de alerta e historial de notificaciones (Módulo G), y el escaneo del QR (Módulo H y §5). *Ubicación pendiente de revisión.*
 
 ### API REST (resumen)
 Rutas de los módulos con CRUD completo. Las de grupos, acciones y ejecuciones están implementadas (detalle en [`../terminal/05-acciones-rapidas.md`](../terminal/05-acciones-rapidas.md)); las de notas, reglas y notificaciones son diseño. El resto de módulos aún no tiene rutas concretas documentadas.
@@ -176,9 +176,9 @@ App Android (Flutter): Vistas → ViewModels (provider) → Repositorios → Ser
   LAN: conexión directa TLS, descubrimiento mDNS  │  WAN: túnel iroh (QUIC cifrado; relé → directa si el NAT lo permite)
         └──────────────────────────┬──────────────────────────┘
 Agente PC (Python): Rutas API (FastAPI) → Servicios → Repositorios → SQLite
-  tmux · psutil · dbus-fast · iroh · TUI "sysmote" · socket Unix para "sysmote notify"
+  tmux · psutil · iroh · TUI "sysmote" · socket Unix para "sysmote notify"
         │
-GNU/Linux: /proc y /sys · D-Bus (systemd-logind) · systemd (usuario)
+GNU/Linux: /proc y /sys · systemd (usuario)
 ```
 
 *(\*) La implementación del servicio en primer plano se decide en la fase 6 (`02` §4.1).*
@@ -198,7 +198,7 @@ GNU/Linux: /proc y /sys · D-Bus (systemd-logind) · systemd (usuario)
 - **Modelos:** clases de datos que representan cada entidad.
 
 ### 4.3 Comunicación
-- **REST (HTTP/JSON):** peticiones puntuales, como login, energía y el CRUD de grupos, acciones, notas, reglas y notificaciones.
+- **REST (HTTP/JSON):** peticiones puntuales, como el login y el CRUD de grupos, acciones, notas, reglas y notificaciones.
 - **WebSocket:** canales continuos para la terminal, las métricas en vivo y los eventos o notificaciones.
 - En la beta las métricas se obtienen por consulta periódica REST (cada 1 s) por simplicidad.
 
@@ -207,7 +207,7 @@ Para no duplicar código entre LAN y WAN, el acceso remoto funciona como un **t�
 
 1. **En el PC,** el agente crea un punto de conexión iroh que reenvía todo lo que recibe a su propio servidor FastAPI local.
 2. **En el móvil,** la app usa el plugin `iroh_flutter` desde Dart, sin puente en Kotlin: `IrohMetricsRepository` abre una conexión iroh con el identificador del PC y, por cada petición, un *stream* en el que escribe la petición HTTP y lee la respuesta. Detalle en `doc/iroh/02-implementacion.md` y `02` §4.2.
-3. **El resto de la app** no cambia: `ConnectionModeMetricsRepository` elige entre el repositorio HTTP (LAN) y el de iroh según el modo de Ajustes, y los ViewModels y vistas usan la misma interfaz. De momento solo las métricas viajan por iroh; el resto de funciones, en sus fases (login desde la fase 3; el TLS propio solo se aplica en red local, ver §5.1).
+3. **El resto de la app** no cambia: `ConnectionModeMetricsRepository` elige entre el repositorio HTTP (LAN) y el de iroh según el modo de Ajustes, y los ViewModels y vistas usan la misma interfaz. El login, la terminal y las acciones rápidas eligen el transporte del mismo modo. El TLS propio solo se aplica en red local (§5.1).
 
 iroh identifica a cada equipo por su clave pública. La conexión empieza a través de un relé cifrado y después intenta pasar a directa atravesando el NAT; si no lo consigue, sigue por el relé. Se usan los relés públicos del proyecto (límites en §10). Cada arranque genera una identidad nueva por defecto, así que el agente guarda su clave secreta (`SecretKey`) y la carga al arrancar para conservar el mismo identificador.
 
@@ -224,7 +224,7 @@ El usuario escribe `sysmote` en el PC y se abre la **TUI** (interfaz de texto, v
 
 Con el escáner de la fase 8, la app escanea el QR con la cámara (`mobile_scanner`), guarda la huella del certificado (**certificate pinning**) y muestra el mensaje "Emparejado, se necesita crear autenticación". Después abre un diálogo para crear el usuario y la contraseña, con confirmación y validación de robustez. El agente comprueba el código de registro, guarda la contraseña con hash **Argon2** y **cierra el modo registro** en cuanto se crea la primera cuenta. Un código caducado o ya usado no sirve.
 
-A partir de entonces la app solo confía en ese certificado. Esto vale para la conexión por red local (USB o LAN). **Por iroh no se añade un TLS propio:** la conexión de iroh ya va cifrada de extremo a extremo (QUIC con TLS 1.3) y autentica al agente por su clave pública, el identificador iroh, que viaja en el QR. El identificador cumple así el papel de la huella, y el login sigue siendo obligatorio. El túnel reenvía a un puerto HTTP interno que solo escucha en `127.0.0.1`. Para volver a emparejar la app (por ejemplo, reinstalada), la TUI tiene un botón que muestra el QR de emparejamiento (sin código de registro); tras escanearlo, la app pide el login.
+A partir de entonces la app solo confía en ese certificado. Esto vale para la conexión por red local. **Por iroh no se añade un TLS propio:** la conexión de iroh ya va cifrada de extremo a extremo (QUIC con TLS 1.3) y autentica al agente por su clave pública, el identificador iroh, que viaja en el QR. El identificador cumple así el papel de la huella, y el login sigue siendo obligatorio. El túnel reenvía a un puerto HTTP interno que solo escucha en `127.0.0.1`. Para volver a emparejar la app (por ejemplo, reinstalada), la tecla `e` de la TUI muestra el QR de emparejamiento (sin código de registro); tras escanearlo, la app pide el login.
 
 La TUI no crea la cuenta: solo abre el modo registro. La cuenta la crea la app con `POST /registro` y el código de registro (16 caracteres en base32, un solo uso, 10 minutos; se acepta sin guiones y en minúsculas). La contraseña debe tener como mínimo 5 caracteres, un número y una mayúscula. Hasta que llegue el escáner de QR de la app (fase 8), la dirección, la huella y el código se escriben a mano y la huella se compara a ojo con la de la TUI.
 
@@ -241,13 +241,13 @@ La TUI no crea la cuenta: solo abre el modo registro. La cuenta la crea la app c
 | Amenaza | Riesgo | Mitigación |
 |---|---|---|
 | Alguien en la misma Wi-Fi intercepta el tráfico o suplanta al PC | Robo de credenciales, acceso a la shell | TLS con certificado fijado en la primera conexión |
-| Ataque de fuerza bruta a la contraseña | Acceso completo como el usuario | Contraseña robusta obligatoria, Argon2, límite de intentos con esperas crecientes |
-| Robo o pérdida del móvil | Acceso con la sesión guardada | Token en almacenamiento cifrado; revocación desde la TUI (cerrar todas las sesiones). Riesgo residual aceptado: si el móvil está desbloqueado, la app es accesible (mitigación futura: desbloqueo biométrico) |
+| Ataque de fuerza bruta a la contraseña | Acceso completo como el usuario | Contraseña robusta obligatoria, Argon2, límite de intentos: 5 fallos seguidos bloquean el login 10 minutos |
+| Robo o pérdida del móvil | Acceso con la sesión guardada | Token en almacenamiento cifrado; revocación desde la TUI («Cerrar sesión»). Riesgo residual aceptado: si el móvil está desbloqueado, la app es accesible (mitigación futura: desbloqueo biométrico) |
 | Alguien usa el QR de registro antes que el usuario | Crear la cuenta en su lugar | Código de un solo uso con caducidad corta; el QR solo se muestra en la pantalla del PC; el modo registro se cierra tras la primera cuenta |
 | Acceso desde Internet a través de iroh | Conexiones no autorizadas | El túnel solo da acceso al servidor de la aplicación, que exige login (desde la fase 3). La conexión va cifrada de extremo a extremo y autenticada con la clave pública del agente, así que nadie puede hacerse pasar por él sin su clave secreta |
 | Acceso al agente durante la beta (hasta la fase 3, sin TLS de aplicación ni login) | Cualquiera que conozca el identificador iroh llega al agente | El agente solo expone métricas de solo lectura, el identificador no se comparte y el agente se arranca a mano solo para probar |
 | Acciones rápidas con comandos maliciosos | Ejecución de comandos arbitrarios | Solo las crea y ejecuta un usuario autenticado, con sus propios permisos; no amplía lo que ya permite la terminal |
-| Otro usuario local del PC | Uso del agente ajeno, lectura de la base de datos o de las claves | El agente crea `~/.config/sysmote` y `~/.local/share/sysmote` con permisos `0700`, y la base de datos, la clave privada TLS y la clave secreta de iroh con `0600` (la especificación XDG no garantiza por sí misma que esas carpetas sean privadas); socket Unix `0600`. Hoy solo está implementada la clave secreta de iroh con `0600` (fase 2); las carpetas `0700` y el resto llegan con la fase 3 |
+| Otro usuario local del PC | Uso del agente ajeno, lectura de la base de datos o de las claves | El agente crea `~/.config/sysmote` y `~/.local/share/sysmote` con permisos `0700`, y la base de datos, la clave privada TLS y la clave secreta de iroh con `0600` (la especificación XDG no garantiza por sí misma que esas carpetas sean privadas); socket Unix `0600` (fase 6) |
 | Escalada de privilegios mediante la app | Control de root | El agente no tiene más permisos que el usuario; nunca eleva privilegios |
 
 Sin 2FA, a propósito (motivo en `02` §5.2).
@@ -311,7 +311,7 @@ Los comandos escritos en la terminal remota no se guardan, ni en esta base de da
 La configuración editable a mano (puertos, relés, umbrales por defecto) se guarda aparte en `~/.config/sysmote/config.toml`.
 
 ### 6.3 Exportación desde la TUI
-La TUI tiene dos botones de exportación (fase 5). Los archivos se guardan en el escritorio del usuario (`XDG_DESKTOP_DIR`, normalmente `~/Escritorio`) o, si no está definido, en la carpeta personal, con la fecha y la hora en el nombre. Si ya hay una exportación del mismo minuto, no se sobrescribe: la TUI avisa. Solo puede leerlos el usuario, porque los datos incluyen los comandos guardados y su salida.
+La ventana Base de datos de la TUI tiene dos teclas de exportación, `d` y `e` (fase 5). Los archivos se guardan en el escritorio del usuario (`XDG_DESKTOP_DIR`, normalmente `~/Escritorio`) o, si no está definido, en la carpeta personal, con la fecha y la hora en el nombre. Si ya hay una exportación del mismo minuto, no se sobrescribe: la TUI avisa. Solo puede leerlos el usuario, porque los datos incluyen los comandos guardados y su salida.
 - **Exportar datos:** un único archivo JSON, `sysmote-datos-AAAAMMDD-HHMM.json`, con una sección por tabla. Se excluyen las tablas `sesion`, `intento_login`, `solicitud_login` y `codigo_registro` (datos de seguridad sin utilidad fuera del agente) y el hash de la contraseña. Alternativas descartadas: CSV (un archivo por tabla y se pierden los tipos) y SQL con `INSERT` (mezcla datos y estructura).
 - **Exportar estructura:** una carpeta `sysmote-estructura-AAAAMMDD-HHMM/` con `tablas.sql`, `indices.sql`, `vistas.sql` y `triggers.sql`, generados a partir de la tabla `sqlite_schema` de SQLite, que guarda la sentencia de creación de cada tabla, índice, vista y trigger. Los índices que SQLite crea automáticamente no tienen sentencia y no aparecen. Los *joins* no se guardan en la base de datos, porque forman parte de las consultas; las relaciones están como claves foráneas dentro de `tablas.sql`. Si un archivo no tiene contenido (el diseño actual no tiene vistas ni triggers), lleva un comentario que lo explica.
 
@@ -354,7 +354,7 @@ El diagrama de casos de uso y la descripción detallada de los principales se in
 ### 8.1 Agente en el PC
 ```bash
 pipx install ./Alex-TFG-DAM/agent   # desde el repositorio clonado; instala el agente en un entorno aislado
-sysmote                             # abre la TUI: configuración inicial, QR de registro, servicio…
+sysmote                             # abre la TUI: estado del agente, QR de registro, servicio…
 ```
 Escribir `sysmote` abre una **TUI** hecha con **Textual**, con todo el estado del agente en una sola vista y una tecla para cada acción. Especificación completa: `doc/agente/tui.md`.
 
@@ -415,26 +415,25 @@ Métodos y alternativas descartadas: `02` §8.4. Tabla operativa del entorno de 
 
 ## 10. Compatibilidad y limitaciones conocidas
 
-- **Distribución:** cualquier distribución con systemd, Python 3.11+ y D-Bus. El entorno de pruebas oficial es KDE Plasma 6. El bloqueo de sesión depende de que el escritorio responda a la señal de logind (Plasma lo hace).
+- **Distribución:** cualquier distribución con systemd y Python 3.11+. El entorno de pruebas oficial es KDE Plasma 6.
 - **Temperaturas:** dependen de los sensores que exponga el kernel en `/sys/class/hwmon`. Las GPU NVIDIA con controlador propietario no aparecen ahí; su soporte (vía `nvidia-smi`) es opcional.
-- **Hibernación:** muchas instalaciones no la tienen configurada. La app la ofrece solo si logind indica que está disponible.
-- **Apagado o reinicio sin sesión activa:** con la política por defecto de systemd, polkit lo permite si el usuario tiene una sesión activa (aunque haya otras abiertas), pero pide autorización si no la tiene (por ejemplo, con *linger* y nadie conectado) o si la distribución endurece la política. Posible solución (una regla de polkit que lo permita sin sesión) y sus riesgos de seguridad: **pendiente de investigar**, ver `07` §3.8.
+- **Apagado o reinicio con una acción rápida:** el control de energía queda fuera del proyecto (`07` §3.10), pero el usuario puede guardar un comando como `systemctl poweroff`. Con la política por defecto de systemd, polkit lo permite si el usuario tiene una sesión activa, pero pide autorización si no la tiene (por ejemplo, con *linger* y nadie conectado) o si la distribución endurece la política.
 - **Batería del móvil:** el servicio en primer plano consume algo de batería y muestra una notificación persistente, que es el comportamiento estándar de Android. Desde Android 14 el usuario puede descartarla, y sin el permiso `POST_NOTIFICATIONS` solo aparece en el gestor de tareas.
 - **Desemparejamiento al desinstalar:** desinstalar la app del móvil o el agente del PC **no desempareja automáticamente**. Android no avisa a una app cuando se desinstala, y la app no puede distinguir un agente desinstalado de un PC apagado. El emparejamiento se deshace con «Desemparejar» en la TUI o en la app o por caducidad de la sesión (7 días); quitar el servicio no avisa a la app; la TUI muestra la última conexión de cada dispositivo (contrato en `doc/agente/contrato-api-fase3.md`).
 - **Relés públicos de iroh:** gratuitos pero con límites de tráfico que pueden cambiar y sin garantía de disponibilidad; el propio proyecto iroh los considera aptos solo para desarrollo y uso aficionado (para un producto real recomienda relés gestionados o propios). Se puede configurar un relé propio.
-- **Android 17 y red local:** las apps que declaren `targetSdk` 37 o superior deben pedir el permiso `ACCESS_LOCAL_NETWORK` para conectar con equipos de la red local y usar mDNS. Flutter 3.47 declara `targetSdk` 36 y el móvil de pruebas usa Android 15, así que de momento no aplica; al subir a 37 habrá que pedirlo en la pantalla de conexión. *Pendiente de confirmar:* que no afecta a `127.0.0.1` (USB con `adb reverse`) y si afecta a iroh cuando la conexión pasa a directa dentro de la red local.
+- **Android 17 y red local:** las apps que declaren `targetSdk` 37 o superior deben pedir el permiso `ACCESS_LOCAL_NETWORK` para conectar con equipos de la red local y usar mDNS. Flutter 3.47 declara `targetSdk` 36 y el móvil de pruebas usa Android 15, así que de momento no aplica; al subir a 37 habrá que pedirlo en la pantalla de conexión. *Pendiente de confirmar:* si afecta a iroh cuando la conexión pasa a directa dentro de la red local.
 
 ---
 
 ## 11. Estado del arte (resumen)
 
-| Herramienta | Uso fuera de casa sin configurar red | Terminal interactiva completa | Monitorización | Procesos y energía | App móvil | Avisos del PC al móvil |
+| Herramienta | Uso fuera de casa sin configurar red | Terminal interactiva completa | Monitorización | Procesos | App móvil | Avisos del PC al móvil |
 |---|---|---|---|---|---|---|
 | KDE Connect | No (requiere VPN) | No | Muy limitada | Parcial | Sí | Sí (notificaciones del escritorio) |
 | Clientes SSH (Termius, ConnectBot) | No (requiere IP accesible o VPN) | Sí | No | Solo vía comandos | Sí | No |
 | Cockpit | No (requiere exponerlo o VPN) | Sí (web) | Sí | Sí | No (web) | No |
 | RustDesk | Sí (servidor de encuentro/relé) | Sí (desde la versión 1.4.1; su función principal es el escritorio remoto) | No | No | Sí | No |
-| **Sysmote** | **Sí (iroh)** | **Sí** | **Sí** | Sí (energía pendiente de decidir) | **Sí** | **Sí** |
+| **Sysmote** | **Sí (iroh)** | **Sí** | **Sí** | Sí (fase 7) | **Sí** | **Sí** |
 
 *Tabla orientativa; revisar cada entrada en la redacción final. Detalle de proyectos y licencias en 05-referencias-y-proyectos.md.*
 
@@ -449,7 +448,7 @@ El proyecto incluye varias funcionalidades no vistas en clase, entre ellas algun
 - **Comunicación P2P con travesía de NAT (iroh):** acceso remoto sin configurar el router.
 - **Terminal remota con sesiones persistentes (tmux):** la shell real del usuario, que sigue en marcha aunque se cierre la app.
 - **Seguridad avanzada:** TLS con *certificate pinning*, hash Argon2 y límite de intentos.
-- **Integración con el sistema operativo:** D-Bus (systemd-logind) y servicios de usuario de systemd.
+- **Integración con el sistema operativo:** servicio de usuario de systemd, sin root.
 - **Flutter** como framework de desarrollo (aceptado por el tutor).
 
 ---

@@ -145,7 +145,7 @@ Proyectos existentes que resuelven partes del problema. Para cada uno se indica 
 
 ## 5. Herramientas para el entorno de pruebas
 
-- **adb (Android Debug Bridge):** incluido en Android Studio. El comando `adb reverse tcp:8443 tcp:8443` permite que la app del móvil conectado por USB llegue al agente del portátil sin usar ninguna red. Es el método principal de pruebas (ver 04-plan-de-fases.md).
+- **adb (Android Debug Bridge):** incluido en Android Studio. El comando `adb reverse tcp:8443 tcp:8443` permite que la app del móvil conectado por USB llegue al agente del portátil sin usar ninguna red. Se usó en la fase 1; hoy adb solo se usa para instalar la app (ver `07` §6).
 - **Emulador de Android (Android Studio):** desde el emulador, `10.0.2.2` apunta al portátil anfitrión.
 - **pytest** y **flutter_test:** documentación oficial para las pruebas automáticas del agente y de la app.
 

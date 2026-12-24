@@ -125,7 +125,7 @@ Un modo adicional de la app, pensado para cuando estás en la misma habitación 
 
 ### Modo sin sesión mejorado 🟡
 - Con *linger*, ofrecer desde la TUI la instalación guiada de la regla de polkit para permitir apagar y reiniciar sin sesión activa, explicando el riesgo.
-- Relacionado con la decisión pendiente de investigar en `07-resumen-decisiones-y-contexto.md` §3.8: si el Módulo C de energía necesita esta regla para funcionar sin sesión activa.
+- Solo tiene sentido junto al control de energía, que quedó fuera del TFG (más abajo).
 
 ### Recuperar la contraseña sin estar en el PC 🟡
 - Hoy no hay «¿olvidaste tu contraseña?»: sin acceso al PC no se puede recuperar una cuenta. Tres variantes, con sus costes:
