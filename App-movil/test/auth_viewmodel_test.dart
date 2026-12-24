@@ -216,7 +216,7 @@ void main() {
 
     expect(vm.stage, AuthStage.needsRegistration);
     expect(vm.error, contains('caducado'));
-    expect(vm.error, contains('configuración inicial'));
+    expect(vm.error, contains('ventana del QR'));
   });
 
   test('register con un código inválido deja un error específico', () async {

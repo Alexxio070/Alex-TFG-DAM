@@ -236,7 +236,7 @@ class AuthViewModel extends ChangeNotifier {
     } on CodeExpiredException {
       _error =
           'El código de registro ha caducado. '
-          'Pulsa configuración inicial en la TUI para generar otro.';
+          'Pulsa N en la ventana del QR de la TUI para generar otro.';
     } on InvalidCodeException {
       _error = 'El código de registro no es válido';
     } on WeakPasswordException catch (e) {
