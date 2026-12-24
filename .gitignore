@@ -5,6 +5,7 @@ agent/**/__pycache__/
 agent/.venv/
 agent/venv/
 agent/*.egg-info/
+agent/build/
 agent/.pytest_cache/
 
 # Bases de datos locales y secretos (nunca al repo)
