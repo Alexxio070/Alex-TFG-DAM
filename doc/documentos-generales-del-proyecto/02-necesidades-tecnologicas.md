@@ -118,7 +118,7 @@ Cada bloque sigue el mismo esquema:
 - **Necesidad:** manejar el agente desde el PC: configuración inicial y QR de registro, QR de emparejamiento, instalar o quitar el servicio, estado, cambiar la contraseña, cerrar todas las sesiones, notas del espacio compartido y exportaciones de la base de datos. Además, dos comandos que no puede lanzar una persona desde una interfaz: `sysmote serve` (lo arranca systemd) y `sysmote notify "mensaje"` (scripts y *hooks*).
 - **Tipo de tecnología:** framework de interfaz de texto (TUI) y framework de CLI.
 - **Elección (decidida el 12/10/2026):**
-  - **Textual** para la TUI: al escribir `sysmote` se abre una interfaz con botones. Es un framework de Python para aplicaciones de terminal (licencia MIT), con widgets como `Button` y una API de *workers* para tareas largas o de red sin bloquear la interfaz.
+  - **Textual** para la TUI: al escribir `sysmote` se abre un panel que se maneja con el teclado. Es un framework de Python para aplicaciones de terminal (licencia MIT), con widgets como `DataTable`, pantallas modales y una API de *workers* para tareas largas o de red sin bloquear la interfaz.
   - **Typer** solo para `sysmote serve` y `sysmote notify` (fases posteriores).
   - **qrcode** para dibujar el QR en la terminal (licencia BSD; `print_ascii()` lo genera con caracteres de texto).
 - **Alternativas descartadas:**

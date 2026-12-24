@@ -1,86 +1,104 @@
-"""Comprueba que la TUI monta y que se puede navegar por sus secciones."""
+"""El panel de la TUI: qué se ve de un vistazo, qué teclas hay y que cabe en 80×24."""
 
-from textual.widgets import ContentSwitcher, Static
+from datetime import UTC, datetime, timedelta
 
+import pytest
+from textual.widgets import Footer, Static
+from textual.widgets._footer import FooterKey
+
+from sysmote.models.terminal import Terminal
+from sysmote.repositories.terminal_error import TerminalError
+from sysmote.services import auth_service, terminal_service
 from sysmote.tui.app import SysmoteApp
-from sysmote.tui.screens.main_screen import BANNER_FALLBACK, BANNER_MIN_WIDTH
 
-MAIN_BUTTONS = ("btn-pairing", "btn-history", "btn-database", "btn-notes")
-SECTIONS = ("pairing", "history", "database", "notes")
-PAIRING_TABS = ("tab-device", "tab-security", "tab-service")
-
-# Tamaño amplio: con el por defecto de run_test() (80x24) el banner y los
-# marcos no caben y los clics no llegan a los widgets de más abajo.
 SIZE = (120, 40)
-NARROW_SIZE = (BANNER_MIN_WIDTH - 1, 24)
+MINIMO = (80, 24)
 
 
-async def test_mounts_with_empty_data_area():
-    app = SysmoteApp()
+def _crear_cuenta(connection) -> None:
+    codigo, _ = auth_service.abrir_registro(connection)
+    auth_service.registrar(connection, codigo, "alex", "Clave1", "Pixel 8")
+
+
+def _texto(app, tarjeta: str) -> str:
+    return app.screen.query_one(f"#{tarjeta}", Static).content.plain
+
+
+def _teclas(app) -> str:
+    return "".join(tecla.key for tecla in app.screen.query(FooterKey))
+
+
+async def test_sin_movil_se_abre_el_emparejamiento_al_arrancar(connection):
+    app = SysmoteApp(connection=connection)
+    async with app.run_test(size=SIZE) as pilot:
+        assert type(app.screen).__name__ == "PairingScreen"
+
+        await pilot.press("escape")
+        assert type(app.screen).__name__ == "MainScreen"
+        assert "Sin conectar" in _texto(app, "movil")
+        assert _teclas(app) == "esbq"
+
+
+async def test_con_movil_se_ve_todo_en_el_panel_sin_pulsar_nada(connection):
+    _crear_cuenta(connection)
+    app = SysmoteApp(connection=connection)
     async with app.run_test(size=SIZE):
-        switcher = app.screen.query_one("#sections", ContentSwitcher)
-        assert switcher.current is None
-        for button_id in MAIN_BUTTONS:
-            assert app.screen.query_one(f"#{button_id}").variant == "default"
+        assert type(app.screen).__name__ == "MainScreen"
+        assert "Equipo   ● Pixel 8" in _texto(app, "movil")
+        assert "Cuenta   alex" in _texto(app, "seguridad")
+        assert "Fallos   ninguno" in _texto(app, "seguridad")
+        assert _teclas(app) == "edcxsbq"
 
 
-async def test_main_buttons_switch_section():
-    app = SysmoteApp()
+async def test_los_fallos_y_el_bloqueo_se_ven_y_aparece_su_tecla(connection):
+    _crear_cuenta(connection)
+    for _ in range(5):
+        with pytest.raises(auth_service.AuthError):
+            auth_service.login(connection, "alex", "mala", "Tablet", "127.0.0.1")
+    app = SysmoteApp(connection=connection)
     async with app.run_test(size=SIZE) as pilot:
-        switcher = app.screen.query_one("#sections", ContentSwitcher)
-        for button_id, section in zip(MAIN_BUTTONS, SECTIONS):
-            await pilot.click(f"#{button_id}")
-            await pilot.pause()
-            assert switcher.current == section
+        assert "Fallos   ● 5 seguidos" in _texto(app, "seguridad")
+        assert "Bloqueo  ● " in _texto(app, "seguridad")
+        assert _texto(app, "accesos").splitlines()[0].endswith("●  iroh / USB")
+        assert _teclas(app).endswith("r")
+
+        await pilot.press("r")
+        await pilot.pause()
+        assert "Fallos   ninguno" in _texto(app, "seguridad")
+        assert "Bloqueo  no" in _texto(app, "seguridad")
+        assert not _teclas(app).endswith("r")
 
 
-async def test_active_button_is_highlighted():
-    app = SysmoteApp()
+async def test_las_terminales_abiertas_se_ven_con_su_antiguedad(connection, monkeypatch):
+    creada = (datetime.now(UTC) - timedelta(minutes=5)).isoformat()
+    monkeypatch.setattr(terminal_service, "listar", lambda: [Terminal(id="a", creada=creada)])
+    app = SysmoteApp(connection=connection)
     async with app.run_test(size=SIZE) as pilot:
-        await pilot.click("#btn-history")
-        await pilot.pause()
-        assert app.screen.query_one("#btn-history").variant == "primary"
-        assert app.screen.query_one("#btn-pairing").variant == "default"
+        await pilot.press("escape")
 
-        await pilot.click("#btn-database")
-        await pilot.pause()
-        assert app.screen.query_one("#btn-database").variant == "primary"
-        assert app.screen.query_one("#btn-history").variant == "default"
+        assert app.screen.query_one("#terminales").border_title == "Terminales · 1 de 6"
+        assert _texto(app, "terminales") == "1  hace 5 min"
 
 
-async def test_pairing_subtabs_switch():
-    app = SysmoteApp()
+async def test_sin_tmux_el_panel_funciona_y_lo_dice(connection, monkeypatch):
+    def sin_tmux():
+        raise TerminalError("tmux_no_disponible", "Falta «tmux» en el PC")
+
+    monkeypatch.setattr(terminal_service, "listar", sin_tmux)
+    app = SysmoteApp(connection=connection)
     async with app.run_test(size=SIZE) as pilot:
-        await pilot.click("#btn-pairing")
-        await pilot.pause()
-        switcher = app.screen.query_one("#pairing-tabs", ContentSwitcher)
-        assert switcher.current == "device"
-        assert app.screen.query_one("#tab-device").variant == "primary"
+        await pilot.press("escape")
 
-        for tab_id, tab in zip(PAIRING_TABS, ("device", "security", "service")):
-            await pilot.click(f"#{tab_id}")
-            await pilot.pause()
-            assert switcher.current == tab
-            assert app.screen.query_one(f"#{tab_id}").variant == "primary"
+        assert "Falta «tmux»" in str(app.screen.query_one("#terminales", Static).content)
 
 
-async def test_banner_falls_back_to_plain_text_when_narrow():
-    app = SysmoteApp()
-    async with app.run_test(size=SIZE):
-        full_width = app.screen.query_one("#banner-text", Static).region.width
-        assert full_width > len(BANNER_FALLBACK)
-
-    app = SysmoteApp()
-    async with app.run_test(size=NARROW_SIZE):
-        narrow_width = app.screen.query_one("#banner-text", Static).region.width
-        assert narrow_width == len(BANNER_FALLBACK)
-
-
-async def test_buttons_stay_clickable_when_narrow():
-    app = SysmoteApp()
-    async with app.run_test(size=NARROW_SIZE) as pilot:
-        await pilot.click("#btn-pairing")
-        await pilot.pause()
-        await pilot.click("#tab-security")
-        await pilot.pause()
-        assert app.screen.query_one("#tab-security").variant == "primary"
+async def test_en_80x24_caben_las_tarjetas_y_las_teclas(connection):
+    _crear_cuenta(connection)
+    app = SysmoteApp(connection=connection)
+    async with app.run_test(size=MINIMO):
+        for tarjeta in ("agente", "movil", "seguridad"):
+            contenido = app.screen.query_one(f"#{tarjeta}")
+            ancho = contenido.content_region.width
+            assert all(len(linea) <= ancho for linea in _texto(app, tarjeta).splitlines())
+        ultima = app.screen.query(FooterKey).last()
+        assert ultima.region.right <= app.screen.query_one(Footer).region.right

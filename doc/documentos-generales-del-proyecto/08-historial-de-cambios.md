@@ -893,3 +893,10 @@ Correcciones aplicadas tras revisar todos los documentos frente al código:
 - **Afecta a:** `doc/agente/`, `doc/terminal/` y esta entrada. Código: `agent/sysmote/`.
 - **Estado:** aplicado.
 
+### 24/12/2026 — La TUI pasa a ser un panel de una sola vista
+
+- **Qué era:** un banner, cuatro secciones y, dentro de Emparejamiento, tres subpestañas. Había que navegar para ver casi cualquier dato. El aviso de que otro móvil quería entrar solo salía con la pestaña Seguridad abierta, y la tecla `q` no cerraba la TUI.
+- **Qué es ahora:** agente, móvil, seguridad, últimas acciones, terminales y accesos se ven a la vez, y cada acción tiene una tecla, que solo aparece cuando sirve. El QR se abre solo si no hay móvil conectado; el aviso de entrada sale en cualquier pantalla y empieza en «No»; desemparejar y cerrar sesión piden confirmación. Desaparece la vista vacía de Notas hasta la fase 8.
+- **Por qué:** una TUI debe enseñar lo útil de un vistazo y pedir teclas o cambios de vista solo para lo que se usa poco.
+- **Afecta a:** `01` (§5, §8.1), `02` §2.6, `04`, `07` §3.7, `09`, `doc/agente/`, los README y esta entrada. Código: `agent/sysmote/tui/` y las consultas que necesita en `services/` y `repositories/`.
+- **Estado:** aplicado. Comprobado con las pruebas automáticas y a mano en un terminal.

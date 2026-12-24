@@ -218,7 +218,7 @@ iroh identifica a cada equipo por su clave pública. La conexión empieza a trav
 ## 5. Seguridad
 
 ### 5.1 Configuración inicial, registro y emparejamiento
-El usuario escribe `sysmote` en el PC y se abre la **TUI** (interfaz de texto con botones, ver 8.1). El botón de configuración inicial:
+El usuario escribe `sysmote` en el PC y se abre la **TUI** (interfaz de texto, ver 8.1). Si aún no hay cuenta, se abre sola la ventana de emparejamiento, que:
 - genera un certificado TLS autofirmado propio del equipo;
 - abre el **modo registro** y muestra en la terminal un **código QR** con la dirección, la huella del certificado, el identificador iroh (cuando exista) y un **código de registro de un solo uso** con caducidad corta.
 
@@ -232,7 +232,7 @@ La TUI no crea la cuenta: solo abre el modo registro. La cuenta la crea la app c
 - Login con usuario y contraseña; el agente devuelve un **token de sesión** aleatorio que se guarda con hash en SQLite.
 - El token se guarda en el móvil en almacenamiento cifrado (Android Keystore) y en memoria para las peticiones. Sin sesión, la app solo muestra el login. Si el agente no responde, un token guardado no se borra (puede ser solo un fallo de red); sí se borra con un `401`.
 - **Una sola sesión activa:** si ya hay una, un nuevo login no la sobrescribe hasta que el usuario lo confirme en la TUI del PC (diálogo «Hay una sesión activa en…, ¿quieres cerrarla e iniciar una nueva?»).
-- **Revocación:** el botón «Cerrar todas las sesiones» de la TUI invalida todas las sesiones; cambiar la contraseña desde la TUI también.
+- **Revocación:** «Cerrar sesión» en la TUI (tecla `x`) invalida la sesión y cierra las terminales; cambiar la contraseña desde la TUI también.
 - **Límite de intentos:** se permiten 5 intentos fallidos seguidos y el 6.º queda bloqueado (`429`) durante 10 minutos por defecto, configurable (`doc/agente/contrato-api-fase3.md` §5).
 - **Mínimo privilegio:** el agente se ejecuta como servicio de usuario, nunca como root ni con `sudo`.
 
@@ -356,11 +356,11 @@ El diagrama de casos de uso y la descripción detallada de los principales se in
 pipx install ./Alex-TFG-DAM/agent   # desde el repositorio clonado; instala el agente en un entorno aislado
 sysmote                             # abre la TUI: configuración inicial, QR de registro, servicio…
 ```
-Escribir `sysmote` abre una **TUI** hecha con **Textual**, con cuatro secciones fijas (Emparejamiento, Historial, Base de datos, Notas). Especificación completa: `doc/agente/tui.md`.
+Escribir `sysmote` abre una **TUI** hecha con **Textual**, con todo el estado del agente en una sola vista y una tecla para cada acción. Especificación completa: `doc/agente/tui.md`.
 
 Solo quedan como comandos de terminal (con **Typer**) `sysmote serve`, que es lo que arranca systemd, y `sysmote notify "mensaje"`, pensado para scripts y *hooks*.
 
-**Dependencias del sistema** (las instala el gestor de paquetes de la distribución, no `pipx`): `tmux` para la terminal remota y, solo para su ventana en el PC, una terminal gráfica (kitty, Konsole…). La TUI avisa si faltan al instalar el servicio y al consultar su estado.
+**Dependencias del sistema** (las instala el gestor de paquetes de la distribución, no `pipx`): `tmux` para la terminal remota y, solo para su ventana en el PC, una terminal gráfica (kitty, Konsole…). La ventana Servicio de la TUI avisa si faltan.
 
 Elección de **pipx** y límites de compatibilidad del binding de iroh (glibc, arquitecturas): ver `02` §7.2.
 

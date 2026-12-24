@@ -119,10 +119,10 @@ sysmote
 
 ### 2. Dejarlo en marcha (opcional)
 
-En **Emparejamiento → Servicio**, pulsa **Instalar servicio**. Es un servicio de systemd de tu usuario, sin root ni sudo: arranca al iniciar sesión, se reinicia si falla y ya no hace falta tener la TUI abierta.
+En la TUI, pulsa `s` y elige **Instalar servicio**. Es un servicio de systemd de tu usuario, sin root ni sudo: arranca al iniciar sesión, se reinicia si falla y ya no hace falta tener la TUI abierta.
 
 - **Arrancar sin iniciar sesión** (*linger*): el agente arranca al encender el PC, antes de que nadie entre. Hace falta para conectar tras un reinicio remoto.
-- **Estado:** muestra si el servicio está en marcha y qué dependencias faltan. El registro se ve con `journalctl --user -u sysmote`.
+- **Estado:** la misma ventana muestra si el servicio está en marcha y qué dependencias faltan. El registro se ve con `journalctl --user -u sysmote`.
 - **Quitar servicio:** lo para y lo borra, sin tocar tu cuenta. La app no recibe ningún aviso: si quieres que olvide el equipo, pulsa antes «Desemparejar» en sus Ajustes. Quita el servicio antes de desinstalar el agente con `pipx uninstall sysmote`.
 
 ### 3. Instalar la app
@@ -134,7 +134,7 @@ Cuando haya un APK con login en Releases, descárgalo e instálalo en el móvil.
 
 ### 4. Crear la cuenta y probar la conexión
 
-1. En la TUI, ve a **Emparejamiento → Seguridad** y pulsa **Configuración inicial**. Muestra un código de registro de un solo uso que caduca a los 10 minutos, junto a la dirección del PC, la huella del certificado y el identificador de iroh.
+1. Abre la TUI: si no hay ningún móvil conectado, la ventana **Emparejar el móvil** sale sola (también con la tecla `e`). Muestra un código de registro de un solo uso que caduca a los 10 minutos, junto a la dirección del PC, la huella del certificado y el identificador de iroh.
 2. En la app, en **Conexión con el PC** (pantalla de login o Ajustes), elige cómo conectar:
    - **Por red local:** modo **Local**, con el móvil en la misma red que el PC. Escribe la dirección que muestra la TUI (por ejemplo, `192.168.1.20:8443`) y la huella de 64 caracteres. Si no conecta, comprueba que el cortafuegos del PC permite el puerto 8443.
    - **Desde cualquier red, por iroh:** modo **iroh**, y pega el identificador. Para probarlo, apaga el Wi-Fi del móvil y usa los datos.

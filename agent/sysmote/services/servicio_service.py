@@ -110,6 +110,11 @@ def linger_activo() -> bool:
     return _ejecutar(*orden).stdout.strip() == "yes"
 
 
+def resumen() -> dict:
+    """Todo lo que la TUI muestra del servicio: `instalado`, `activo`, `arranque` y `linger`."""
+    return {"instalado": instalado(), **estado(), "linger": linger_activo()}
+
+
 def cambiar_linger(activar: bool) -> None:
     """Activa o desactiva el linger del usuario; para uno mismo no hace falta contraseña."""
     accion = "enable-linger" if activar else "disable-linger"

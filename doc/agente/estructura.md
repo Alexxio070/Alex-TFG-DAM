@@ -10,9 +10,9 @@ agent/sysmote/
   models/         modelos Pydantic
   tui/            interfaz de terminal `sysmote` (Textual)
     app.py          la aplicación; arranca también los servidores si no hay ya un agente en marcha
-    screens/        pantalla principal y diálogos modales
-    widgets/        una sección o subpestaña por archivo (Dispositivo, Seguridad, Historial…)
-    sections.py     cambio de sección con una barra de botones
+    screens/        el panel, las ventanas (emparejar, servicio, base de datos) y los diálogos
+    widgets/        las tarjetas del panel, la tabla de acciones y los formatos de texto
+    estilo.py       tema y hoja de estilos
   cli.py          el comando `sysmote` (Typer): sin argumentos abre la TUI; `sysmote serve` ejecuta el agente sin ella
   main.py         la app de FastAPI: reúne las rutas (importarla no arranca nada)
   database.py     conexión a SQLite (permisos 0700/0600, claves foráneas activas)
@@ -37,12 +37,12 @@ llama directamente a `services/`, igual que la API.
 | Fase | `api/` | `services/` | `repositories/` | `models/` | `tui/` |
 |---|---|---|---|---|---|
 | 1 | `GET /metrics` | métricas (llama a `psutil`) | — (datos en vivo, no se guardan) | `Metrics`, `Partition` | TUI completa: banner, cuatro secciones fijas (Emparejamiento, Historial, Base de datos, Notas), la mayoría vacías o deshabilitadas hasta sus fases |
-| 3 | `/estado`, `/registro`, `/login`, `/login/solicitud/{id}`, `/logout`, `/desemparejar`, `/sesion`, `/capacidades`; protege `/metrics` | autenticación (`auth_service`), contraseñas con Argon2 (`password_service`), tokens (`token_service`), límite de intentos (`limite_service`), configuración (`config_service`), certificado TLS (`tls_service`), emparejamiento y QR (`pairing_service`) | `usuario`, `sesion`, `intento_login`, `solicitud_login`, `codigo_registro` | `Usuario`, `Sesion`, `IntentoLogin`, `SolicitudLogin`, `CodigoRegistro`, `RegistroRequest`, `LoginRequest` | activa las subpestañas Seguridad (configuración inicial, cambiar contraseña, cerrar sesiones, reiniciar intentos, solicitud de login) y Dispositivo (QR de emparejamiento, sesión activa, desemparejar) |
-| 4 | — | servicio systemd de usuario, *linger* y dependencias del sistema (`servicio_service`) | — | — | activa la subpestaña Servicio de Emparejamiento (instalar/quitar servicio, estado, *linger*) |
-| 5 | `/terminales` y `WS /ws/terminal/{id}`; grupos, acciones, `PUT /orden`, ejecutar y `/ejecuciones` | terminal (`terminal_service`) y su ventana en el PC (`ventana_service`); cuadrícula (`cuadricula_service`), ejecución e historial (`ejecucion_service`) exportaciones (`exportacion_service`) y vista de las tablas (`tablas_service`) | sesiones de tmux (`tmux_repository`) y enganche en vivo (`tmux_enganche`); `grupo`, `accion_rapida`, `ejecucion`; lectura del esquema y las tablas (`esquema_repository`) | `terminal.py` y `accion.py` | activa Historial (acciones rápidas) y Base de datos, con las tablas y su exportación (la terminal es de la app; la TUI no tiene botón propio para ella) |
+| 3 | `/estado`, `/registro`, `/login`, `/login/solicitud/{id}`, `/logout`, `/desemparejar`, `/sesion`, `/capacidades`; protege `/metrics` | autenticación (`auth_service`), contraseñas con Argon2 (`password_service`), tokens (`token_service`), límite de intentos (`limite_service`), configuración (`config_service`), certificado TLS (`tls_service`), emparejamiento y QR (`pairing_service`) | `usuario`, `sesion`, `intento_login`, `solicitud_login`, `codigo_registro` | `Usuario`, `Sesion`, `IntentoLogin`, `SolicitudLogin`, `CodigoRegistro`, `RegistroRequest`, `LoginRequest` | emparejamiento (QR y código de registro), móvil conectado, contraseña, cierre de sesión, intentos fallidos y solicitud de login |
+| 4 | — | servicio systemd de usuario, *linger* y dependencias del sistema (`servicio_service`) | — | — | ventana Servicio (instalar/quitar servicio, estado, *linger*) |
+| 5 | `/terminales` y `WS /ws/terminal/{id}`; grupos, acciones, `PUT /orden`, ejecutar y `/ejecuciones` | terminal (`terminal_service`) y su ventana en el PC (`ventana_service`); cuadrícula (`cuadricula_service`), ejecución e historial (`ejecucion_service`) exportaciones (`exportacion_service`) y vista de las tablas (`tablas_service`) | sesiones de tmux (`tmux_repository`) y enganche en vivo (`tmux_enganche`); `grupo`, `accion_rapida`, `ejecucion`; lectura del esquema y las tablas (`esquema_repository`) | `terminal.py` y `accion.py` | últimas acciones, terminales abiertas y ventana Base de datos, con las tablas y su exportación |
 | 6 | notificaciones/reglas de alerta | notificaciones | reglas de notificación | `NotificationRule` | — |
 | 7 | listar, buscar, finalizar y congelar procesos | procesos (`psutil`, señales) | — | — | — |
-| 8 | espacio de notas | notas | `nota` | `Nota` | activa Notas (el QR de Dispositivo ya está desde la fase 3; en la fase 8 llega el escáner en la app) |
+| 8 | espacio de notas | notas | `nota` | `Nota` | notas, con su propia tecla (el QR ya está desde la fase 3; en la fase 8 llega el escáner en la app) |
 
 Cada fase solo añade un archivo en la capa que le toca; las carpetas vacías de la fase 1 (`repositories/` sobre todo) se van llenando a partir de la fase 3, cuando aparece la primera tabla. La estructura y el comportamiento completos de la TUI están en [`tui.md`](tui.md).
 
