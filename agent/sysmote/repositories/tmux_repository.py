@@ -122,13 +122,6 @@ def resultado(terminal_id: str) -> tuple[int, str]:
     return int(codigo), salida.lstrip("\n").rstrip()
 
 
-def escribir_comando(terminal_id: str, comando: str) -> None:
-    """Teclea el comando en el shell y pulsa Intro: al terminar, el shell sigue abierto."""
-    destino = f"={terminal_id}:"
-    _exigir(orden_tmux("send-keys", "-t", destino, "-l", "--", comando))
-    _exigir(orden_tmux("send-keys", "-t", destino, "Enter"))
-
-
 def listar() -> list[Terminal]:
     """Devuelve las sesiones abiertas, de la más antigua a la más nueva."""
     # Sin ninguna sesión no hay servidor de tmux y la orden falla: es una lista vacía.

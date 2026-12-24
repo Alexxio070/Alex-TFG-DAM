@@ -1,6 +1,6 @@
 # Tests del agente
 
-Documentación de los tests de [`agent/tests/`](../../agent/tests/): qué prueba cada archivo y para qué sirve. Hay 276 tests (263 del agente y 13 del túnel iroh), todos automáticos; ninguno requiere pasos manuales.
+Documentación de los tests de [`agent/tests/`](../../agent/tests/): qué prueba cada archivo y para qué sirve. Hay 277 tests (264 del agente y 13 del túnel iroh), todos automáticos; ninguno requiere pasos manuales.
 
 ```bash
 cd agent && .venv/bin/pytest -q
@@ -34,7 +34,7 @@ cd agent && .venv/bin/pytest -q
 | [`test_servicio_service.py`](../../agent/tests/test_servicio_service.py) | 13 | El servicio systemd de usuario, con `systemctl` y `loginctl` simulados | Unitario |
 | [`test_tui_servicio.py`](../../agent/tests/test_tui_servicio.py) | 12 | La ventana Servicio y el arranque de la TUI con otro agente en marcha | Interfaz (arnés de Textual) |
 | [`test_terminal.py`](../../agent/tests/test_terminal.py) | 23 | La terminal remota: rutas, WebSocket y ventana del PC | Integración (tmux real) |
-| [`test_acciones.py`](../../agent/tests/test_acciones.py) | 14 | Grupos, acciones y orden de la cuadrícula | Integración |
+| [`test_acciones.py`](../../agent/tests/test_acciones.py) | 15 | Grupos, acciones y orden de la cuadrícula | Integración |
 | [`test_ejecuciones.py`](../../agent/tests/test_ejecuciones.py) | 13 | Ejecutar acciones y su historial | Integración (tmux real) |
 | [`test_exportacion.py`](../../agent/tests/test_exportacion.py) | 5 | Exportar los datos y la estructura de la base de datos | Unitario (SQLite) |
 | [`test_tui_historial.py`](../../agent/tests/test_tui_historial.py) | 10 | Las últimas acciones y la base de datos en la TUI | Interfaz (arnés de Textual) |
@@ -259,11 +259,11 @@ Usa un tmux real y `systemd-run --user`, con `/bin/sh` como shell. Sin `tmux` in
 
 | Grupo | Qué comprueba | Qué fallo detecta |
 |---|---|---|
-| Ciclo de vida | Crear, listar y cerrar; el comando inicial se ejecuta y el shell sigue abierto; `exit` y `DELETE` cierran el WebSocket con el código 4000 | Pestañas que no se cierran o un shell que desaparece con el comando |
+| Ciclo de vida | Crear, listar y cerrar; `exit` y `DELETE` cierran el WebSocket con el código 4000 | Pestañas que no se cierran |
 | Reenganche | Desconectar en plena salida y volver: 3000 líneas sin repetir ni perder ninguna; un programa a pantalla completa se recupera con la pantalla normal debajo | Historial duplicado o incompleto |
 | Tamaño | Llega al programa y se puede cambiar; un mensaje inválido cierra con 1008 (2 casos) | `htop` o `vim` dibujados con otro tamaño |
 | Seguridad | El WebSocket sin token da 401; revocar la sesión corta una terminal ya abierta, sin cerrarla; «Cerrar sesión» y cambiar la contraseña sí cierran las terminales (2 casos) | Una terminal que sigue abierta tras «Cerrar sesión» |
-| Errores | Terminal desconocida (404), límite de sesiones (409), falta tmux (503) | Un 500 sin explicación |
+| Errores | Terminal desconocida (404), límite de sesiones (409), también con 12 peticiones a la vez, falta tmux (503) | Un 500 sin explicación |
 | Ventana del PC | Solo se abre si se pide; lo que sobra queda vacío; qué terminal gráfica se elige (4 casos); cerrarla cierra la sesión solo si el escritorio sigue en pie (3 casos) | Matar un comando largo al caerse el escritorio |
 
 ## `test_acciones.py`: grupos, acciones y orden
@@ -273,7 +273,7 @@ Usa un tmux real y `systemd-run --user`, con `/bin/sh` como shell. Sin `tmux` in
 | Crear, editar y borrar | Acciones y carpetas, con sus datos | Cambios que no se guardan |
 | Orden | El orden y el contenido de las carpetas se conservan; lo nuevo va al final; un orden que no coincide con lo guardado se rechaza | Que un móvil con datos antiguos pierda acciones |
 | Borrar una carpeta | Sus acciones quedan sueltas en su sitio o se borran, según se pida (2 casos) | Borrar comandos sin querer |
-| Reglas | Nombre único en su sitio, 40 elementos como máximo, datos no válidos (4 casos) | Datos que la app no sabría mostrar |
+| Reglas | Nombre único en su sitio, 40 elementos como máximo, datos no válidos (5 casos) | Datos que la app no sabría mostrar |
 | Errores y sesión | 404 si no existe; sin sesión no se ve ni se ejecuta nada | Ejecutar comandos sin haber entrado |
 
 ## `test_ejecuciones.py`: ejecutar acciones

@@ -41,7 +41,7 @@ Todas las rutas exigen la sesión iniciada.
 | `POST /grupos` · `PUT /grupos/{id}` | `{"nombre", "color"}`, con el color de 0 a 5 | `201` · `200`, con el grupo |
 | `DELETE /grupos/{id}?modo=` | `mover` deja sueltas sus acciones; `borrar` las borra | `204` |
 | `GET /acciones` | — | `200 {"acciones": [{"id", "grupo_id", "nombre", "comando", "icono", "confirmar", "orden"}]}` |
-| `POST /acciones` · `PUT /acciones/{id}` | `{"nombre", "comando", "icono", "confirmar"}` | `201` · `200`, con la acción |
+| `POST /acciones` · `PUT /acciones/{id}` | `{"nombre", "comando", "icono", "confirmar"}`; el comando, de hasta 4000 caracteres y sin el carácter nulo | `201` · `200`, con la acción |
 | `DELETE /acciones/{id}` | — | `204`; borra también su historial |
 | `PUT /orden` | `{"elementos": [{"tipo": "accion", "id": 1}, {"tipo": "grupo", "id": 2, "acciones": [3]}]}` | `204` |
 | `POST /acciones/{id}/ejecutar` | `{"ventana": false}` | `201 {"id", "terminal", "ventana"}`: la ejecución y su terminal |

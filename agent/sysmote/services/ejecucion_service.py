@@ -26,16 +26,16 @@ def ejecutar(connection: sqlite3.Connection, accion_id: int, ventana: bool) -> d
         El `id` de la ejecución, el de su `terminal` y `ventana`: si se ha lanzado la del PC.
     """
     accion = cuadricula_service.exigir_accion(connection, accion_id)
-    terminal_id = terminal_service.nuevo_id()
-    # Se apunta antes de abrirla: un comando instantáneo puede terminar enseguida.
-    ejecucion_id = ejecucion_repository.crear(connection, accion, terminal_id)
-    al_terminar = [sys.executable, "-m", "sysmote.fin_accion", terminal_id]
-    try:
-        tmux_repository.crear_con_comando(terminal_id, accion.comando, al_terminar)
-    except TerminalError:
-        ejecucion_repository.eliminar(connection, ejecucion_id)
-        tmux_repository.cerrar(terminal_id)
-        raise
+    with terminal_service.reservar_id() as terminal_id:
+        # Se apunta antes de abrirla: un comando instantáneo puede terminar enseguida.
+        ejecucion_id = ejecucion_repository.crear(connection, accion, terminal_id)
+        al_terminar = [sys.executable, "-m", "sysmote.fin_accion", terminal_id]
+        try:
+            tmux_repository.crear_con_comando(terminal_id, accion.comando, al_terminar)
+        except TerminalError:
+            ejecucion_repository.eliminar(connection, ejecucion_id)
+            tmux_repository.cerrar(terminal_id)
+            raise
     abierta = ventana and ventana_service.abrir(terminal_id)
     return {"id": ejecucion_id, "terminal": terminal_id, "ventana": abierta}
 
