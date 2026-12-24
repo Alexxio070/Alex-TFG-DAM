@@ -3,6 +3,7 @@
 import shutil
 import subprocess
 import time
+from datetime import timedelta
 
 import pytest
 from fastapi.testclient import TestClient
@@ -108,7 +109,8 @@ def test_ctrl_c_la_cancela_y_cierra_la_terminal(client):
     _esperar(lambda: not terminal_service.existe(lanzada["terminal"]))
 
 
-def test_cerrar_la_terminal_a_mitad_la_deja_como_interrumpida(client):
+def test_cerrar_la_terminal_a_mitad_la_deja_como_interrumpida(client, monkeypatch):
+    monkeypatch.setattr(ejecucion_service, "MARGEN_APERTURA", timedelta(0))
     lanzada = _ejecutar(client, "sleep 30")
     assert client.get("/ejecuciones").json()["ejecuciones"][0]["estado"] == "en_curso"
 
@@ -116,6 +118,20 @@ def test_cerrar_la_terminal_a_mitad_la_deja_como_interrumpida(client):
 
     ejecucion = client.get("/ejecuciones").json()["ejecuciones"][0]
     assert (ejecucion["estado"], ejecucion["fin"]) == ("interrumpida", None)
+
+
+def test_consultar_el_historial_mientras_se_abre_no_la_da_por_interrumpida(client, monkeypatch):
+    abrir = tmux_repository.crear_con_comando
+    vistas = []
+
+    def abrir_consultando(*argumentos) -> None:
+        vistas.extend(client.get("/ejecuciones").json()["ejecuciones"])
+        abrir(*argumentos)
+
+    monkeypatch.setattr(tmux_repository, "crear_con_comando", abrir_consultando)
+    _ejecutar(client, "sleep 30")
+
+    assert [ejecucion["estado"] for ejecucion in vistas] == ["en_curso"]
 
 
 def test_solo_se_guarda_el_final_de_la_salida(client):

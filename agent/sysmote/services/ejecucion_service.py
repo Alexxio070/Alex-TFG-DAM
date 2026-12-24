@@ -6,6 +6,7 @@ otro proceso, así que el final queda apuntado aunque el agente se haya reinicia
 
 import sqlite3
 import sys
+from datetime import UTC, datetime, timedelta
 
 from sysmote.models.accion import Ejecucion, EjecucionConSalida
 from sysmote.repositories import ejecucion_repository, tmux_repository
@@ -15,6 +16,9 @@ from sysmote.services.accion_error import AccionError
 
 MAXIMO_SALIDA = 2000
 """Caracteres que se guardan del final de la salida."""
+
+MARGEN_APERTURA = timedelta(seconds=5)
+"""Tiempo desde el inicio en el que la terminal puede no estar abierta todavía."""
 
 _CODIGO_CTRL_C = 130
 
@@ -51,7 +55,8 @@ def terminar(connection: sqlite3.Connection, terminal_id: str) -> None:
 
 def _marcar_interrumpidas(connection: sqlite3.Connection) -> None:
     """Pone al día las que perdieron su terminal: tmux no avisa si se cierra o se apaga el PC."""
-    for terminal_id in ejecucion_repository.terminales_en_curso(connection):
+    limite = (datetime.now(UTC) - MARGEN_APERTURA).isoformat()
+    for terminal_id in ejecucion_repository.terminales_en_curso(connection, limite):
         if not terminal_service.existe(terminal_id):
             ejecucion_repository.interrumpir(connection, terminal_id)
 
