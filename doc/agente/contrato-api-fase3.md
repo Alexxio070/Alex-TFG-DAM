@@ -129,7 +129,7 @@ Diferencia con `POST /logout`: el logout cierra la sesión pero **mantiene el em
 
 ### Lo que NO tiene ruta HTTP
 
-Cambiar la contraseña y «Cerrar todas las sesiones» se hacen **solo desde la TUI del PC** (`01` §5.2). Desde el móvil no se puede ni cambiar la contraseña ni expulsar a otros dispositivos.
+Cambiar la contraseña y «Cerrar todas las sesiones» se hacen **solo desde la TUI del PC** (`01` §5.2). Desde el móvil no se puede ni cambiar la contraseña ni expulsar a otros dispositivos. Las dos cierran además las terminales del PC, con lo que se ejecute en ellas.
 
 ## 3. Sesión y token
 
