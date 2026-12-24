@@ -20,7 +20,12 @@ Future<void> showTopCard(
     pageBuilder: (context, _, _) => Material(
       type: MaterialType.transparency,
       child: Padding(
-        padding: EdgeInsets.fromLTRB(side, top, side, 0),
+        padding: EdgeInsets.fromLTRB(
+          side,
+          top,
+          side,
+          side + MediaQuery.viewPaddingOf(context).bottom,
+        ),
         child: Align(
           alignment: Alignment.topCenter,
           child: SizedBox(width: double.infinity, child: builder(context)),

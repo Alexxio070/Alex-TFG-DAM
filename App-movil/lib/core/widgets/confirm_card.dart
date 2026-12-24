@@ -7,7 +7,7 @@ import 'app_button.dart';
 import 'modal_card.dart';
 
 /// Pide confirmar una acción con «Cancelar» y [confirmLabel]; solo llama a [onConfirm] si se
-/// confirma. [extra] permite añadir contenido entre el texto y los botones.
+/// confirma. [extra] permite añadir contenido entre el texto y los botones; si no cabe, se desplaza.
 Future<void> showConfirmCard(
   BuildContext context, {
   required String title,
@@ -39,7 +39,7 @@ Future<void> showConfirmCard(
               ),
               if (body != null)
                 Text(body, style: TextStyle(fontSize: 14, height: 1.45, color: t.muted2)),
-              ?extra,
+              if (extra != null) Flexible(child: SingleChildScrollView(child: extra)),
               const SizedBox(height: 6),
               Row(
                 spacing: 12,

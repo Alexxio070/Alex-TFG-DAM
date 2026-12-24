@@ -355,4 +355,44 @@ void main() {
     expect(find.text('Silenciar'), findsNothing);
     expect(find.text('Bloquear'), findsNothing);
   });
+
+  testWidgets('una carpeta con muchas macros se desplaza hasta la última', (tester) async {
+    repo = FakeMacroRepository(
+      items: [
+        Folder(
+          id: 'f1',
+          name: 'Muchas',
+          color: Colors.teal,
+          children: [
+            for (var i = 1; i <= 20; i++) Macro(id: 'm$i', label: 'Macro $i', command: 'true'),
+          ],
+        ),
+      ],
+    );
+    await pumpHome(tester);
+    await tester.tap(find.text('Muchas'));
+    await tester.pumpAndSettle();
+
+    await tester.dragUntilVisible(
+      find.text('Macro 20').hitTestable(),
+      find.byType(GridView).last,
+      const Offset(0, -100),
+    );
+
+    expect(tester.getBottomLeft(find.text('Macro 20')).dy, lessThan(844));
+  });
+
+  testWidgets('un comando largo se puede confirmar', (tester) async {
+    repo = FakeMacroRepository(
+      items: [Macro(id: 'm1', label: 'Larga', command: 'echo ${'palabra ' * 480}', confirm: true)],
+    );
+    await pumpHome(tester);
+    await tester.tap(find.text('Larga'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Ejecutar').hitTestable());
+    await tester.pumpAndSettle(const Duration(seconds: 3));
+
+    expect(repo.history, hasLength(1));
+  });
 }

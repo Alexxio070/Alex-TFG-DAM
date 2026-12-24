@@ -61,17 +61,19 @@ class _FolderCard extends StatelessWidget {
                 ),
               ],
             ),
-            GridView.count(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              crossAxisCount: 2,
-              mainAxisSpacing: 12,
-              crossAxisSpacing: 12,
-              mainAxisExtent: 84,
-              children: [
-                for (final macro in folder.children)
-                  _ChildButton(macro: macro, color: folder.color),
-              ],
+            Flexible(
+              child: GridView.count(
+                shrinkWrap: true,
+                padding: EdgeInsets.zero,
+                crossAxisCount: 2,
+                mainAxisSpacing: 12,
+                crossAxisSpacing: 12,
+                mainAxisExtent: 84,
+                children: [
+                  for (final macro in folder.children)
+                    _ChildButton(macro: macro, color: folder.color),
+                ],
+              ),
             ),
           ],
         ),
