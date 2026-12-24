@@ -31,7 +31,7 @@ El agente usa un servidor de tmux propio (`tmux -L sysmote`) y no lee el `~/.tmu
 | Se abre una pestaña | El agente crea la sesión y, si el ajuste está activado, su ventana en el PC |
 | La app se cierra, va a segundo plano o pierde la red | **Nada**: la sesión sigue. Al volver, la app recibe la pantalla con su historial |
 | Se cierra la sesión de usuario en la app | Se sueltan los enganches; las terminales siguen en el PC |
-| Se cambia la contraseña o se pulsa «Cerrar todas las sesiones» en la TUI | Se cierran **todas** las terminales y lo que se ejecute en ellas |
+| Se cambia la contraseña o se cierra la sesión con `x` en la TUI | Se cierran **todas** las terminales y lo que se ejecute en ellas |
 | Se escribe `exit` (o Ctrl+D) | La sesión termina y desaparecen la pestaña y la ventana del PC |
 | Se cierra la pestaña (×) | La app lo confirma y el agente cierra la sesión y su ventana |
 | Se cierra la ventana del PC | La sesión termina. Si lo que termina es el escritorio, sigue |
