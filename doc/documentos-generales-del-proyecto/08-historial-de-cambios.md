@@ -908,3 +908,11 @@ Correcciones aplicadas tras revisar todos los documentos frente al código:
 - **Por qué:** los encontró la auditoría de la ronda 1.
 - **Afecta a:** `doc/terminal/`, `doc/agente/tests.md` y esta entrada. Código: `agent/sysmote/`.
 - **Estado:** aplicado.
+
+### 24/12/2026 — Arreglos de la app en el login, los diálogos y la pérdida de sesión
+
+- **Qué era:** con una red lenta, el login aprobado en la TUI podía acabar en «La solicitud no existe», y «Cancelar» no siempre evitaba entrar. Una carpeta con muchas macros no se desplazaba y un comando largo dejaba los botones de confirmar fuera de la pantalla. Al perder la sesión, la pantalla abierta tapaba la bienvenida. Si el agente respondía con un error, no se podía cerrar sesión ni desemparejar.
+- **Qué es ahora:** la app hace una sola consulta a la vez e ignora la respuesta si se ha cancelado; la carpeta y el comando se desplazan; al abrir o perder la sesión se cierran las pantallas y los diálogos que hubiera encima; cerrar sesión y desemparejar olvidan lo local aunque el agente falle. Los textos del registro usan las teclas del panel de la TUI.
+- **Por qué:** los encontró la auditoría de la ronda 1.
+- **Afecta a:** `doc/ui/interfaz-app.md`, `doc/ui/tests.md` y esta entrada. Código: `App-movil/lib/`.
+- **Estado:** aplicado y comprobado con las pruebas automáticas; sin probar en el móvil.

@@ -21,6 +21,8 @@ class SysmoteApp extends StatelessWidget {
     final settings = context.watch<SettingsViewModel>();
     final stage = settings.ready ? context.watch<AuthViewModel>().stage : null;
     return MaterialApp(
+      // Al abrir o perder la sesión se cierran las pantallas y los diálogos que hubiera encima.
+      key: ValueKey(stage == AuthStage.loggedIn),
       debugShowCheckedModeBanner: false,
       title: 'Sysmote',
       theme: buildTheme(dark: settings.dark, accent: settings.accent),

@@ -63,6 +63,7 @@ class AuthViewModel extends ChangeNotifier {
   AgentUnavailableCause? _unreachableCause;
   String? _error;
   String? _pendingSolicitudId;
+  bool _polling = false;
   String? _pendingSesionActivaEn;
   int _pendingSecondsLeft = 0;
   int _blockedSecondsLeft = 0;
@@ -235,7 +236,7 @@ class AuthViewModel extends ChangeNotifier {
     } on CodeExpiredException {
       _error =
           'El código de registro ha caducado. '
-          'Pulsa configuración inicial en la TUI para generar otro.';
+          'Pulsa N en la ventana del QR de la TUI para generar otro.';
     } on InvalidCodeException {
       _error = 'El código de registro no es válido';
     } on WeakPasswordException catch (e) {
@@ -327,16 +328,21 @@ class AuthViewModel extends ChangeNotifier {
 
   Future<void> _pollPending() async {
     final id = _pendingSolicitudId;
-    if (id == null) return;
+    // El agente entrega el token una sola vez: otra consulta a la vez recibiría un error.
+    if (id == null || _polling) return;
+    _polling = true;
     final LoginRequestStatus result;
     try {
       result = await _repository.checkLoginRequest(id);
     } on AgentUnavailableException {
       return;
     } on AgentErrorException catch (e) {
-      _stopWaitingWithError(e.message);
+      if (id == _pendingSolicitudId) _stopWaitingWithError(e.message);
       return;
+    } finally {
+      _polling = false;
     }
+    if (id != _pendingSolicitudId) return;
     switch (result) {
       case LoginRequestPending():
         return;
@@ -386,19 +392,20 @@ class AuthViewModel extends ChangeNotifier {
     _toWelcome();
   }
 
-  // Si el agente no responde o ya no reconoce el token, igualmente se olvida la
-  // sesión (o el equipo) en el móvil: el usuario no puede quedarse atrapado por
-  // un PC apagado ni por un token que ya no vale.
+  // Si el agente no responde, falla o ya no reconoce el token, igualmente se
+  // olvida la sesión (o el equipo) en el móvil: el usuario no puede quedarse
+  // atrapado por un PC apagado ni por un token que ya no vale.
   Future<void> _tryRevoking(Future<void> Function() revoke) async {
     try {
       await revoke();
     } catch (e) {
-      final nothingToRevoke =
+      final notRevoked =
           e is AgentUnavailableException ||
+          e is AgentErrorException ||
           e is NotAuthenticatedException ||
           e is SessionExpiredException ||
           e is UnpairedException;
-      if (!nothingToRevoke) rethrow;
+      if (!notRevoked) rethrow;
     }
   }
 

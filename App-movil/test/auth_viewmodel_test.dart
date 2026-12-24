@@ -216,7 +216,7 @@ void main() {
 
     expect(vm.stage, AuthStage.needsRegistration);
     expect(vm.error, contains('caducado'));
-    expect(vm.error, contains('configuración inicial'));
+    expect(vm.error, contains('ventana del QR'));
   });
 
   test('register con un código inválido deja un error específico', () async {
@@ -430,6 +430,36 @@ void main() {
     expect(vm.stage, AuthStage.needsLogin);
   });
 
+  test('una aprobación que tarda en llegar entra con sesión', () async {
+    final vm = await enLogin(
+      _SlowApproval(),
+      InMemoryTokenStorage(),
+      pollInterval: const Duration(milliseconds: 40),
+    );
+    await vm.submit(usuario: 'alex', contrasena: 'contraseña-valida', dispositivo: 'Pixel 8');
+
+    await Future<void>.delayed(const Duration(milliseconds: 300));
+
+    expect(vm.stage, AuthStage.loggedIn);
+    expect(vm.error, isNull);
+  });
+
+  test('una aprobación que llega después de cancelar no entra', () async {
+    final vm = await enLogin(
+      _SlowApproval(),
+      InMemoryTokenStorage(),
+      pollInterval: const Duration(milliseconds: 40),
+    );
+    await vm.submit(usuario: 'alex', contrasena: 'contraseña-valida', dispositivo: 'Pixel 8');
+    await Future<void>.delayed(const Duration(milliseconds: 60));
+
+    vm.cancelPending();
+    await Future<void>.delayed(const Duration(milliseconds: 200));
+
+    expect(vm.stage, AuthStage.needsLogin);
+    expect(vm.token, isNull);
+  });
+
   Future<AuthViewModel> conSesion(
     FakeAuthRepository repo,
     InMemoryTokenStorage storage, {
@@ -604,12 +634,13 @@ void main() {
     });
 
     test(
-      'logout() y unpair() olvidan lo local aunque el agente ya no reconozca el token',
+      'logout() y unpair() olvidan lo local aunque el agente falle o ya no reconozca el token',
       () async {
         for (final error in <Exception>[
           NotAuthenticatedException(),
           SessionExpiredException(),
           UnpairedException(),
+          AgentErrorException('Error interno del agente'),
         ]) {
           final repo = _Unreachable(error: error)..available = true;
           final storage = InMemoryTokenStorage();
@@ -706,4 +737,22 @@ class _Unreachable implements AuthRepository {
 
   @override
   Future<void> unpair() async => _guard(_inner.unpair);
+}
+
+/// Entrega el token una sola vez, como el agente, y tarda más que el intervalo de consulta.
+class _SlowApproval extends FakeAuthRepository {
+  _SlowApproval() {
+    sesionActivaEnDispositivo = 'iPhone 15';
+  }
+
+  bool _delivered = false;
+
+  @override
+  Future<LoginRequestStatus> checkLoginRequest(String solicitudId) async {
+    final first = !_delivered;
+    _delivered = true;
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+    if (!first) throw AgentErrorException('La solicitud no existe');
+    return const LoginRequestApproved(token: 'token-fake', usuario: 'alex');
+  }
 }

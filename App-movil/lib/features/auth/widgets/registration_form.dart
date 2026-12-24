@@ -82,7 +82,7 @@ class _RegistrationFormState extends State<RegistrationForm> {
             style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: t.ink),
           ),
           AuthBanner(
-            text: 'Pulsa configuración inicial en la TUI del PC para ver el código de registro.',
+            text: 'Pulsa E en la TUI del PC para ver el código de registro.',
             color: t.muted2,
           ),
           FieldLabel(
