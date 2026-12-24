@@ -392,19 +392,20 @@ class AuthViewModel extends ChangeNotifier {
     _toWelcome();
   }
 
-  // Si el agente no responde o ya no reconoce el token, igualmente se olvida la
-  // sesión (o el equipo) en el móvil: el usuario no puede quedarse atrapado por
-  // un PC apagado ni por un token que ya no vale.
+  // Si el agente no responde, falla o ya no reconoce el token, igualmente se
+  // olvida la sesión (o el equipo) en el móvil: el usuario no puede quedarse
+  // atrapado por un PC apagado ni por un token que ya no vale.
   Future<void> _tryRevoking(Future<void> Function() revoke) async {
     try {
       await revoke();
     } catch (e) {
-      final nothingToRevoke =
+      final notRevoked =
           e is AgentUnavailableException ||
+          e is AgentErrorException ||
           e is NotAuthenticatedException ||
           e is SessionExpiredException ||
           e is UnpairedException;
-      if (!nothingToRevoke) rethrow;
+      if (!notRevoked) rethrow;
     }
   }
 

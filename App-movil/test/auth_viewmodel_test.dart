@@ -634,12 +634,13 @@ void main() {
     });
 
     test(
-      'logout() y unpair() olvidan lo local aunque el agente ya no reconozca el token',
+      'logout() y unpair() olvidan lo local aunque el agente falle o ya no reconozca el token',
       () async {
         for (final error in <Exception>[
           NotAuthenticatedException(),
           SessionExpiredException(),
           UnpairedException(),
+          AgentErrorException('Error interno del agente'),
         ]) {
           final repo = _Unreachable(error: error)..available = true;
           final storage = InMemoryTokenStorage();
