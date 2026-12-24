@@ -152,8 +152,10 @@ async def test_salir_de_la_tui_con_q_para_los_servidores_reales():
             await pilot.pause(0.05)
         assert _get(interno, "/estado", https=False)[0] == 200
 
-        await pilot.press("q")
+        await pilot.press("escape", "q")
         await pilot.pause(0.5)
+        # Salir de `run_test` también para la TUI: sin esto no se sabe si lo ha hecho la tecla.
+        assert app.return_code == 0
 
     for puerto in (https, interno):
         with (

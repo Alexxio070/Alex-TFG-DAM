@@ -59,3 +59,8 @@ def cerrar(terminal_id: str) -> None:
     """Cierra la sesión, lo que se ejecute en ella y su ventana en el PC."""
     exigir(terminal_id)
     tmux_repository.cerrar(terminal_id)
+
+
+def cerrar_todas() -> None:
+    """Cierra todas las sesiones abiertas por el agente y lo que se ejecute en ellas."""
+    tmux_repository.cerrar_todas()

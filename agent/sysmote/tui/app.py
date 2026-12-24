@@ -12,6 +12,7 @@ from textual.app import App
 
 from sysmote import database
 from sysmote.services import servicio_service
+from sysmote.tui.estilo import CSS, TEMA
 from sysmote.tui.screens.main_screen import MainScreen
 from sysmote.tui.widgets.formato import ETIQUETAS_SERVIDORES
 
@@ -19,7 +20,7 @@ ESPERA_AVISO_SEGUNDOS = 2
 
 
 class SysmoteApp(App):
-    """La TUI. Guarda el estado que comparten sus pestañas: la conexión, los servidores y el código de registro.
+    """La TUI. Guarda el estado que comparten sus pantallas: la conexión, los servidores y el código de registro.
 
     Args:
         connection: conexión a SQLite; si no se pasa, abre la del agente y la cierra al salir.
@@ -28,6 +29,8 @@ class SysmoteApp(App):
     """
 
     TITLE = "Sysmote"
+    CSS = CSS
+    ENABLE_COMMAND_PALETTE = False
 
     def __init__(self, connection: sqlite3.Connection | None = None, servidores=None) -> None:
         super().__init__()
@@ -38,12 +41,12 @@ class SysmoteApp(App):
         self.registro_abierto: tuple[str, str] | None = None
 
     def on_mount(self) -> None:
+        self.register_theme(TEMA)
+        self.theme = TEMA.name
         self.push_screen(MainScreen())
         if self.servidores is not None:
             self.servidores.iniciar()
             self.set_timer(ESPERA_AVISO_SEGUNDOS, self._avisar_errores)
-        elif servicio_service.agente_en_marcha():
-            self.notify("El agente ya está en marcha: la TUI no arranca otro.")
 
     def on_unmount(self) -> None:
         if self.servidores is not None:

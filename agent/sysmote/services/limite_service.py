@@ -14,6 +14,7 @@ from sysmote.services import config_service
 from sysmote.services.auth_error import AuthError
 
 MAX_FALLOS = 5
+MAXIMO_ULTIMOS = 50
 
 
 def espera_restante(intentos: list[IntentoLogin], ahora: datetime, duracion: timedelta) -> int:
@@ -47,6 +48,20 @@ def comprobar(connection: sqlite3.Connection, nombre_usuario: str) -> None:
     espera = espera_restante(intentos, datetime.now(UTC), config_service.duracion_bloqueo())
     if espera:
         raise AuthError("demasiados_intentos", "Demasiados intentos fallidos", espera_s=espera)
+
+
+def situacion(connection: sqlite3.Connection, nombre_usuario: str) -> tuple[int, int]:
+    """Devuelve los fallos seguidos desde el último acceso y los segundos que quedan de bloqueo."""
+    intentos = intento_login_repository.listar_de_usuario(connection, nombre_usuario)
+    fallos = 0
+    for intento in intentos:
+        fallos = 0 if intento.exito else fallos + 1
+    return fallos, espera_restante(intentos, datetime.now(UTC), config_service.duracion_bloqueo())
+
+
+def ultimos(connection: sqlite3.Connection) -> list[IntentoLogin]:
+    """Devuelve los últimos intentos de cualquier usuario, el más reciente primero."""
+    return intento_login_repository.listar_ultimos(connection, MAXIMO_ULTIMOS)
 
 
 def registrar(

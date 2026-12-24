@@ -66,7 +66,7 @@ Errores: `422 contrasena_debil` (con `"motivos": [...]`) y tres `403` distintos,
 | `codigo_caducado` | El código de registro ha caducado |
 | `codigo_invalido` | El código de registro no es válido |
 
-Un código caducado se conserva (solo su hash) hasta la siguiente «Configuración inicial» de la TUI, que borra los anteriores. Por eso el código de un registro ya reemplazado da `codigo_invalido`. La contraseña débil se comprueba después del código: un código caducado se detecta antes y no consume nada.
+Un código caducado se conserva (solo su hash) hasta que la TUI genera otro código, lo que borra los anteriores. Por eso el código de un registro ya reemplazado da `codigo_invalido`. La contraseña débil se comprueba después del código: un código caducado se detecta antes y no consume nada.
 
 El agente guarda la contraseña con Argon2 y cierra el modo registro al crear la cuenta.
 
@@ -129,7 +129,7 @@ Diferencia con `POST /logout`: el logout cierra la sesión pero **mantiene el em
 
 ### Lo que NO tiene ruta HTTP
 
-Cambiar la contraseña y «Cerrar todas las sesiones» se hacen **solo desde la TUI del PC** (`01` §5.2). Desde el móvil no se puede ni cambiar la contraseña ni expulsar a otros dispositivos.
+Cambiar la contraseña y «Cerrar sesión» se hacen **solo desde la TUI del PC** (`01` §5.2). Desde el móvil no se puede ni cambiar la contraseña ni expulsar a otros dispositivos. Las dos cierran además las terminales del PC, con lo que se ejecute en ellas.
 
 ## 3. Sesión y token
 
@@ -172,7 +172,7 @@ El agente reconvierte los `422` por defecto de FastAPI a este formato. Cualquier
 - **Duración del bloqueo** (en `~/.config/sysmote/config.toml`, `01` §6.2):
   - **Producción:** 10 minutos (valor por defecto).
   - **Testeo:** 2 minutos.
-- **Reinicio manual para pruebas:** botón en la TUI (Emparejamiento → Seguridad) que pone el contador a 0 y levanta el bloqueo. No hay ruta HTTP para esto.
+- **Reinicio manual para pruebas:** tecla `r` de la TUI, que pone el contador a 0 y levanta el bloqueo. No hay ruta HTTP para esto.
 - Cada intento se registra en `intento_login`.
 - **[Abierto]** Si estos límites se mantienen después de la defensa del TFG.
 
@@ -196,9 +196,9 @@ El agente reconvierte los `422` por defecto de FastAPI a este formato. Cualquier
      La TUI muestra también el nombre del dispositivo que lo solicita, para que el usuario vea quién intenta entrar.
   4. **Sí:** el agente revoca la sesión anterior (su siguiente petición recibe `401`), crea la nueva y la solicitud pasa a `aprobada`. **No:** la solicitud pasa a `rechazada` y la sesión anterior sigue.
   5. Si nadie decide en **5 minutos**, la solicitud pasa a `caducada`.
-- **Móvil perdido:** «Cerrar todas las sesiones» en la TUI (§5.2 de `01`) elimina la sesión, y desde ese momento el login funciona sin confirmación.
+- **Móvil perdido:** «Cerrar sesión» en la TUI (§5.2 de `01`) elimina la sesión, y desde ese momento el login funciona sin confirmación.
 - El nombre del dispositivo lo envía la app en el login y es solo informativo: no es de fiar para decidir permisos.
-- La TUI y el agente se comunican solo por SQLite, no por HTTP: la TUI lee y escribe la tabla `solicitud_login` (`01` §6.2) y la consulta cada segundo mientras la subpestaña Seguridad está abierta.
+- La TUI y el agente se comunican solo por SQLite, no por HTTP: la TUI lee y escribe la tabla `solicitud_login` (`01` §6.2) y la consulta cada segundo, en cualquier pantalla.
 - **[Abierto]** Si sobra tiempo, se revisará cómo adaptarlo a varios ordenadores en una misma app.
 
 ## Desemparejar

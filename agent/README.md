@@ -40,7 +40,7 @@ El agente abre HTTPS en el puerto 8443 (toda la red local), un HTTP interno solo
 
 ### Conectar la app
 
-1. En la TUI, ve a **Emparejamiento → Seguridad** y pulsa **Configuración inicial**: muestra un código de registro de un solo uso que caduca a los 10 minutos, junto a la dirección, la huella del certificado y el identificador de iroh.
+1. Abre la TUI: si no hay ningún móvil conectado, la ventana **Emparejar el móvil** sale sola (también con la tecla `e`). Muestra un código de registro de un solo uso que caduca a los 10 minutos, junto a la dirección, la huella del certificado y el identificador de iroh.
 2. En la app, elige cómo conectar:
    - **Por red local:** modo **Local**, con la dirección que muestra la TUI (por ejemplo, `192.168.1.20:8443`) y la huella. El cortafuegos del PC debe permitir el puerto 8443.
    - **Desde cualquier red, por iroh:** modo **iroh**, con el identificador. Para probarlo, apaga el Wi-Fi del móvil y usa los datos.
@@ -50,7 +50,7 @@ El agente abre HTTPS en el puerto 8443 (toda la red local), un HTTP interno solo
 
 > La versión 0.1.0 de PyPI no incluye el servicio ni `sysmote serve`. Hasta la siguiente versión, instala el agente desde una copia del repositorio: `pipx install ./agent`.
 
-En **Emparejamiento → Servicio**, **Instalar servicio** crea un servicio de systemd de tu usuario, sin root ni sudo: arranca al iniciar sesión y se reinicia si falla. Con **Arrancar sin iniciar sesión** (*linger*) arranca al encender el PC. El registro se ve con `journalctl --user -u sysmote`.
+En la TUI, la tecla `s` abre la ventana del servicio. **Instalar servicio** crea un servicio de systemd de tu usuario, sin root ni sudo: arranca al iniciar sesión y se reinicia si falla. Con **Arrancar sin iniciar sesión** (*linger*) arranca al encender el PC. El registro se ve con `journalctl --user -u sysmote`.
 
 **Quitar servicio** lo para y lo borra, sin tocar la cuenta; hazlo antes de desinstalar el agente. La app no recibe ningún aviso: si quieres que olvide el equipo, pulsa antes «Desemparejar» en sus Ajustes.
 

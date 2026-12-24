@@ -21,7 +21,7 @@ Fuente de verdad del stack: `CLAUDE.md` y `../documentos-generales-del-proyecto/
 
 | Documento | Contenido |
 |---|---|
-| [`tui.md`](tui.md) | Especificación de la TUI del agente (`sysmote`): estructura, las cuatro secciones (Emparejamiento con sus subpestañas, Historial, Base de datos, Notas), comportamiento y colores |
+| [`tui.md`](tui.md) | Especificación de la TUI del agente (`sysmote`): el panel de una sola vista, las teclas, las ventanas, el comportamiento y los colores |
 | [`estructura.md`](estructura.md) | Organización de `agent/sysmote/` (`api/`, `services/`, `repositories/`, `models/`, `tui/`) y qué entra en cada carpeta, fase a fase |
 | [`tests.md`](tests.md) | Los tests del agente (`agent/tests/`): qué prueba cada archivo y para qué sirve |
 
@@ -43,5 +43,5 @@ Para no duplicar, el resto del diseño del agente sigue en los documentos genera
 ## Implementación actual
 
 - **API:** las rutas de seguridad están en el contrato de la fase 3 ([`contrato-api-fase3.md`](contrato-api-fase3.md)), y `GET /metrics` exige sesión. `/docs` está desactivado. Las rutas de la terminal están en [`../terminal/02-implementacion.md`](../terminal/02-implementacion.md) §2, y las de las acciones rápidas, en [`../terminal/05-acciones-rapidas.md`](../terminal/05-acciones-rapidas.md) §2. El resto de rutas son diseño en `01-memoria-tecnica.md` §3, sin implementar.
-- **Servicio:** `sysmote serve` y la subpestaña Servicio, descritos en [`estructura.md`](estructura.md) y [`tui.md`](tui.md).
+- **Servicio:** `sysmote serve` y la ventana Servicio de la TUI, descritos en [`estructura.md`](estructura.md) y [`tui.md`](tui.md).
 - **Seguridad:** descrita en [`estructura.md`](estructura.md) y [`tui.md`](tui.md); las tablas, en `agent/sysmote/schema.sql`. Cada archivo del código empieza con un comentario que explica su papel.

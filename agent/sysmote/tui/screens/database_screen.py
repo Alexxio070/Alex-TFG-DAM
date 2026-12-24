@@ -1,12 +1,15 @@
-"""Sección «Base de datos»: las tablas con su contenido, y los botones para exportarlas."""
+"""Pantalla «Base de datos»: las tablas con su contenido, y las teclas para exportarlas."""
 
 from collections.abc import Iterable
+from typing import ClassVar
 
 from rich.text import Text
 from textual.app import ComposeResult
-from textual.containers import Horizontal, Vertical, VerticalScroll
+from textual.binding import BindingType
+from textual.containers import VerticalScroll
+from textual.screen import Screen
 from textual.widget import Widget
-from textual.widgets import Button, DataTable, Rule, Static
+from textual.widgets import DataTable, Footer, Rule, Static
 
 from sysmote.services import exportacion_service, tablas_service
 from sysmote.tui.widgets.formato import una_linea
@@ -14,35 +17,38 @@ from sysmote.tui.widgets.formato import una_linea
 ANCHO_CELDA = 40
 
 
-class DatabaseSection(Vertical):
-    """Lista de tablas con scroll, y los botones de exportación debajo."""
+class DatabaseScreen(Screen):
+    """Lista de tablas con scroll; se leen al entrar, para no mover lo que se está leyendo."""
 
-    DEFAULT_CSS = """
-    DatabaseSection DataTable, DatabaseSection #export-buttons { height: auto; }
-    DatabaseSection .db-name { text-style: bold; color: $accent; }
-    DatabaseSection .db-data { margin-top: 1; }
+    BINDINGS: ClassVar[list[BindingType]] = [
+        ("escape,b", "dismiss", "Volver"),
+        ("d", "exportar_datos", "Exportar datos"),
+        ("e", "exportar_estructura", "Exportar estructura"),
+    ]
+
+    CSS = """
+    #db-scroll { height: 1fr; }
+    #db-scroll DataTable { height: auto; }
+    #db-scroll .db-name { text-style: bold; color: $accent; }
+    #db-scroll .db-data { margin-top: 1; }
     """
 
     def compose(self) -> ComposeResult:
-        yield VerticalScroll(id="db-scroll")
-        with Horizontal(id="export-buttons"):
-            yield Button("Exportar datos", id="export-data")
-            yield Button("Exportar estructura", id="export-schema")
+        with VerticalScroll(id="db-scroll", classes="tarjeta") as lista:
+            lista.border_title = "Base de datos"
+            for numero, tabla in enumerate(tablas_service.listar(self.app.connection)):
+                if numero:
+                    yield Rule(line_style="heavy")
+                yield from _widgets(tabla)
+        yield Footer()
 
-    async def on_show(self) -> None:
-        """Lee las tablas al entrar; no se refrescan solas para no mover lo que se está leyendo."""
-        lista = self.query_one("#db-scroll")
-        await lista.remove_children()
-        for numero, tabla in enumerate(tablas_service.listar(self.app.connection)):
-            if numero:
-                await lista.mount(Rule(line_style="heavy"))
-            await lista.mount_all(_widgets(tabla))
+    def action_exportar_datos(self) -> None:
+        self._exportar(exportacion_service.exportar_datos)
 
-    def on_button_pressed(self, event: Button.Pressed) -> None:
-        if event.button.id == "export-data":
-            exportar = exportacion_service.exportar_datos
-        else:
-            exportar = exportacion_service.exportar_estructura
+    def action_exportar_estructura(self) -> None:
+        self._exportar(exportacion_service.exportar_estructura)
+
+    def _exportar(self, exportar) -> None:
         try:
             ruta = exportar(self.app.connection)
         except FileExistsError:

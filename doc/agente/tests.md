@@ -1,6 +1,6 @@
 # Tests del agente
 
-Documentación de los tests de [`agent/tests/`](../../agent/tests/): qué prueba cada archivo y para qué sirve. Hay 268 tests (255 del agente y 13 del túnel iroh), todos automáticos; ninguno requiere pasos manuales.
+Documentación de los tests de [`agent/tests/`](../../agent/tests/): qué prueba cada archivo y para qué sirve. Hay 276 tests (263 del agente y 13 del túnel iroh), todos automáticos; ninguno requiere pasos manuales.
 
 ```bash
 cd agent && .venv/bin/pytest -q
@@ -16,7 +16,7 @@ cd agent && .venv/bin/pytest -q
 |---|---|---|---|
 | [`test_metrics.py`](../../agent/tests/test_metrics.py) | 1 | El endpoint `GET /metrics` completo (con el login saltado) | Integración |
 | [`test_metrics_repository.py`](../../agent/tests/test_metrics_repository.py) | 6 | El repositorio de métricas, con `psutil` simulado | Unitario |
-| [`test_tui.py`](../../agent/tests/test_tui.py) | 6 | La navegación de la TUI `sysmote`, sin terminal real | Interfaz (arnés de Textual) |
+| [`test_tui.py`](../../agent/tests/test_tui.py) | 6 | El panel de la TUI `sysmote`, sin terminal real | Interfaz (arnés de Textual) |
 | [`test_iroh_tunnel.py`](../../agent/tests/test_iroh_tunnel.py) | 10 | El túnel iroh del agente (`sysmote/iroh_tunnel.py`) | Integración |
 | [`test_iroh_secret_key.py`](../../agent/tests/test_iroh_secret_key.py) | 3 | La clave secreta del túnel, que fija el identificador iroh | Unitario |
 | [`test_database.py`](../../agent/tests/test_database.py) | 3 | La conexión a SQLite: permisos, claves foráneas y cuenta única | Unitario |
@@ -29,15 +29,15 @@ cd agent && .venv/bin/pytest -q
 | [`test_auth_service.py`](../../agent/tests/test_auth_service.py) | 61 | Registro, login, solicitud de login, sesiones y acciones de la TUI | Unitario (SQLite) |
 | [`test_api_auth.py`](../../agent/tests/test_api_auth.py) | 22 | Las rutas de autenticación y la protección de `/metrics` | Integración |
 | [`test_server.py`](../../agent/tests/test_server.py) | 9 | Los servidores reales (HTTPS, HTTP interno, iroh) y su ciclo de vida | Integración |
-| [`test_tui_security.py`](../../agent/tests/test_tui_security.py) | 21 | Las subpestañas Seguridad y Dispositivo de la TUI | Interfaz (arnés de Textual) |
+| [`test_tui_security.py`](../../agent/tests/test_tui_security.py) | 23 | El emparejamiento y las acciones de seguridad de la TUI | Interfaz (arnés de Textual) |
 | [`test_cli.py`](../../agent/tests/test_cli.py) | 4 | El comando `sysmote` y `sysmote serve` | Integración |
 | [`test_servicio_service.py`](../../agent/tests/test_servicio_service.py) | 13 | El servicio systemd de usuario, con `systemctl` y `loginctl` simulados | Unitario |
-| [`test_tui_servicio.py`](../../agent/tests/test_tui_servicio.py) | 11 | La subpestaña Servicio y el arranque de la TUI con otro agente en marcha | Interfaz (arnés de Textual) |
-| [`test_terminal.py`](../../agent/tests/test_terminal.py) | 21 | La terminal remota: rutas, WebSocket y ventana del PC | Integración (tmux real) |
+| [`test_tui_servicio.py`](../../agent/tests/test_tui_servicio.py) | 12 | La ventana Servicio y el arranque de la TUI con otro agente en marcha | Interfaz (arnés de Textual) |
+| [`test_terminal.py`](../../agent/tests/test_terminal.py) | 23 | La terminal remota: rutas, WebSocket y ventana del PC | Integración (tmux real) |
 | [`test_acciones.py`](../../agent/tests/test_acciones.py) | 14 | Grupos, acciones y orden de la cuadrícula | Integración |
 | [`test_ejecuciones.py`](../../agent/tests/test_ejecuciones.py) | 13 | Ejecutar acciones y su historial | Integración (tmux real) |
 | [`test_exportacion.py`](../../agent/tests/test_exportacion.py) | 5 | Exportar los datos y la estructura de la base de datos | Unitario (SQLite) |
-| [`test_tui_historial.py`](../../agent/tests/test_tui_historial.py) | 7 | Las secciones Historial y Base de datos de la TUI | Interfaz (arnés de Textual) |
+| [`test_tui_historial.py`](../../agent/tests/test_tui_historial.py) | 10 | Las últimas acciones y la base de datos en la TUI | Interfaz (arnés de Textual) |
 
 ## `test_metrics.py`: endpoint `GET /metrics`
 
@@ -64,14 +64,13 @@ Pruebas unitarias con `psutil` sustituido mediante `monkeypatch`.
 
 Usa el arnés de pruebas sin terminal de Textual.
 
-| Test | Qué comprueba | Qué fallo detecta |
+| Grupo | Qué comprueba | Qué fallo detecta |
 |---|---|---|
-| `test_mounts_with_empty_data_area` | Al arrancar, el área de datos está vacía y ningún botón principal aparece marcado | Que una sección se muestre sola al arrancar |
-| `test_main_buttons_switch_section` | Cada uno de los 4 botones (Emparejamiento, Historial, Base de datos, Notas) cambia la sección | Botones que no navegan a su sección |
-| `test_active_button_is_highlighted` | El botón de la sección activa tiene `variant="primary"` y el resto `default` | Que se pierda el resaltado del botón activo |
-| `test_pairing_subtabs_switch` | Las 3 subpestañas de Emparejamiento (Dispositivo, Seguridad, Servicio) cambian el contenido y se resaltan | El mismo fallo en el segundo nivel de navegación |
-| `test_banner_falls_back_to_plain_text_when_narrow` | Con terminal ancha se ve el banner ASCII; por debajo de `BANNER_MIN_WIDTH` pasa a texto plano (`BANNER_FALLBACK`) | Que el banner vuelva a romperse en terminales estrechas (bug ya corregido) |
-| `test_buttons_stay_clickable_when_narrow` | En terminal estrecha se siguen pudiendo pulsar Emparejamiento y su subpestaña Seguridad | Que la barra de botones se desborde y quede inalcanzable (bug ya corregido) |
+| Arranque | Sin móvil se abre sola la ventana de emparejamiento; con móvil se ven sus datos y los de la cuenta sin pulsar nada | Tener que buscar lo que hace falta al empezar |
+| Teclas | El pie solo muestra las que se pueden usar: cambian con la cuenta, la sesión y los intentos fallidos | Teclas que no hacen nada |
+| Intentos fallidos | Se ven los fallos, el bloqueo y el origen; `r` los pone a cero | Un ataque de contraseñas que pasa inadvertido |
+| Terminales | Se ve cuántas hay y desde cuándo; sin `tmux` el panel funciona y lo dice | Que la TUI no se abra en un PC sin `tmux` |
+| Tamaño | En 80×24 las tarjetas no se cortan y todas las teclas caben | Información o teclas fuera de la pantalla |
 
 ## `test_iroh_tunnel.py`: túnel iroh
 
@@ -207,20 +206,20 @@ Arranca los servidores de `sysmote/server.py` en puertos libres, sin mocks. El d
 | Ciclo de vida | Detener libera los puertos; salir de la TUI con `q` los para; un puerto ocupado se notifica sin tumbar el otro; con iroh el estado lo incluye y detener no se cuelga | Un agente que quede vivo tras cerrar la TUI |
 | Reinicio de iroh (2 casos: falla o termina), con el túnel simulado | El error se ve en el estado y el túnel vuelve a arrancar tras la espera | Quedarse sin acceso desde fuera hasta reiniciar el agente |
 
-### `test_tui_security.py`: subpestañas Seguridad y Dispositivo
+### `test_tui_security.py`: emparejamiento y seguridad
 
 Usa el arnés de Textual con la base de datos real de la carpeta temporal.
 
 | Grupo | Qué comprueba | Qué fallo detecta |
 |---|---|---|
-| Botones | Sin cuenta solo está activa «Configuración inicial»; con cuenta ocurre lo contrario | Acciones disponibles en el momento equivocado |
-| Configuración inicial | Genera el certificado, muestra la huella y el código de registro, y abre el registro | Que el emparejamiento no pueda empezar |
-| QR | Se muestra el QR con el código y el mismo URI debajo; con cuenta es el de volver a emparejar, sin código; incluye el identificador iroh | Un QR sin los datos del contrato |
-| Dispositivo | Muestra la sesión activa y se actualiza solo al hacer login la app; Desemparejar la cierra | Datos de dispositivo obsoletos |
-| Acciones | Cerrar todas las sesiones; reiniciar intentos levanta el bloqueo | Botones que no hacen su efecto |
-| Cambiar contraseña | Contraseña débil muestra los motivos; confirmación distinta da error; correcto cierra las sesiones; cancelar no cambia nada | Cambios de contraseña sin validar |
-| Solicitud de login | Abre un diálogo con los dos dispositivos, no se repite mientras está abierto y no aparece con la pestaña cerrada; Sí cierra la sesión anterior y No la mantiene | Echar a un dispositivo sin confirmación |
-| Servidores | Seguridad muestra el identificador iroh y el estado de cada uno; un error se avisa con una notificación | Un servidor caído sin que se vea |
+| Emparejamiento | Sin cuenta genera el certificado y abre el registro; el QR y el texto llevan los mismos datos; con cuenta no hay código | Un QR sin los datos del contrato |
+| Código de registro | Volver a abrir la ventana lo conserva, `n` lo cambia y al caducar no se renueva solo | Un registro abierto para siempre, o un código que cambia mientras se escribe |
+| Entra el móvil | La ventana se cierra sola y el panel lo muestra | Datos de dispositivo obsoletos |
+| Desemparejar y cerrar sesión (2 casos) | Piden confirmación, `Intro` a secas no hace nada y cada una da su motivo a la app | Echar al móvil por una tecla suelta |
+| Intentos | Ponerlos a cero levanta el bloqueo | Una tecla que no hace su efecto |
+| Cambiar contraseña | Solo con el teclado; contraseña débil muestra los motivos; confirmación distinta da error; correcto cierra la sesión; cancelar no cambia nada | Cambios de contraseña sin validar |
+| Solicitud de login | Avisa en el panel y con cualquier ventana abierta (5 casos), una sola vez; `Intro` la rechaza; aprobarla cierra la sesión anterior; si caduca, el aviso se quita | Echar a un dispositivo sin confirmación, o no enterarse de la solicitud |
+| Servidores | El panel distingue cuál falla; un error se avisa con una notificación | Un servidor caído sin que se vea |
 
 ## Fase 4: instalación y servicio
 
@@ -244,15 +243,15 @@ Ningún test instala el servicio: que systemd acepte la unidad y que el agente s
 | Otro agente | Se detecta con un puerto real que escucha y otro que no | Dos agentes sobre los mismos puertos |
 | Dependencias | Avisa si falta `tmux` o cualquier terminal gráfica (3 casos); sin systemd el error lo explica | Descubrir que falta algo al usar la terminal |
 
-### `test_tui_servicio.py`: subpestaña Servicio
+### `test_tui_servicio.py`: ventana Servicio
 
 | Grupo | Qué comprueba | Qué fallo detecta |
 |---|---|---|
-| Instalar | Para los servidores de la TUI antes de llamar a systemd y cambia los botones activos; muestra los fallos y las dependencias que faltan | Un choque de puertos entre la TUI y el servicio |
+| Instalar | Para los servidores de la TUI antes de llamar a systemd y cambia los botones activos; la ventana no se cierra a medias; muestra los fallos y las dependencias que faltan | Un choque de puertos entre la TUI y el servicio |
 | Quitar | Pide confirmación y avisa de que la app no se entera; Cancelar no cambia nada | Quitar el servicio por error |
-| Estado | Resume lo que dice systemd y si el agente responde; los botones caben en 80 columnas | Un resumen que no se corresponde con la realidad |
-| *Linger* | El interruptor muestra el valor real, abrir la pestaña no lo cambia y, si falla, vuelve a su sitio | Cambiar el *linger* solo por mirar la pestaña |
-| Otro agente en marcha | La TUI no crea servidores, lo avisa y Seguridad lo indica (2 casos en el arranque) | Arrancar un segundo agente |
+| Estado | Al abrirla resume lo que dice systemd y si el agente responde; los botones caben en 80×24 | Un resumen que no se corresponde con la realidad |
+| *Linger* | El interruptor muestra el valor real, abrir la ventana no lo cambia y, si falla, vuelve a su sitio | Cambiar el *linger* solo por mirar la ventana |
+| Otro agente en marcha | La TUI no crea servidores (2 casos en el arranque) y el panel muestra que está en marcha | Arrancar un segundo agente |
 
 ## `test_terminal.py`: terminal remota
 
@@ -263,7 +262,7 @@ Usa un tmux real y `systemd-run --user`, con `/bin/sh` como shell. Sin `tmux` in
 | Ciclo de vida | Crear, listar y cerrar; el comando inicial se ejecuta y el shell sigue abierto; `exit` y `DELETE` cierran el WebSocket con el código 4000 | Pestañas que no se cierran o un shell que desaparece con el comando |
 | Reenganche | Desconectar en plena salida y volver: 3000 líneas sin repetir ni perder ninguna; un programa a pantalla completa se recupera con la pantalla normal debajo | Historial duplicado o incompleto |
 | Tamaño | Llega al programa y se puede cambiar; un mensaje inválido cierra con 1008 (2 casos) | `htop` o `vim` dibujados con otro tamaño |
-| Seguridad | El WebSocket sin token da 401; revocar la sesión corta una terminal ya abierta, sin cerrarla | Una terminal que sigue abierta tras «Cerrar todas las sesiones» |
+| Seguridad | El WebSocket sin token da 401; revocar la sesión corta una terminal ya abierta, sin cerrarla; «Cerrar sesión» y cambiar la contraseña sí cierran las terminales (2 casos) | Una terminal que sigue abierta tras «Cerrar sesión» |
 | Errores | Terminal desconocida (404), límite de sesiones (409), falta tmux (503) | Un 500 sin explicación |
 | Ventana del PC | Solo se abre si se pide; lo que sobra queda vacío; qué terminal gráfica se elige (4 casos); cerrarla cierra la sesión solo si el escritorio sigue en pie (3 casos) | Matar un comando largo al caerse el escritorio |
 
@@ -302,14 +301,14 @@ Usa un tmux real, como `test_terminal.py`, y espera a que cada comando termine d
 | Destino | El escritorio de `user-dirs.dirs`, o la carpeta personal si no está definido o no existe | Archivos que no aparecen donde se buscan |
 | Mismo minuto | No sobrescribe la exportación anterior | Perder una exportación |
 
-## `test_tui_historial.py`: Historial y Base de datos
+## `test_tui_historial.py`: últimas acciones y base de datos
 
 | Test | Qué comprueba | Qué fallo detecta |
 |---|---|---|
-| Orden y formato | Lo más reciente primero; un comando con corchetes o varias líneas se ve entero | Comandos interpretados como formato de Textual |
-| Actualización | Una ejecución nueva aparece sin salir de la sección | Una tabla congelada |
+| Orden y formato | Lo más reciente primero; un comando con corchetes o varias líneas se ve entero; cada estado muestra su resultado (3 casos) | Comandos interpretados como formato de Textual |
+| Actualización | Una ejecución nueva aparece sola en el panel | Una tabla congelada |
 | Tablas | Salen todas las del esquema, con sus datos al día al volver a entrar y los textos largos recortados | Una sección que dice que no hay tablas |
 | Límite | Solo se leen las últimas filas; el total es el real | Una pantalla lenta con mucho historial |
 | Datos que dan acceso | Los tres hashes y el identificador de una solicitud de login no se ven | Enseñar un secreto al mostrar la pantalla |
-| Exportar | Los dos botones crean sus archivos y dicen dónde | Botones que no hacen nada |
+| Exportar | Las dos teclas crean sus archivos y dicen dónde | Teclas que no hacen nada |
 | Fallo al escribir | Avisa del error | Que la TUI se cierre |

@@ -1,8 +1,8 @@
 """Lógica de autenticación del agente: cuenta, registro, login, sesiones y solicitudes de login.
 
-Lo usan la API (las rutas de `api/auth.py`) y la TUI (pestañas Seguridad y Dispositivo). Las dos
-partes no se hablan directamente: comparten la base de datos SQLite. Los errores se lanzan como
-`AuthError` con el código del contrato de la fase 3; la API los convierte en respuestas HTTP.
+Lo usan la API (las rutas de `api/auth.py`) y la TUI. Las dos partes no se hablan directamente:
+comparten la base de datos SQLite. Los errores se lanzan como `AuthError` con el código del contrato
+de la fase 3; la API los convierte en respuestas HTTP.
 
 Reglas principales:
 - Solo hay una cuenta y una sesión activa a la vez.
@@ -22,7 +22,7 @@ from sysmote.repositories import (
     solicitud_login_repository,
     usuario_repository,
 )
-from sysmote.services import limite_service, password_service, token_service
+from sysmote.services import limite_service, password_service, terminal_service, token_service
 from sysmote.services.auth_error import AuthError
 
 API_VERSION = 1
@@ -265,6 +265,15 @@ def desemparejar(connection: sqlite3.Connection, sesion: Sesion) -> None:
 # --- Usadas por la TUI ---
 
 
+def situacion_cuenta(connection: sqlite3.Connection) -> dict | None:
+    """Devuelve `usuario`, `fallos` seguidos y `bloqueo_s` de la cuenta, o `None` si no existe."""
+    cuenta = usuario_repository.obtener_primero(connection)
+    if cuenta is None:
+        return None
+    fallos, bloqueo_s = limite_service.situacion(connection, cuenta.nombre_usuario)
+    return {"usuario": cuenta.nombre_usuario, "fallos": fallos, "bloqueo_s": bloqueo_s}
+
+
 def responder_solicitud(connection: sqlite3.Connection, solicitud_id: str, aprobar: bool) -> None:
     """Aplica la decisión del usuario sobre una solicitud de login pendiente.
 
@@ -293,7 +302,7 @@ def solicitud_pendiente(connection: sqlite3.Connection) -> SolicitudLogin | None
 
 
 def desemparejar_sesion_activa(connection: sqlite3.Connection) -> None:
-    """Desempareja el dispositivo de la sesión activa, si la hay (botón Desemparejar)."""
+    """Desempareja el dispositivo de la sesión activa, si la hay (tecla `d` de la TUI)."""
     activa = sesion_activa(connection)
     if activa is not None:
         desemparejar(connection, activa)
@@ -320,7 +329,7 @@ def abrir_registro(connection: sqlite3.Connection) -> tuple[str, str]:
 
 
 def cambiar_contrasena(connection: sqlite3.Connection, nueva: str) -> None:
-    """Cambia la contraseña de la cuenta, cierra todas sus sesiones y levanta el bloqueo por intentos.
+    """Cambia la contraseña, cierra las sesiones y las terminales y levanta el bloqueo por intentos.
 
     Raises:
         AuthError: `contrasena_debil`; en ese caso no cambia nada.
@@ -331,13 +340,15 @@ def cambiar_contrasena(connection: sqlite3.Connection, nueva: str) -> None:
     cuenta = usuario_repository.obtener_primero(connection)
     usuario_repository.actualizar_contrasena(connection, cuenta.id, password_service.hashear(nueva))
     sesion_repository.revocar_todas_de_usuario(connection, cuenta.id, "contrasena_cambiada")
+    terminal_service.cerrar_todas()
     limite_service.reiniciar(connection, cuenta.nombre_usuario)
 
 
 def cerrar_todas_las_sesiones(connection: sqlite3.Connection) -> None:
-    """Revoca todas las sesiones de la cuenta (por ejemplo, si se pierde el móvil)."""
+    """Revoca las sesiones de la cuenta y cierra las terminales (por ejemplo, si se pierde el móvil)."""
     cuenta = usuario_repository.obtener_primero(connection)
     sesion_repository.revocar_todas_de_usuario(connection, cuenta.id, "cerrar_todas")
+    terminal_service.cerrar_todas()
 
 
 def reiniciar_intentos(connection: sqlite3.Connection) -> None:
