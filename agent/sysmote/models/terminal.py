@@ -6,7 +6,6 @@ from pydantic import BaseModel, Field
 class NuevaTerminal(BaseModel):
     """Cuerpo de `POST /terminales`. `ventana` abre también una ventana en el PC."""
 
-    comando: str | None = Field(default=None, min_length=1)
     ventana: bool = False
 
 
