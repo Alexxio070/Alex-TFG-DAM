@@ -900,3 +900,11 @@ Correcciones aplicadas tras revisar todos los documentos frente al código:
 - **Por qué:** una TUI debe enseñar lo útil de un vistazo y pedir teclas o cambios de vista solo para lo que se usa poco.
 - **Afecta a:** `01` (§5, §8.1), `02` §2.6, `04`, `07` §3.7, `09`, `doc/agente/`, los README y esta entrada. Código: `agent/sysmote/tui/` y las consultas que necesita en `services/` y `repositories/`.
 - **Estado:** aplicado. Comprobado con las pruebas automáticas y a mano en un terminal.
+
+### 24/12/2026 — Tres arreglos al abrir terminales
+
+- **Qué era:** `POST /terminales` admitía un comando inicial que la app nunca usó y que, si era muy largo o llevaba el carácter nulo, daba un error 500 y dejaba la sesión abierta. Ese carácter en una acción rápida causaba lo mismo al ejecutarla. Varias peticiones a la vez superaban el máximo de seis terminales.
+- **Qué es ahora:** la ruta ya no admite comando, una acción con el carácter nulo se rechaza al guardarla y las terminales se abren de una en una.
+- **Por qué:** los encontró la auditoría de la ronda 1.
+- **Afecta a:** `doc/terminal/`, `doc/agente/tests.md` y esta entrada. Código: `agent/sysmote/`.
+- **Estado:** aplicado.

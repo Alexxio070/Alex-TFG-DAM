@@ -16,7 +16,7 @@ Solo los dos archivos `tmux_*` hablan con tmux.
 
 ### Crear una sesión
 
-Se lanza `$SHELL -l` en la carpeta personal. tmux arranca con `systemd-run --user --scope`, fuera del grupo de procesos de `sysmote.service`. Si la petición trae un comando inicial, se escribe en el shell con `send-keys` en vez de lanzarlo directamente: así la sesión no desaparece al terminar el comando. La app no lo usa. Las acciones rápidas tienen su propia forma de ejecutarse ([`05-acciones-rapidas.md`](05-acciones-rapidas.md) §1).
+Se lanza `$SHELL -l` en la carpeta personal. tmux arranca con `systemd-run --user --scope`, fuera del grupo de procesos de `sysmote.service`. Las sesiones se abren de una en una, para que varias peticiones a la vez no superen el máximo. Las acciones rápidas tienen su propia forma de ejecutarse ([`05-acciones-rapidas.md`](05-acciones-rapidas.md) §1).
 
 | Opción de tmux | Para qué |
 |---|---|
@@ -53,7 +53,7 @@ Todas las rutas exigen el token de sesión. Los errores siguen el formato del [c
 
 | Ruta | Petición | Respuesta |
 |---|---|---|
-| `POST /terminales` | `{"comando": "...", "ventana": false}`, los dos opcionales | `201 {"id": "3f9a1c02", "ventana": false}`; `ventana` dice si se ha lanzado la ventana en el PC |
+| `POST /terminales` | `{"ventana": false}`, opcional | `201 {"id": "3f9a1c02", "ventana": false}`; `ventana` dice si se ha lanzado la ventana en el PC |
 | `GET /terminales` | — | `200 {"terminales": [{"id": "...", "creada": "2026-12-23T20:00:39+01:00"}]}`, de la más antigua a la más nueva |
 | `DELETE /terminales/{id}` | — | `204`; cierra la sesión, lo que se ejecute en ella y su ventana |
 | `WS /ws/terminal/{id}` | Token en la cabecera `Authorization` del *handshake* | Engancha: envía la pantalla con su historial y sigue en vivo |
