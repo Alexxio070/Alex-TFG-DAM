@@ -100,14 +100,14 @@ class SecurityTab(Vertical):
                 self.app.push_screen(
                     ChangePasswordScreen(),
                     lambda cambiada: (
-                        self._estado("Contraseña cambiada y sesiones cerradas.")
+                        self._estado("Contraseña cambiada. Sesiones y terminales cerradas.")
                         if cambiada
                         else None
                     ),
                 )
             case "close-sessions":
                 auth_service.cerrar_todas_las_sesiones(conexion)
-                self._estado("Todas las sesiones cerradas.")
+                self._estado("Sesiones y terminales cerradas.")
             case "reset-attempts":
                 auth_service.reiniciar_intentos(conexion)
                 self._estado("Intentos de login reiniciados.")

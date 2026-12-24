@@ -4,7 +4,7 @@
 
 | Archivo | Tests | Qué cubre |
 |---|---|---|
-| `agent/tests/test_terminal.py` | 21 | Rutas, WebSocket, reenganche y ventana del PC, con un tmux real en un servidor aparte |
+| `agent/tests/test_terminal.py` | 23 | Rutas, WebSocket, reenganche y ventana del PC, con un tmux real en un servidor aparte |
 | `App-movil/test/agent_terminal_repository_test.dart` | 9 | Las rutas y el WebSocket de la app contra un servidor local, a través de un *stream* de iroh simulado |
 | `App-movil/test/terminal_viewmodel_test.dart` | 11 | El enganche de una pestaña: tamaño, cortes, segundo plano y teclas |
 | `App-movil/test/terminal_text_filter_test.dart` | 2 | El filtro de títulos y las respuestas automáticas |

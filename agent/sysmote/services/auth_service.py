@@ -22,7 +22,7 @@ from sysmote.repositories import (
     solicitud_login_repository,
     usuario_repository,
 )
-from sysmote.services import limite_service, password_service, token_service
+from sysmote.services import limite_service, password_service, terminal_service, token_service
 from sysmote.services.auth_error import AuthError
 
 API_VERSION = 1
@@ -320,7 +320,7 @@ def abrir_registro(connection: sqlite3.Connection) -> tuple[str, str]:
 
 
 def cambiar_contrasena(connection: sqlite3.Connection, nueva: str) -> None:
-    """Cambia la contraseña de la cuenta, cierra todas sus sesiones y levanta el bloqueo por intentos.
+    """Cambia la contraseña, cierra las sesiones y las terminales y levanta el bloqueo por intentos.
 
     Raises:
         AuthError: `contrasena_debil`; en ese caso no cambia nada.
@@ -331,13 +331,15 @@ def cambiar_contrasena(connection: sqlite3.Connection, nueva: str) -> None:
     cuenta = usuario_repository.obtener_primero(connection)
     usuario_repository.actualizar_contrasena(connection, cuenta.id, password_service.hashear(nueva))
     sesion_repository.revocar_todas_de_usuario(connection, cuenta.id, "contrasena_cambiada")
+    terminal_service.cerrar_todas()
     limite_service.reiniciar(connection, cuenta.nombre_usuario)
 
 
 def cerrar_todas_las_sesiones(connection: sqlite3.Connection) -> None:
-    """Revoca todas las sesiones de la cuenta (por ejemplo, si se pierde el móvil)."""
+    """Revoca las sesiones de la cuenta y cierra las terminales (por ejemplo, si se pierde el móvil)."""
     cuenta = usuario_repository.obtener_primero(connection)
     sesion_repository.revocar_todas_de_usuario(connection, cuenta.id, "cerrar_todas")
+    terminal_service.cerrar_todas()
 
 
 def reiniciar_intentos(connection: sqlite3.Connection) -> None:

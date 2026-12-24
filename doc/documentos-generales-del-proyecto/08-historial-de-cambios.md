@@ -885,3 +885,11 @@ Correcciones aplicadas tras revisar todos los documentos frente al código:
 - **Afecta a:** `04`, `doc/ui/` y esta entrada. Código: `App-movil/lib/features/metrics/metrics_viewmodel.dart` y su test.
 - **Estado:** aplicado. Comprobado con las pruebas automáticas; sin probar en el móvil.
 
+### 24/12/2026 — «Cerrar todas las sesiones» y el cambio de contraseña cierran las terminales
+
+- **Qué era:** las dos acciones expulsaban a la app, pero las terminales seguían abiertas en el PC.
+- **Qué es ahora:** cierran también todas las terminales y lo que se ejecute en ellas. Cerrar sesión o desemparejar desde la app no cambia.
+- **Por qué:** con un móvil perdido no debe quedar nada en marcha abierto desde él (auditoría de la ronda 1).
+- **Afecta a:** `doc/agente/`, `doc/terminal/` y esta entrada. Código: `agent/sysmote/`.
+- **Estado:** aplicado.
+

@@ -1,6 +1,6 @@
 # Tests de la app
 
-Documentación de los tests de [`App-movil/test/`](../../App-movil/test/): qué prueba cada archivo y para qué sirve. Hay 302 tests, todos automáticos; ninguno depende de un móvil, de la red ni del agente real.
+Documentación de los tests de [`App-movil/test/`](../../App-movil/test/): qué prueba cada archivo y para qué sirve. Hay 304 tests, todos automáticos; ninguno depende de un móvil, de la red ni del agente real.
 
 ```bash
 cd App-movil && flutter test                    # todos
@@ -21,7 +21,7 @@ Casi todos usan repositorios falsos o en memoria: prueban la app, no su conexió
 | [`fakes/in_memory_settings_repository.dart`](../../App-movil/test/fakes/in_memory_settings_repository.dart) | Guarda los ajustes en una variable en memoria en vez de en `shared_preferences` |
 | [`fakes/in_memory_token_storage.dart`](../../App-movil/test/fakes/in_memory_token_storage.dart) | Guarda el token de sesión en una variable en memoria en vez de en el almacenamiento cifrado de Android |
 
-## Lógica sin interfaz (188 tests)
+## Lógica sin interfaz (190 tests)
 
 | Archivo | Tests | Qué comprueba | Qué fallo detecta |
 |---|---|---|---|

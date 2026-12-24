@@ -4,6 +4,7 @@ Usa un servidor de tmux propio (`-L sysmote`) y sin el `~/.tmux.conf` del usuari
 ve ni toca las demás sesiones de tmux del PC. El enganche en vivo está en `tmux_enganche.py`.
 """
 
+import contextlib
 import os
 import shlex
 import subprocess
@@ -142,3 +143,9 @@ def listar() -> list[Terminal]:
 def cerrar(terminal_id: str) -> None:
     """Cierra la sesión y lo que se esté ejecutando en ella; si ya no existe, no hace nada."""
     _ejecutar(orden_tmux("kill-session", "-t", f"={terminal_id}"))
+
+
+def cerrar_todas() -> None:
+    """Cierra todas las sesiones; si no hay ninguna o falta tmux, no hace nada."""
+    with contextlib.suppress(TerminalError):
+        _ejecutar(orden_tmux("kill-server"))
