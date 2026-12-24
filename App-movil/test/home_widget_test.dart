@@ -2,11 +2,14 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:provider/provider.dart';
 
 import 'package:sysmote/data/models/home_item.dart';
 import 'package:sysmote/data/models/macro_run.dart';
+import 'package:sysmote/data/repositories/agent_exceptions.dart';
 import 'package:sysmote/data/repositories/auth_repository.dart';
 import 'package:sysmote/data/repositories/terminal_repository.dart';
+import 'package:sysmote/features/auth/auth_viewmodel.dart';
 import 'package:sysmote/features/home/power_command.dart';
 import 'package:sysmote/features/home/widgets/item_tile.dart';
 import 'package:sysmote/features/home/widgets/trash_indicator.dart';
@@ -394,5 +397,21 @@ void main() {
     await tester.pumpAndSettle(const Duration(seconds: 3));
 
     expect(repo.history, hasLength(1));
+  });
+
+  testWidgets('perder la sesión con otra pantalla abierta vuelve a la bienvenida', (tester) async {
+    await pumpHome(tester);
+    await tester.tap(find.bySemanticsLabel('Historial de macros'));
+    await tester.pumpAndSettle();
+    expect(find.text('Historial'), findsOneWidget);
+
+    tester
+        .element(find.text('Historial'))
+        .read<AuthViewModel>()
+        .handleSessionError(SessionExpiredException());
+    await tester.pumpAndSettle();
+
+    expect(find.text('Historial'), findsNothing);
+    expect(find.text(kSessionExpiredPopup), findsOneWidget);
   });
 }
