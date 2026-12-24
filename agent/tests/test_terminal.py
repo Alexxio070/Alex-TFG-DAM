@@ -163,6 +163,22 @@ def test_revocar_la_sesion_corta_la_terminal_abierta_pero_no_la_cierra(
     assert terminal_service.existe(terminal_id)
 
 
+@pytest.mark.parametrize(
+    "accion",
+    [
+        auth_service.cerrar_todas_las_sesiones,
+        lambda connection: auth_service.cambiar_contrasena(connection, "Nueva123"),
+    ],
+    ids=["cerrar_todas", "cambiar_contrasena"],
+)
+def test_cerrar_todas_las_sesiones_y_cambiar_la_contrasena_cierran_las_terminales(
+    client, connection, accion
+):
+    _abrir(client), _abrir(client)
+    accion(connection)
+    assert terminal_service.listar() == []
+
+
 def test_websocket_sin_token_da_401_y_con_otra_terminal_404(client):
     terminal_id = _abrir(client)
     with (

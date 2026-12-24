@@ -144,7 +144,7 @@ async def test_cerrar_todas_las_sesiones(connection):
         await pilot.click("#close-sessions")
         await pilot.pause()
 
-        assert _texto(app, "#security-status") == "Todas las sesiones cerradas."
+        assert _texto(app, "#security-status") == "Sesiones y terminales cerradas."
         with pytest.raises(auth_service.AuthError):
             auth_service.autenticar(connection, token)
 
@@ -215,7 +215,10 @@ async def test_cambiar_contrasena_correctamente_cierra_las_sesiones(connection):
         await pilot.click("#confirm")
         await pilot.pause()
 
-        assert _texto(app, "#security-status") == "Contraseña cambiada y sesiones cerradas."
+        assert (
+            _texto(app, "#security-status")
+            == "Contraseña cambiada. Sesiones y terminales cerradas."
+        )
     with pytest.raises(auth_service.AuthError):
         auth_service.autenticar(connection, token)
     assert auth_service.login(connection, "alex", "Nueva123", "Tablet")["usuario"] == "alex"
