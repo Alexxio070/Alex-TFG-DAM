@@ -1,6 +1,6 @@
 # Tests del agente
 
-Documentación de los tests de [`agent/tests/`](../../agent/tests/): qué prueba cada archivo y para qué sirve. Hay 277 tests (264 del agente y 13 del túnel iroh), todos automáticos; ninguno requiere pasos manuales.
+Documentación de los tests de [`agent/tests/`](../../agent/tests/): qué prueba cada archivo y para qué sirve. Hay 282 tests (269 del agente y 13 del túnel iroh), todos automáticos; ninguno requiere pasos manuales.
 
 ```bash
 cd agent && .venv/bin/pytest -q
@@ -24,7 +24,7 @@ cd agent && .venv/bin/pytest -q
 | [`test_password_service.py`](../../agent/tests/test_password_service.py) | 3 | Hashing de contraseñas con Argon2 | Unitario |
 | [`test_token_service.py`](../../agent/tests/test_token_service.py) | 6 | Tokens de sesión y su caducidad absoluta a los 7 días | Unitario |
 | [`test_tls_service.py`](../../agent/tests/test_tls_service.py) | 3 | Certificado TLS autofirmado y su huella | Unitario |
-| [`test_limite_service.py`](../../agent/tests/test_limite_service.py) | 10 | Límite de intentos de login y su configuración | Unitario |
+| [`test_limite_service.py`](../../agent/tests/test_limite_service.py) | 13 | Límite de intentos de login y su configuración | Unitario |
 | [`test_pairing_service.py`](../../agent/tests/test_pairing_service.py) | 6 | URI de emparejamiento y QR en texto | Unitario + lector real |
 | [`test_auth_service.py`](../../agent/tests/test_auth_service.py) | 61 | Registro, login, solicitud de login, sesiones y acciones de la TUI | Unitario (SQLite) |
 | [`test_api_auth.py`](../../agent/tests/test_api_auth.py) | 22 | Las rutas de autenticación y la protección de `/metrics` | Integración |
@@ -34,8 +34,8 @@ cd agent && .venv/bin/pytest -q
 | [`test_servicio_service.py`](../../agent/tests/test_servicio_service.py) | 13 | El servicio systemd de usuario, con `systemctl` y `loginctl` simulados | Unitario |
 | [`test_tui_servicio.py`](../../agent/tests/test_tui_servicio.py) | 12 | La ventana Servicio y el arranque de la TUI con otro agente en marcha | Interfaz (arnés de Textual) |
 | [`test_terminal.py`](../../agent/tests/test_terminal.py) | 23 | La terminal remota: rutas, WebSocket y ventana del PC | Integración (tmux real) |
-| [`test_acciones.py`](../../agent/tests/test_acciones.py) | 15 | Grupos, acciones y orden de la cuadrícula | Integración |
-| [`test_ejecuciones.py`](../../agent/tests/test_ejecuciones.py) | 13 | Ejecutar acciones y su historial | Integración (tmux real) |
+| [`test_acciones.py`](../../agent/tests/test_acciones.py) | 16 | Grupos, acciones y orden de la cuadrícula | Integración |
+| [`test_ejecuciones.py`](../../agent/tests/test_ejecuciones.py) | 14 | Ejecutar acciones y su historial | Integración (tmux real) |
 | [`test_exportacion.py`](../../agent/tests/test_exportacion.py) | 5 | Exportar los datos y la estructura de la base de datos | Unitario (SQLite) |
 | [`test_tui_historial.py`](../../agent/tests/test_tui_historial.py) | 10 | Las últimas acciones y la base de datos en la TUI | Interfaz (arnés de Textual) |
 
@@ -152,7 +152,7 @@ Usa una carpeta temporal. Que el certificado y la clave formen un par lo comprue
 |---|---|---|
 | Bloqueo | 4 fallos no bloquean; 5 seguidos sí, con el tiempo restante | Un umbral mal contado |
 | Reinicio del contador | Un acierto, o el fin del bloqueo, ponen el contador a 0; tras un bloqueo hacen falta 5 fallos nuevos | Bloqueos eternos o que no se levanten |
-| Duración | Cambiar la duración cambia la espera; `config.toml` la fija (`[seguridad] bloqueo_minutos`) y por defecto son 10 minutos | Ignorar la configuración del modo testeo |
+| Duración | Cambiar la duración cambia la espera; `config.toml` la fija (`[seguridad] bloqueo_minutos`) y por defecto son 10 minutos, también si el archivo está mal escrito (3 casos) | Ignorar la configuración del modo testeo |
 | Cuentas | El bloqueo de una cuenta no afecta a otra | Bloquear a quien no ha fallado |
 
 ### `test_pairing_service.py`: URI y QR
@@ -273,7 +273,7 @@ Usa un tmux real y `systemd-run --user`, con `/bin/sh` como shell. Sin `tmux` in
 | Crear, editar y borrar | Acciones y carpetas, con sus datos | Cambios que no se guardan |
 | Orden | El orden y el contenido de las carpetas se conservan; lo nuevo va al final; un orden que no coincide con lo guardado se rechaza | Que un móvil con datos antiguos pierda acciones |
 | Borrar una carpeta | Sus acciones quedan sueltas en su sitio o se borran, según se pida (2 casos) | Borrar comandos sin querer |
-| Reglas | Nombre único en su sitio, 40 elementos como máximo, datos no válidos (5 casos) | Datos que la app no sabría mostrar |
+| Reglas | Nombre único en su sitio, 40 elementos como máximo (con la cuadrícula llena se pueden agrupar dos acciones), datos no válidos (5 casos) | Datos que la app no sabría mostrar |
 | Errores y sesión | 404 si no existe; sin sesión no se ve ni se ejecuta nada | Ejecutar comandos sin haber entrado |
 
 ## `test_ejecuciones.py`: ejecutar acciones
@@ -284,7 +284,7 @@ Usa un tmux real, como `test_terminal.py`, y espera a que cada comando termine d
 |---|---|---|
 | Correcta | Guarda su salida y cierra la terminal (3 formas de comando) | Terminales olvidadas en el PC |
 | Con error | Código de salida, o la señal que la mató; la terminal se queda abierta | No poder leer el error |
-| Cancelada e interrumpida | Ctrl+C la cancela; cerrar su terminal la deja interrumpida | Ejecuciones en curso para siempre |
+| Cancelada e interrumpida | Ctrl+C la cancela; cerrar su terminal la deja interrumpida, y consultar el historial mientras se abre, no | Ejecuciones en curso para siempre |
 | Comando | Llega al shell sin cambios, con sus `$` y comillas | Que `systemd-run` o tmux alteren el comando |
 | Salida larga | Solo se guardan los últimos 2000 caracteres | Una base de datos que crece sin límite |
 | Historial | Por acción, borrado de una o de todas; editar la acción no cambia lo ya ejecutado y borrarla borra su historial | Un historial que no dice lo que se ejecutó |
