@@ -4,6 +4,7 @@ import re
 import shutil
 import subprocess
 import time
+from concurrent.futures import ThreadPoolExecutor
 
 import pytest
 from fastapi.testclient import TestClient
@@ -88,6 +89,17 @@ def test_crear_listar_y_cerrar(client):
 
     assert client.delete(f"/terminales/{primera}").status_code == 204
     assert [t["id"] for t in client.get("/terminales").json()["terminales"]] == [segunda]
+
+
+def test_varias_peticiones_a_la_vez_no_superan_el_maximo(client):
+    maximo = terminal_service.MAXIMO_TERMINALES
+    with ThreadPoolExecutor(maximo * 2) as hilos:
+        codigos = list(
+            hilos.map(lambda _: client.post("/terminales", json={}).status_code, range(maximo * 2))
+        )
+
+    assert sorted(codigos) == [201] * maximo + [409] * maximo
+    assert len(terminal_service.listar()) == maximo
 
 
 def test_el_tamano_llega_al_programa_y_se_puede_cambiar(client):

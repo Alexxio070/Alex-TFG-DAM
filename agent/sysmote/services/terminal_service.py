@@ -5,6 +5,9 @@ agente se reinicie. Nada de lo que se teclea se guarda ni se registra.
 """
 
 import secrets
+import threading
+from collections.abc import Iterator
+from contextlib import contextmanager
 
 from sysmote.models.terminal import NuevaTerminal, Terminal
 from sysmote.repositories import tmux_repository
@@ -14,14 +17,21 @@ from sysmote.services import ventana_service
 MAXIMO_TERMINALES = 6
 """El mismo límite que las pestañas de la app."""
 
+_abriendo = threading.Lock()
 
-def nuevo_id() -> str:
-    """Devuelve un identificador para otra sesión, si cabe."""
-    if len(tmux_repository.listar()) >= MAXIMO_TERMINALES:
-        raise TerminalError(
-            "demasiadas_terminales", f"Ya hay {MAXIMO_TERMINALES} terminales abiertas en el PC"
-        )
-    return secrets.token_hex(4)
+
+@contextmanager
+def reservar_id() -> Iterator[str]:
+    """Da un identificador para otra sesión, si cabe; hay que abrirla dentro del `with`.
+
+    Se reserva de una en una: si no, varias peticiones a la vez verían el mismo hueco libre.
+    """
+    with _abriendo:
+        if len(tmux_repository.listar()) >= MAXIMO_TERMINALES:
+            raise TerminalError(
+                "demasiadas_terminales", f"Ya hay {MAXIMO_TERMINALES} terminales abiertas en el PC"
+            )
+        yield secrets.token_hex(4)
 
 
 def crear(datos: NuevaTerminal) -> dict:
@@ -31,8 +41,8 @@ def crear(datos: NuevaTerminal) -> dict:
         El `id` de la sesión y `ventana`: si se ha lanzado la ventana. Que no se pueda abrir no
         impide usar la terminal desde el móvil.
     """
-    terminal_id = nuevo_id()
-    tmux_repository.crear(terminal_id)
+    with reservar_id() as terminal_id:
+        tmux_repository.crear(terminal_id)
     ventana = datos.ventana and ventana_service.abrir(terminal_id)
     return {"id": terminal_id, "ventana": ventana}
 
