@@ -102,6 +102,7 @@ Este documento recoge, por orden cronológico, las cosas que **originalmente era
 | 24/12/2026 | Documentación | La documentación se pone al día tras la ronda 1 | Aplicado |
 | 29/12/2026 | Agente e interfaz | Cancelar un login no cierra la sesión abierta, y la app avisa sola si se cierra en el PC | Aplicado; comprobado en el emulador |
 | 29/12/2026 | Interfaz | El menú lateral indica si hay conexión de verdad | Aplicado; comprobado en el emulador |
+| 29/12/2026 | Agente | Historial de notificaciones y `sysmote notify` | Aplicado |
 
 ---
 
@@ -958,3 +959,12 @@ Correcciones aplicadas tras revisar todos los documentos frente al código:
 - **Por qué:** es la primera parte de la fase 6; aprovecha la comprobación de la sesión que ya existía, sin peticiones nuevas.
 - **Afecta a:** `01` §3, `04`, `doc/ui/interfaz-app.md`, `doc/ui/tests.md` y esta entrada. Código: `App-movil/lib/features/auth/` y `App-movil/lib/features/shell/`.
 - **Estado:** aplicado. Comprobado con las pruebas automáticas y en el emulador, por red local.
+
+### 29/12/2026 — Historial de notificaciones y `sysmote notify`
+
+- **Qué era:** el diseño tenía las rutas y las tablas, sin implementar. Una regla de alerta de disco no decía qué partición vigilaba.
+- **Qué es ahora:** el agente guarda los avisos en `notificacion`, con rutas para filtrarlos, marcarlos y borrarlos, y `sysmote notify "mensaje"` los entrega por un socket Unix. La tabla `regla_alerta` se crea ya, con una columna `particion`, para que `notificacion` nazca con su relación y no haya que migrarla después.
+- **Decisiones:** los id de los avisos no se reutilizan, porque el móvil pedirá los posteriores al último recibido; un aviso se conserva aunque se borre la regla o la ejecución que lo causó; las dos tablas entran en la exportación de datos.
+- **Límite conocido:** los avisos todavía no llegan al móvil; falta el WebSocket de eventos y el servicio de la app.
+- **Afecta a:** `01`, `02`, `03`, `07`, `09`, `doc/agente/` (con `notificaciones.md`, nuevo), `agent/README.md` y esta entrada. Código: `agent/sysmote/`.
+- **Estado:** aplicado. Comprobado con las pruebas automáticas y con un agente aislado en marcha.

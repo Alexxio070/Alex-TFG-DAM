@@ -13,7 +13,7 @@ agent/sysmote/
     screens/        el panel, las ventanas (emparejar, servicio, base de datos) y los diálogos
     widgets/        las tarjetas del panel, la tabla de acciones y los formatos de texto
     estilo.py       tema y hoja de estilos
-  cli.py          el comando `sysmote` (Typer): sin argumentos abre la TUI; `sysmote serve` ejecuta el agente sin ella
+  cli.py          el comando `sysmote` (Typer): sin argumentos abre la TUI; `sysmote serve` ejecuta el agente sin ella y `sysmote notify` envía un aviso
   main.py         la app de FastAPI: reúne las rutas (importarla no arranca nada)
   database.py     conexión a SQLite (permisos 0700/0600, claves foráneas activas)
   schema.sql      esquema de SQLite, se aplica al abrir la base de datos; va dentro del paquete para que se instale con pip
@@ -22,6 +22,7 @@ agent/sysmote/
   server.py       servidores del agente: HTTPS (USB/LAN), HTTP interno y túnel iroh (que reinicia si falla), en un hilo
   cierre_ventana.py  lo ejecuta systemd al terminar la ventana del PC de una terminal
   fin_accion.py   lo ejecuta tmux al terminar el comando de una acción rápida
+  socket_avisos.py  socket Unix por el que `sysmote notify` entrega sus avisos al agente
   iroh_tunnel.py  túnel iroh (fase 2): fuera de las capas, reenvía las conexiones iroh al puerto local del agente
 agent/tests/      tests (ver tests.md)
 ```
@@ -40,11 +41,13 @@ llama directamente a `services/`, igual que la API.
 | 3 | `/estado`, `/registro`, `/login`, `/login/solicitud/{id}` (consultar y cancelar), `/logout`, `/desemparejar`, `/sesion`, `/capacidades`; protege `/metrics` | autenticación (`auth_service`), contraseñas con Argon2 (`password_service`), tokens (`token_service`), límite de intentos (`limite_service`), configuración (`config_service`), certificado TLS (`tls_service`), emparejamiento y QR (`pairing_service`) | `usuario`, `sesion`, `intento_login`, `solicitud_login`, `codigo_registro` | `Usuario`, `Sesion`, `IntentoLogin`, `SolicitudLogin`, `CodigoRegistro`, `RegistroRequest`, `LoginRequest` | emparejamiento (QR y código de registro), móvil conectado, contraseña, cierre de sesión, intentos fallidos y solicitud de login |
 | 4 | — | servicio systemd de usuario, *linger* y dependencias del sistema (`servicio_service`) | — | — | ventana Servicio (instalar/quitar servicio, estado, *linger*) |
 | 5 | `/terminales` y `WS /ws/terminal/{id}`; grupos, acciones, `PUT /orden`, ejecutar y `/ejecuciones` | terminal (`terminal_service`) y su ventana en el PC (`ventana_service`); cuadrícula (`cuadricula_service`), ejecución e historial (`ejecucion_service`) exportaciones (`exportacion_service`) y vista de las tablas (`tablas_service`) | sesiones de tmux (`tmux_repository`) y enganche en vivo (`tmux_enganche`); `grupo`, `accion_rapida`, `ejecucion`; lectura del esquema y las tablas (`esquema_repository`) | `terminal.py` y `accion.py` | últimas acciones, terminales abiertas y ventana Base de datos, con las tablas y su exportación |
-| 6 | notificaciones/reglas de alerta | notificaciones | reglas de notificación | `NotificationRule` | — |
+| 6 | `/notificaciones` (historial con filtros); faltan las reglas de alerta y `/ws/events` | historial y avisos manuales (`notificacion_service`) | `notificacion` | `notificacion.py` | — |
 | 7 | listar, buscar, finalizar y congelar procesos | procesos (`psutil`, señales) | — | — | — |
 | 8 | espacio de notas | notas | `nota` | `Nota` | notas, con su propia tecla (el QR ya está desde la fase 3; en la fase 8 llega el escáner en la app) |
 
 Cada fase solo añade un archivo en la capa que le toca; las carpetas vacías de la fase 1 (`repositories/` sobre todo) se van llenando a partir de la fase 3, cuando aparece la primera tabla. La estructura y el comportamiento completos de la TUI están en [`tui.md`](tui.md).
+
+**Fase 6 (notificaciones).** `socket_avisos.py` queda fuera de las capas, como `iroh_tunnel.py`: tiene el lado del agente, que `Servidores` arranca con el resto, y el del comando `sysmote notify`. Si no puede abrir el socket lo registra y el agente sigue. Detalle en [`notificaciones.md`](notificaciones.md).
 
 **Fase 5 (terminal).** Solo `tmux_repository.py` y `tmux_enganche.py` hablan con tmux; `ventana_service.py` lanza la ventana del PC. `cierre_ventana.py` queda fuera de las capas: lo ejecuta systemd, en otro proceso, cuando esa ventana termina. Detalle en [`../terminal/02-implementacion.md`](../terminal/02-implementacion.md).
 

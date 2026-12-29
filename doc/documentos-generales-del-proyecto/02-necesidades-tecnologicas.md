@@ -119,7 +119,7 @@ Cada bloque sigue el mismo esquema:
 - **Tipo de tecnología:** framework de interfaz de texto (TUI) y framework de CLI.
 - **Elección (decidida el 12/10/2026):**
   - **Textual** para la TUI: al escribir `sysmote` se abre un panel que se maneja con el teclado. Es un framework de Python para aplicaciones de terminal (licencia MIT), con widgets como `DataTable`, pantallas modales y una API de *workers* para tareas largas o de red sin bloquear la interfaz.
-  - **Typer** solo para `sysmote serve` y `sysmote notify` (fases posteriores).
+  - **Typer** solo para `sysmote serve` y `sysmote notify`.
   - **qrcode** para dibujar el QR en la terminal (licencia BSD; `print_ascii()` lo genera con caracteres de texto).
 - **Alternativas descartadas:**
   - *Solo CLI con Typer:* el autor prefiere botones para no tener que recordar comandos.
@@ -209,7 +209,7 @@ Cada bloque sigue el mismo esquema:
 ## 6. Persistencia
 
 ### 6.1 Base de datos
-- **Necesidad:** guardar de forma persistente y relacionada los usuarios, sesiones, intentos y solicitudes de login, códigos de registro, grupos, acciones rápidas, ejecuciones, reglas de alerta, notificaciones y notas (11 tablas al terminar, 8 desde la fase 5; diseño en `01` §6).
+- **Necesidad:** guardar de forma persistente y relacionada los usuarios, sesiones, intentos y solicitudes de login, códigos de registro, grupos, acciones rápidas, ejecuciones, reglas de alerta, notificaciones y notas (11 tablas al terminar, 10 desde la fase 6; diseño en `01` §6).
 - **Tipo de tecnología:** base de datos relacional embebida.
 - **Elección:** **SQLite** con el módulo estándar `sqlite3`, en `~/.local/share/sysmote/sysmote.db`, creada con el script `agent/sysmote/schema.sql`. Sin servidor que instalar ni mantener, con transacciones, claves foráneas y borrado en cascada. SQLite trae las claves foráneas desactivadas por defecto, así que el agente ejecuta `PRAGMA foreign_keys = ON` en cada conexión; sin eso no se aplican ni las claves foráneas ni el `ON DELETE CASCADE`.
 - **Alternativas descartadas:**

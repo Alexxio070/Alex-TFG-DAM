@@ -136,7 +136,7 @@ La app se organiza con un **menú lateral (drawer)** con cinco secciones: **Inic
 - **Aún sin ubicación decidida:** reglas de alerta e historial de notificaciones (Módulo G), y el escaneo del QR (Módulo H y §5). *Ubicación pendiente de revisión.*
 
 ### API REST (resumen)
-Rutas de los módulos con CRUD completo. Las de grupos, acciones y ejecuciones están implementadas (detalle en [`../terminal/05-acciones-rapidas.md`](../terminal/05-acciones-rapidas.md)); las de notas, reglas y notificaciones son diseño. El resto de módulos aún no tiene rutas concretas documentadas.
+Rutas de los módulos con CRUD completo. Las de grupos, acciones y ejecuciones están implementadas (detalle en [`../terminal/05-acciones-rapidas.md`](../terminal/05-acciones-rapidas.md)); las del historial de notificaciones, también (detalle en [`../agente/notificaciones.md`](../agente/notificaciones.md)); las de notas, las de reglas y `/ws/events` son diseño. El resto de módulos aún no tiene rutas concretas documentadas.
 
 ```
 GET    /grupos                         POST   /grupos
@@ -157,7 +157,7 @@ PUT    /notas/{id}                     DELETE /notas/{id}
 GET    /reglas                         POST   /reglas
 PUT    /reglas/{id}                    DELETE /reglas/{id}
 GET    /notificaciones?origen=&leida=&q=&desde=&hasta=
-PATCH  /notificaciones/{id}            (marcar como leída)
+PATCH  /notificaciones/{id}            (marcar como leída o sin leer)
 DELETE /notificaciones/{id}            DELETE /notificaciones   (limpiar historial)
 WS     /ws/events                      (avisos en tiempo real)
 ```
@@ -247,7 +247,7 @@ La TUI no crea la cuenta: solo abre el modo registro. La cuenta la crea la app c
 | Acceso desde Internet a través de iroh | Conexiones no autorizadas | El túnel solo da acceso al servidor de la aplicación, que exige login (desde la fase 3). La conexión va cifrada de extremo a extremo y autenticada con la clave pública del agente, así que nadie puede hacerse pasar por él sin su clave secreta |
 | Acceso al agente durante la beta (hasta la fase 3, sin TLS de aplicación ni login) | Cualquiera que conozca el identificador iroh llega al agente | El agente solo expone métricas de solo lectura, el identificador no se comparte y el agente se arranca a mano solo para probar |
 | Acciones rápidas con comandos maliciosos | Ejecución de comandos arbitrarios | Solo las crea y ejecuta un usuario autenticado, con sus propios permisos; no amplía lo que ya permite la terminal |
-| Otro usuario local del PC | Uso del agente ajeno, lectura de la base de datos o de las claves | El agente crea `~/.config/sysmote` y `~/.local/share/sysmote` con permisos `0700`, y la base de datos, la clave privada TLS y la clave secreta de iroh con `0600` (la especificación XDG no garantiza por sí misma que esas carpetas sean privadas); socket Unix `0600` (fase 6) |
+| Otro usuario local del PC | Uso del agente ajeno, lectura de la base de datos o de las claves | El agente crea `~/.config/sysmote` y `~/.local/share/sysmote` con permisos `0700`, y la base de datos, la clave privada TLS y la clave secreta de iroh con `0600` (la especificación XDG no garantiza por sí misma que esas carpetas sean privadas); socket Unix de `sysmote notify`, `0600` |
 | Escalada de privilegios mediante la app | Control de root | El agente no tiene más permisos que el usuario; nunca eleva privilegios |
 
 Sin 2FA, a propósito (motivo en `02` §5.2).
@@ -295,7 +295,7 @@ Los comandos escritos en la terminal remota no se guardan, ni en esta base de da
 | **grupo** | id, usuario_id, nombre, color, orden, creado_en · único (usuario_id, nombre) | N:1 usuario · 1:N accion_rapida |
 | **accion_rapida** | id, usuario_id, grupo_id (nulo = "Sin grupo"), nombre, comando, icono, confirmar, orden, creado_en, actualizado_en · nombre único en su grupo | N:1 usuario · N:1 grupo · 1:N ejecucion |
 | **ejecucion** | id, accion_id, terminal_id (único), comando (el que se ejecutó, aunque la acción se edite después), inicio, fin, estado, codigo_salida, salida (los últimos 2000 caracteres) | N:1 accion_rapida (borrado en cascada) |
-| **regla_alerta** | id, usuario_id, nombre, metrica, operador, umbral, duracion_seg, cooldown_seg, activa, creado_en | N:1 usuario · 1:N notificacion |
+| **regla_alerta** | id, usuario_id, nombre, metrica, particion (nulo; solo en las de disco), operador, umbral, duracion_seg, cooldown_seg, activa, creado_en | N:1 usuario · 1:N notificacion |
 | **notificacion** | id, usuario_id, origen (manual / regla / acción), regla_id (nulo), ejecucion_id (nulo), titulo, mensaje, fecha, leida | N:1 usuario · N:1 regla_alerta · N:1 ejecucion |
 | **nota** | id, usuario_id, tipo (texto / enlace), contenido, origen (móvil / PC), creado_en, actualizado_en | N:1 usuario |
 
@@ -358,7 +358,7 @@ sysmote                             # abre la TUI: estado del agente, QR de regi
 ```
 Escribir `sysmote` abre una **TUI** hecha con **Textual**, con todo el estado del agente en una sola vista y una tecla para cada acción. Especificación completa: `doc/agente/tui.md`.
 
-Solo quedan como comandos de terminal (con **Typer**) `sysmote serve`, que es lo que arranca systemd, y `sysmote notify "mensaje"`, pensado para scripts y *hooks*.
+Solo quedan como comandos de terminal (con **Typer**) `sysmote serve`, que es lo que arranca systemd, y `sysmote notify "mensaje"`, pensado para scripts y *hooks* (detalle en [`../agente/notificaciones.md`](../agente/notificaciones.md)).
 
 **Dependencias del sistema** (las instala el gestor de paquetes de la distribución, no `pipx`): `tmux` para la terminal remota y, solo para su ventana en el PC, una terminal gráfica (kitty, Konsole…). La ventana Servicio de la TUI avisa si faltan.
 
