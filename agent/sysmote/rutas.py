@@ -13,6 +13,7 @@ _CONFIG = Path.home() / ".config" / "sysmote"
 
 DB_PATH = _DATOS / "sysmote.db"
 IROH_KEY_PATH = _DATOS / "iroh_secret_key.bin"
+SOCKET_PATH = _DATOS / "avisos.sock"
 CONFIG_PATH = _CONFIG / "config.toml"
 CERT_PATH = _CONFIG / "cert.pem"
 KEY_PATH = _CONFIG / "key.pem"
