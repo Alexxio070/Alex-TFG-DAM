@@ -63,6 +63,7 @@ class FakeAuthRepository implements AuthRepository {
   bool tokenCaducado = false;
 
   int logoutCalls = 0;
+  final canceladas = <String>[];
   int unpairCalls = 0;
 
   String? _token;
@@ -143,6 +144,12 @@ class FakeAuthRepository implements AuthRepository {
       throw AgentErrorException('solicitud_desconocida');
     }
     return pending.resolution ?? const LoginRequestPending();
+  }
+
+  @override
+  Future<void> cancelLoginRequest(String solicitudId) async {
+    canceladas.add(solicitudId);
+    _pending = null;
   }
 
   /// Simula que en la TUI se acepta sobrescribir la sesión anterior.

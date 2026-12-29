@@ -145,7 +145,7 @@ class AuthViewModel extends ChangeNotifier {
 
   /// Deja el formulario y vuelve a la bienvenida.
   void backToWelcome() {
-    _stopWaiting();
+    _abandonPending();
     _error = null;
     _toWelcome();
   }
@@ -365,9 +365,17 @@ class AuthViewModel extends ChangeNotifier {
 
   /// Deja de esperar la confirmación y vuelve al formulario de login.
   void cancelPending() {
-    _stopWaiting();
+    _abandonPending();
     _stage = AuthStage.needsLogin;
     notifyListeners();
+  }
+
+  // Avisa al agente para que la TUI retire la pregunta. No se espera la respuesta: si no llega, la
+  // solicitud caduca sola.
+  void _abandonPending() {
+    final id = _pendingSolicitudId;
+    _stopWaiting();
+    if (id != null) unawaited(_tryRevoking(() => _repository.cancelLoginRequest(id)));
   }
 
   void _stopWaiting() {

@@ -49,6 +49,9 @@ class ConnectionModeAuthRepository implements AuthRepository {
       _active.checkLoginRequest(solicitudId);
 
   @override
+  Future<void> cancelLoginRequest(String solicitudId) => _active.cancelLoginRequest(solicitudId);
+
+  @override
   Future<SessionInfo> session() => _active.session();
 
   @override

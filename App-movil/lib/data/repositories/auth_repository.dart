@@ -27,6 +27,9 @@ abstract class AuthRepository {
   /// Consulta cómo va una solicitud de login pendiente.
   Future<LoginRequestStatus> checkLoginRequest(String solicitudId);
 
+  /// Retira una solicitud de login pendiente que ya no se espera.
+  Future<void> cancelLoginRequest(String solicitudId);
+
   /// Comprueba que el token guardado sigue siendo válido, sin pedir la
   /// contraseña. Lanza [NotAuthenticatedException], [SessionExpiredException]
   /// o [UnpairedException] si no lo es.

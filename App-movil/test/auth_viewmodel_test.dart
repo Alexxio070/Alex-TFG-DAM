@@ -420,7 +420,7 @@ void main() {
     expect(vm.error, isNotNull);
   });
 
-  test('cancelPending() deja de esperar y vuelve al login', () async {
+  test('cancelPending() deja de esperar, avisa al agente y vuelve al login', () async {
     final repo = FakeAuthRepository()..sesionActivaEnDispositivo = 'iPhone 15';
     final vm = await enLogin(repo, InMemoryTokenStorage());
     await vm.submit(usuario: 'alex', contrasena: 'contraseña-valida', dispositivo: 'Pixel 8');
@@ -428,6 +428,18 @@ void main() {
     vm.cancelPending();
 
     expect(vm.stage, AuthStage.needsLogin);
+    expect(repo.canceladas, ['solicitud-fake']);
+  });
+
+  test('volver a la bienvenida mientras espera también cancela la solicitud', () async {
+    final repo = FakeAuthRepository()..sesionActivaEnDispositivo = 'iPhone 15';
+    final vm = await enLogin(repo, InMemoryTokenStorage());
+    await vm.submit(usuario: 'alex', contrasena: 'contraseña-valida', dispositivo: 'Pixel 8');
+
+    vm.backToWelcome();
+
+    expect(vm.stage, AuthStage.welcome);
+    expect(repo.canceladas, ['solicitud-fake']);
   });
 
   test('una aprobación que tarda en llegar entra con sesión', () async {
@@ -676,6 +688,9 @@ void main() {
 
       expect(vm.stage, AuthStage.pendingConfirmation);
       vm.cancelPending();
+      await Future<void>.delayed(Duration.zero);
+
+      expect(vm.stage, AuthStage.needsLogin);
     });
   });
 }
@@ -728,6 +743,10 @@ class _Unreachable implements AuthRepository {
   @override
   Future<LoginRequestStatus> checkLoginRequest(String solicitudId) async =>
       _guard(() => _inner.checkLoginRequest(solicitudId));
+
+  @override
+  Future<void> cancelLoginRequest(String solicitudId) async =>
+      _guard(() => _inner.cancelLoginRequest(solicitudId));
 
   @override
   Future<SessionInfo> session() async => _guard(_inner.session);

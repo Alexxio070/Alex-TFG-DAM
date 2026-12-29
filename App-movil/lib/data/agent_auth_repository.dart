@@ -110,6 +110,10 @@ abstract class AgentAuthRepository implements AuthRepository {
   });
 
   @override
+  Future<void> cancelLoginRequest(String solicitudId) async =>
+      _expect(await send('DELETE', '/login/solicitud/$solicitudId'), 204);
+
+  @override
   Future<SessionInfo> session() => _parsed(() async {
     final response = await _sendWithToken('GET', '/sesion');
     _expect(response, 200);
