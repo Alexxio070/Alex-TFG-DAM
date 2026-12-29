@@ -10,6 +10,15 @@ from sysmote.models.accion import DatosAccion
 from sysmote.repositories import ejecucion_repository, esquema_repository, usuario_repository
 from sysmote.services import auth_service, cuadricula_service, exportacion_service, password_service
 
+EXPORTADAS = {
+    "usuario",
+    "grupo",
+    "accion_rapida",
+    "ejecucion",
+    "regla_alerta",
+    "notificacion",
+}
+
 
 @pytest.fixture
 def con_datos(connection):
@@ -32,7 +41,7 @@ def test_los_datos_no_incluyen_nada_de_seguridad(con_datos):
     ruta = exportacion_service.exportar_datos(con_datos)
 
     datos = json.loads(ruta.read_text())
-    assert set(datos) == {"usuario", "grupo", "accion_rapida", "ejecucion"}
+    assert set(datos) == EXPORTADAS
     assert set(datos["usuario"][0]) == {"id", "nombre_usuario", "creado_en"}
     assert datos["accion_rapida"][0]["comando"] == "echo ñ"
     assert datos["ejecucion"][0]["salida"] == "ñ"
@@ -41,9 +50,8 @@ def test_los_datos_no_incluyen_nada_de_seguridad(con_datos):
 
 
 def test_una_tabla_nueva_obliga_a_decidir_si_se_exporta(connection):
-    exportadas = {"usuario", "grupo", "accion_rapida", "ejecucion"}
     tablas = set(esquema_repository.tablas(connection))
-    assert tablas == exportadas | exportacion_service.TABLAS_EXCLUIDAS
+    assert tablas == EXPORTADAS | exportacion_service.TABLAS_EXCLUIDAS
 
 
 def test_la_estructura_sirve_para_crear_la_misma_base(con_datos):

@@ -10,7 +10,7 @@ import time
 
 import pytest
 
-from sysmote import database, iroh_tunnel, server
+from sysmote import database, iroh_tunnel, rutas, server, socket_avisos
 from sysmote.server import Servidores
 from sysmote.services import auth_service, tls_service
 from sysmote.tui.app import SysmoteApp
@@ -125,6 +125,12 @@ def test_registro_login_y_metricas_de_extremo_a_extremo_por_https_y_por_el_puert
     assert estados == [401, 401, 401, 401, 401, 429]
 
 
+def test_los_servidores_atienden_sysmote_notify(servidores):
+    _esperar_a_que_esten_activos(servidores)
+
+    assert "aún no tiene cuenta" in socket_avisos.enviar("hola")
+
+
 def test_detener_libera_los_puertos():
     https, interno = _puerto_libre(), _puerto_libre()
     servidores = Servidores(puerto_https=https, puerto_interno=interno, con_iroh=False)
@@ -133,6 +139,7 @@ def test_detener_libera_los_puertos():
 
     servidores.detener()
 
+    assert not rutas.SOCKET_PATH.exists()
     for puerto in (https, interno):
         with (
             pytest.raises(ConnectionRefusedError),

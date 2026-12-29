@@ -13,6 +13,7 @@ def entorno_aislado(tmp_path, monkeypatch):
     monkeypatch.setenv("HOME", str(tmp_path))
     monkeypatch.setattr(rutas, "CONFIG_PATH", tmp_path / "config.toml")
     monkeypatch.setattr(rutas, "DB_PATH", tmp_path / ".local" / "share" / "sysmote" / "sysmote.db")
+    monkeypatch.setattr(rutas, "SOCKET_PATH", tmp_path / "datos" / "avisos.sock")
     monkeypatch.setattr(rutas, "CERT_PATH", tmp_path / "tls" / "cert.pem")
     monkeypatch.setattr(rutas, "KEY_PATH", tmp_path / "tls" / "key.pem")
     monkeypatch.setattr(rutas, "IROH_KEY_PATH", tmp_path / "iroh" / "iroh_secret_key.bin")

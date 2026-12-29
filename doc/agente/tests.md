@@ -1,12 +1,12 @@
 # Tests del agente
 
-Documentación de los tests de [`agent/tests/`](../../agent/tests/): qué prueba cada archivo y para qué sirve. Hay 286 tests (273 del agente y 13 del túnel iroh), todos automáticos; ninguno requiere pasos manuales.
+Documentación de los tests de [`agent/tests/`](../../agent/tests/): qué prueba cada archivo y para qué sirve. Hay 308 tests (295 del agente y 13 del túnel iroh), todos automáticos; ninguno requiere pasos manuales.
 
 ```bash
 cd agent && .venv/bin/pytest -q
 ```
 
-**Aislamiento.** [`conftest.py`](../../agent/tests/conftest.py) redirige a una carpeta temporal, en todos los tests, la configuración (`config.toml`), la base de datos, el certificado TLS, la clave de iroh y la unidad de systemd. Ningún test toca tu `~/.config/sysmote`, tu `~/.local/share/sysmote` ni tu `~/.config/systemd`. La fixture `systemd` sustituye en todos los tests las llamadas a `systemctl` y `loginctl` por un doble que solo apunta las órdenes, y cambia el puerto en el que se busca otro agente, para que uno real en marcha no influya. Las sesiones de tmux de los tests van a un servidor propio en esa carpeta: no se ven ni se tocan las terminales reales. También define la fixture `connection`: una base de datos vacía en esa carpeta, abierta igual que la abre el agente.
+**Aislamiento.** [`conftest.py`](../../agent/tests/conftest.py) redirige a una carpeta temporal, en todos los tests, la configuración (`config.toml`), la base de datos, el certificado TLS, la clave de iroh, el socket de los avisos y la unidad de systemd. Ningún test toca tu `~/.config/sysmote`, tu `~/.local/share/sysmote` ni tu `~/.config/systemd`. La fixture `systemd` sustituye en todos los tests las llamadas a `systemctl` y `loginctl` por un doble que solo apunta las órdenes, y cambia el puerto en el que se busca otro agente, para que uno real en marcha no influya. Las sesiones de tmux de los tests van a un servidor propio en esa carpeta: no se ven ni se tocan las terminales reales. También define la fixture `connection`: una base de datos vacía en esa carpeta, abierta igual que la abre el agente.
 
 **Criterio.** Los repositorios no tienen tests propios: los tests de servicios, API y TUI los ejercitan sobre SQLite real. En la auditoría de simplificación se quitaron los tests repetidos; antes de quitar cada uno se rompió a propósito el código que protegía y se comprobó que otro test fallaba.
 
@@ -28,7 +28,7 @@ cd agent && .venv/bin/pytest -q
 | [`test_pairing_service.py`](../../agent/tests/test_pairing_service.py) | 6 | URI de emparejamiento y QR en texto | Unitario + lector real |
 | [`test_auth_service.py`](../../agent/tests/test_auth_service.py) | 63 | Registro, login, solicitud de login, sesiones y acciones de la TUI | Unitario (SQLite) |
 | [`test_api_auth.py`](../../agent/tests/test_api_auth.py) | 23 | Las rutas de autenticación y la protección de `/metrics` | Integración |
-| [`test_server.py`](../../agent/tests/test_server.py) | 9 | Los servidores reales (HTTPS, HTTP interno, iroh) y su ciclo de vida | Integración |
+| [`test_server.py`](../../agent/tests/test_server.py) | 10 | Los servidores reales (HTTPS, HTTP interno, iroh) y su ciclo de vida | Integración |
 | [`test_tui_security.py`](../../agent/tests/test_tui_security.py) | 24 | El emparejamiento y las acciones de seguridad de la TUI | Interfaz (arnés de Textual) |
 | [`test_cli.py`](../../agent/tests/test_cli.py) | 4 | El comando `sysmote` y `sysmote serve` | Integración |
 | [`test_servicio_service.py`](../../agent/tests/test_servicio_service.py) | 13 | El servicio systemd de usuario, con `systemctl` y `loginctl` simulados | Unitario |
@@ -36,6 +36,8 @@ cd agent && .venv/bin/pytest -q
 | [`test_terminal.py`](../../agent/tests/test_terminal.py) | 23 | La terminal remota: rutas, WebSocket y ventana del PC | Integración (tmux real) |
 | [`test_acciones.py`](../../agent/tests/test_acciones.py) | 16 | Grupos, acciones y orden de la cuadrícula | Integración |
 | [`test_ejecuciones.py`](../../agent/tests/test_ejecuciones.py) | 14 | Ejecutar acciones y su historial | Integración (tmux real) |
+| [`test_notificaciones.py`](../../agent/tests/test_notificaciones.py) | 13 | El historial de notificaciones y sus filtros | Integración |
+| [`test_notify.py`](../../agent/tests/test_notify.py) | 8 | `sysmote notify` y el socket del agente | Integración (socket real) |
 | [`test_exportacion.py`](../../agent/tests/test_exportacion.py) | 5 | Exportar los datos y la estructura de la base de datos | Unitario (SQLite) |
 | [`test_tui_historial.py`](../../agent/tests/test_tui_historial.py) | 10 | Las últimas acciones y la base de datos en la TUI | Interfaz (arnés de Textual) |
 
@@ -203,7 +205,7 @@ Arranca los servidores de `sysmote/server.py` en puertos libres, sin mocks. El d
 |---|---|---|
 | HTTPS | Responde, y el certificado que sirve tiene la huella de `tls_service`; no habla HTTP plano | Que la app compare una huella distinta de la mostrada en la TUI |
 | Extremo a extremo | `/metrics` da `401` sin token en los dos puertos; registro con el código, `/metrics` con el token por los dos puertos, login con solicitud pendiente y `429` al sexto intento fallido | Que el conjunto no funcione aunque cada pieza pase sola |
-| Ciclo de vida | Detener libera los puertos; salir de la TUI con `q` los para; un puerto ocupado se notifica sin tumbar el otro; con iroh el estado lo incluye y detener no se cuelga | Un agente que quede vivo tras cerrar la TUI |
+| Ciclo de vida | `sysmote notify` llega al agente en marcha; detener libera los puertos y borra el socket; salir de la TUI con `q` los para; un puerto ocupado se notifica sin tumbar el otro; con iroh el estado lo incluye y detener no se cuelga | Un agente que quede vivo tras cerrar la TUI |
 | Reinicio de iroh (2 casos: falla o termina), con el túnel simulado | El error se ve en el estado y el túnel vuelve a arrancar tras la espera | Quedarse sin acceso desde fuera hasta reiniciar el agente |
 
 ### `test_tui_security.py`: emparejamiento y seguridad
@@ -290,6 +292,25 @@ Usa un tmux real, como `test_terminal.py`, y espera a que cada comando termine d
 | Historial | Por acción, borrado de una o de todas; editar la acción no cambia lo ya ejecutado y borrarla borra su historial | Un historial que no dice lo que se ejecutó |
 | No se puede abrir | Sin sitio o con un fallo de tmux no queda nada en el historial | Ejecuciones que nunca ocurrieron |
 | Ventana del PC | Solo se abre si se pide | Ventanas inesperadas en el escritorio |
+
+## `test_notificaciones.py`: historial de notificaciones
+
+| Grupo | Qué comprueba | Qué fallo detecta |
+|---|---|---|
+| Aviso manual | Se guarda sin leer y sin los espacios de los extremos; uno vacío, demasiado largo (3 casos) o sin cuenta se rechaza | Avisos vacíos o huérfanos en el historial |
+| Filtros | Origen, leída y texto se combinan, con lo más reciente primero; las fechas se comparan en UTC e incluyen los límites; `%`, `_` y `\` se buscan como texto; un filtro no válido da `422` (2 casos) | Una búsqueda que devuelve lo que no es |
+| Marcar y borrar | Marca y desmarca, borra uno y todos, `404` si ya no existe, y un id no se repite tras vaciar | Que el móvil se salte avisos nuevos |
+| Relación con acciones | El aviso se conserva al borrar la acción que lo causó | Perder historial o no poder borrar la acción |
+| Sesión | Las cuatro rutas dan `401` sin token | Un historial legible sin iniciar sesión |
+
+## `test_notify.py`: `sysmote notify`
+
+| Grupo | Qué comprueba | Qué fallo detecta |
+|---|---|---|
+| Entrega | El mensaje llega al historial y el comando no escribe nada; si se rechaza o no hay agente, sale con código 1 y el motivo | Un script que cree haber avisado sin hacerlo |
+| Permisos | El socket es `0600` y su carpeta `0700` | Que otro usuario del PC envíe avisos |
+| Ciclo de vida | Se borra al parar, sustituye el de un agente que no se cerró bien y no quita el de otro en marcha | Que `notify` deje de funcionar tras un corte |
+| Cliente callado | No bloquea a los demás y se corta solo | Un programa colgado que deja sin avisos |
 
 ## `test_exportacion.py`: exportaciones
 
