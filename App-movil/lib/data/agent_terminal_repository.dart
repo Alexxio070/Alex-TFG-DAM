@@ -11,7 +11,6 @@ import 'repositories/auth_repository.dart';
 import 'repositories/terminal_repository.dart';
 
 const _closedByAgent = 4000;
-const _sessionLost = 4001;
 
 // Sin respuesta en este tiempo, la conexión se da por perdida y la app se vuelve a enganchar.
 const _pingInterval = Duration(seconds: 10);
@@ -48,20 +47,10 @@ class AgentTerminalRepository implements TerminalRepository {
 
   @override
   Future<TerminalLink> attach(String id, {required int columns, required int rows}) async {
-    final api = _api();
-    final uri = api.baseUri.replace(
-      scheme: api.baseUri.scheme == 'https' ? 'wss' : 'ws',
-      path: '/ws/terminal/$id',
-    );
-    final connecting = WebSocket.connect('$uri', headers: api.headers, customClient: api.client);
     try {
-      final socket = await api.guarded(connecting);
+      final socket = await _api().openWebSocket('/ws/terminal/$id');
       socket.pingInterval = _pingInterval;
       return _WebSocketTerminalLink(socket)..resize(columns, rows);
-    } on AgentUnavailableException {
-      // Si conecta cuando ya nadie lo espera, no debe quedarse enganchado.
-      unawaited(connecting.then((socket) => socket.close(), onError: (_) {}));
-      rethrow;
     } on WebSocketException catch (error) {
       switch (error.httpStatusCode) {
         case HttpStatus.notFound:
@@ -87,7 +76,9 @@ class _WebSocketTerminalLink implements TerminalLink {
     // Un carácter puede llegar partido entre dos mensajes: el decodificador guarda el resto.
     yield* _socket.cast<List<int>>().transform(const Utf8Decoder(allowMalformed: true));
     if (_socket.closeCode == _closedByAgent) throw TerminalClosedException();
-    if (_socket.closeCode == _sessionLost) throwIfSessionError(401, {'error': _socket.closeReason});
+    if (_socket.closeCode == kSessionLostCode) {
+      throwIfSessionError(401, {'error': _socket.closeReason});
+    }
   }
 
   @override
