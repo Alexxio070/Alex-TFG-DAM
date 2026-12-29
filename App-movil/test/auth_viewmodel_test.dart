@@ -17,12 +17,14 @@ Future<AuthViewModel> arrancar(
   bool emparejada = true,
   Duration pollInterval = const Duration(seconds: 2),
   Future<void> Function()? onForgetDevice,
+  void Function(String)? onSessionLost,
 }) async {
   var paired = emparejada;
   final vm = AuthViewModel(
     repo,
     storage,
     pollInterval: pollInterval,
+    onSessionLost: onSessionLost,
     isPaired: () => paired,
     markPaired: () async => paired = true,
     onForgetDevice: () async {
@@ -52,6 +54,31 @@ Future<AuthViewModel> enLogin(
 }
 
 void main() {
+  test('avisa del motivo cuando el agente deja de aceptar la sesión', () async {
+    final motivos = <String>[];
+    final storage = InMemoryTokenStorage()..write('token-fake');
+    final repo = FakeAuthRepository.loggedIn()..tokenCaducado = true;
+
+    final vm = await arrancar(repo, storage, onSessionLost: motivos.add);
+    vm.handleSessionError(UnpairedException());
+
+    expect(motivos, [kSessionExpiredPopup, kUnpairedReason]);
+  });
+
+  test('con un token guardado y sin respuesta queda a la espera del agente', () async {
+    final storage = InMemoryTokenStorage()..write('token-fake');
+    final repo = FakeAuthRepository.loggedIn()..sinConexion = true;
+    final vm = await arrancar(repo, storage);
+    expect((vm.stage, vm.awaitingAgent), (AuthStage.welcome, true));
+
+    repo.sinConexion = false;
+    await vm.refresh();
+    expect((vm.stage, vm.awaitingAgent), (AuthStage.loggedIn, false));
+
+    await vm.logout();
+    expect(vm.awaitingAgent, isFalse);
+  });
+
   group('bienvenida', () {
     test('sin token arranca en la bienvenida y marca la app como emparejada', () async {
       final vm = await arrancar(FakeAuthRepository(), InMemoryTokenStorage(), emparejada: false);

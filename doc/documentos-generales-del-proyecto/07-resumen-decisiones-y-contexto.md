@@ -75,7 +75,7 @@ Este documento complementa a los archivos 01–06, 08 y 09. Aquellos describen *
 - Diseño:
   - `sysmote notify "mensaje"` por socket Unix (sirve para scripts y *hooks* de Claude Code);
   - reglas de alerta por umbral;
-  - servicio en primer plano en Android que reutiliza el del túnel iroh.
+  - servicio en primer plano en Android, de tipo `connectedDevice` y en Kotlin, que comparte la conexión con la app (`02` §4.1). Se activa con «Recibir avisos», apagado por defecto.
 - **Sin Firebase.** Funciona también en LAN, sin iroh.
 
 ### 3.5 Espacio compartido (dentro del TFG, decidido el 12/10/2026)
@@ -106,7 +106,6 @@ Con su fecha límite para resolverlas. Cuando una se cierre, se pasa a la secci�
 | Decisión | Estado | Cuándo resolverla |
 |---|---|---|
 | Imágenes en el espacio compartido | **Aún pensándolo** (fuera del alcance confirmado) | Antes de la fase 8 |
-| Tipo del servicio en primer plano de Android | **Pendiente de revisión:** no `dataSync`; candidato `connectedDevice` | En la fase 6 |
 | Fecha exacta del hito de febrero y fecha oficial de entrega de la memoria | **Pendiente de revisión** | Cuando se conozcan |
 | ¿La red del centro deja salir el tráfico de iroh hacia los relés? (forma prevista de probarlo: abajo) | **Pendiente de revisión** (14/11/2026) | Antes de la defensa |
 | Nombre «Sysmote» y marcas: comprobación preliminar en TMview (EUIPO, noviembre de 2026, solo marcas activas): ningún resultado idéntico. Existen un producto de Priente Software (`sysmote.com`) y el proyecto `freol35241/sysmote` en GitHub (Apache-2.0, 2021-2022). TMview no es una fuente oficial ni asesoría legal | **Pendiente de decidir** si hace falta una consulta legal o cambiar de nombre | Antes de publicar la primera versión |

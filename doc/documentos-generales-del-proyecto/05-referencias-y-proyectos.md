@@ -205,8 +205,6 @@ Juliand665. (s.f.). *bonsoir* [Paquete de Dart]. pub.dev. https://pub.dev/packag
 
 Equipo de mobile_scanner. (s.f.). *mobile_scanner* [Paquete de Dart]. pub.dev. https://pub.dev/packages/mobile_scanner
 
-MaikuB. (s.f.). *flutter_local_notifications* [Paquete de Dart]. pub.dev. https://pub.dev/packages/flutter_local_notifications
-
 ### Documentación oficial — Agente (Python)
 
 Ramírez, S. (s.f.). *FastAPI*. Recuperado en 2026, de https://fastapi.tiangolo.com/

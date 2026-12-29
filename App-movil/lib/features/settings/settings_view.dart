@@ -12,6 +12,8 @@ import '../../core/widgets/app_stepper.dart';
 import '../../core/widgets/app_switch.dart';
 import '../../core/widgets/confirm_card.dart';
 import '../auth/auth_viewmodel.dart';
+import '../auth/widgets/info_dialog.dart';
+import '../notices/notice_receiver.dart';
 import 'settings_viewmodel.dart';
 import 'widgets/accent_sheet.dart';
 import 'widgets/connection_fields.dart';
@@ -116,6 +118,20 @@ class SettingsView extends StatelessWidget {
           ],
         ),
         SettingsGroup(
+          title: 'Avisos',
+          children: [
+            SettingsRow(
+              label: 'Recibir avisos',
+              sublabel: 'Mantiene la conexión con el PC aunque cierres la app',
+              trailing: AppSwitch(
+                label: 'Recibir avisos',
+                value: s.receiveNotices,
+                onChanged: (value) => _setReceiveNotices(context, value),
+              ),
+            ),
+          ],
+        ),
+        SettingsGroup(
           title: 'Macros',
           children: [
             SettingsRow(
@@ -181,6 +197,16 @@ class SettingsView extends StatelessWidget {
           ],
         ),
       ],
+    );
+  }
+
+  Future<void> _setReceiveNotices(BuildContext context, bool value) async {
+    final receiver = context.read<NoticeReceiver>();
+    if (!value) return receiver.disable();
+    if (await receiver.enable() || !context.mounted) return;
+    await showInfoDialog(
+      context,
+      'Para recibir avisos, permite las notificaciones de Sysmote en los ajustes de Android.',
     );
   }
 

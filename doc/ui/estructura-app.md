@@ -1,6 +1,6 @@
 # Estructura de la app Flutter
 
-Documento de la organización de carpetas de `App-movil/lib/` y de cómo encajan las piezas. Arquitectura: **MVVM + provider** (ver `CLAUDE.md`). Árbol verificado leyendo `App-movil/lib/` el 23/12/2026.
+Documento de la organización de carpetas de `App-movil/lib/` y de cómo encajan las piezas. Arquitectura: **MVVM + provider** (ver `CLAUDE.md`). Árbol verificado leyendo `App-movil/lib/` el 30/12/2026.
 
 La interfaz sigue [`interfaz-app.md`](interfaz-app.md), que refleja el código real de cada pantalla. `historico/ui-v1` y `historico/ui-v2` se conservan como historial (el prototipo inicial y la primera especificación de Notas).
 
@@ -31,7 +31,7 @@ lib/
       field_label.dart           etiqueta + control, para formularios
       modal_card.dart            diálogo centrado y hoja inferior, con scrim
   data/                          de dónde salen los datos
-    models/                      home_item, macro_run, metrics, note, note_links, settings, auth (enums, constantes y los tipos del contrato de login)
+    models/                      home_item, macro_run, metrics, note, note_links, notice, settings, auth (enums, constantes y los tipos del contrato de login)
     repositories/                interfaces abstractas, incluidas AuthRepository y TokenStorage; agent_exceptions.dart: errores comunes del agente (inalcanzable, con su causa, y sesión perdida o caducada)
     device_name.dart             nombre del dispositivo que se propone al iniciar sesión o registrar la cuenta (fabricante y modelo del móvil)
     agent_metrics_repository.dart  parte común de los repositorios de métricas del agente (parseo del JSON, loadInfo, loadHistory, watch)
@@ -39,11 +39,12 @@ lib/
     agent_api.dart               peticiones al agente y sus errores, común a la terminal y las macros
     agent_terminal_repository.dart  sesiones de terminal, sobre AgentApi
     agent_macro_repository.dart  macros, carpetas, ejecución e historial, sobre AgentApi
+    agent_notice_repository.dart  avisos del PC por el WebSocket de eventos, sobre AgentApi
     connection_mode_metrics_repository.dart  elige entre HTTP e iroh según el modo de conexión de Ajustes
     connection_mode_auth_repository.dart     lo mismo para la autenticación
     http/                        implementación real contra el agente por HTTPS con la huella fijada (HttpAuthRepository, HttpMetricsRepository, HttpAgentApi; pinned_http_client.dart: cliente de huella fijada y envío común con timeout y errores)
     iroh/                        implementación real contra el agente por un túnel iroh (IrohConnection compartida, IrohAuthRepository, IrohMetricsRepository, IrohAgentApi; iroh_socket.dart: un stream de iroh con forma de Socket)
-    local/                       implementación real con shared_preferences (ajustes) y flutter_secure_storage (token de sesión)
+    local/                       implementación real con shared_preferences (ajustes) y flutter_secure_storage (token de sesión), y el servicio de Android que recibe avisos (AndroidNoticeService)
     fake/                        placeholder: notas de ejemplo mientras el agente no tenga esa parte
   features/                      una carpeta por sección
     shell/                       AppBar, drawer, estado de sesión, navegación
@@ -51,6 +52,7 @@ lib/
     metrics/                     tarjetas, gráficos de área, disco y particiones
     terminal/                    pestañas, xterm.dart y fila de teclas extra
     notes/                       lista de notas, búsqueda y formulario
+    notices/                     NoticeReceiver: recibe los avisos del PC, también en segundo plano (ver segundo-plano.md)
     settings/                    ajustes
     auth/                        AuthViewModel y LoginView (login, fase 3); widgets/: bienvenida (welcome_view), popup de aviso (info_dialog), formularios de registro y login (con «Volver»), espera de confirmación y avisos
 test/
@@ -108,6 +110,8 @@ Para conectar el agente real basta con escribir la implementación nueva y cambi
 | `TerminalRepository` | crear, listar y cerrar sesiones del agente, y engancharse a una (`attach`), que devuelve un `TerminalLink` con la salida, las teclas y el tamaño; una sola instancia para todas las pestañas | `AgentTerminalRepository`, sobre `HttpAgentApi` o `IrohAgentApi` según el modo |
 | `NotesRepository` | listar (con búsqueda), crear, editar y borrar notas | `FakeNotesRepository` |
 | `AuthRepository` | estado del agente (`/estado`), registro, login, consultar y cancelar una solicitud de login pendiente, comprobar la sesión, cerrar sesión y desemparejar | `ConnectionModeAuthRepository`, que usa `HttpAuthRepository` (modo local) o `IrohAuthRepository` (modo iroh) |
+| `NoticeRepository` | escuchar los avisos del PC a partir de un id | `AgentNoticeRepository`, sobre `HttpAgentApi` o `IrohAgentApi` según el modo |
+| `NoticeService` | permisos, servicio en primer plano y notificaciones de Android | `AndroidNoticeService`, por un *platform channel* con la parte Kotlin |
 | `TokenStorage` | guardar, leer y borrar el token de sesión | `SecureTokenStorage`, con `flutter_secure_storage` (Android Keystore) |
 | `SettingsRepository` | cargar y guardar tema, acento, unidades, alerta de temperatura, tamaño de fuente, conexión y huella del certificado; `load()` devuelve `null` en el primer arranque | `SharedPreferencesSettingsRepository`, con persistencia local |
 

@@ -26,6 +26,8 @@ class SettingsViewModel extends ChangeNotifier {
   int _termFont = 13;
   bool _termWindow = false;
   bool _notifyOnFinish = false;
+  bool _receiveNotices = false;
+  int? _lastNoticeId;
   ConnectionMode _connectionMode = ConnectionMode.local;
   String _agentAddress = kDefaultAgentAddress;
   String _fingerprint = '';
@@ -42,6 +44,8 @@ class SettingsViewModel extends ChangeNotifier {
   int get termFont => _termFont;
   bool get termWindow => _termWindow;
   bool get notifyOnFinish => _notifyOnFinish;
+  bool get receiveNotices => _receiveNotices;
+  int? get lastNoticeId => _lastNoticeId;
   ConnectionMode get connectionMode => _connectionMode;
   String get agentAddress => _agentAddress;
   String get fingerprint => _fingerprint;
@@ -61,6 +65,8 @@ class SettingsViewModel extends ChangeNotifier {
         _termFont = saved.termFont;
         _termWindow = saved.termWindow;
         _notifyOnFinish = saved.notifyOnFinish;
+        _receiveNotices = saved.receiveNotices;
+        _lastNoticeId = saved.lastNoticeId;
         _connectionMode = saved.connectionMode;
         _agentAddress = saved.agentAddress;
         _fingerprint = saved.fingerprint;
@@ -85,6 +91,8 @@ class SettingsViewModel extends ChangeNotifier {
   Future<void> setTermFont(int value) => _update(() => _termFont = value.clamp(10, 22));
   Future<void> setTermWindow(bool value) => _update(() => _termWindow = value);
   Future<void> setNotifyOnFinish(bool value) => _update(() => _notifyOnFinish = value);
+  Future<void> setReceiveNotices(bool value) => _update(() => _receiveNotices = value);
+  Future<void> setLastNoticeId(int? value) => _update(() => _lastNoticeId = value);
   Future<void> setConnectionMode(ConnectionMode value) => _update(() => _connectionMode = value);
   Future<void> setPaired(bool value) => _update(() => _paired = value);
 
@@ -118,6 +126,8 @@ class SettingsViewModel extends ChangeNotifier {
         termFont: _termFont,
         termWindow: _termWindow,
         notifyOnFinish: _notifyOnFinish,
+        receiveNotices: _receiveNotices,
+        lastNoticeId: _lastNoticeId,
         connectionMode: _connectionMode,
         agentAddress: _agentAddress,
         fingerprint: _fingerprint,

@@ -15,6 +15,8 @@ const _keyTempLimit = 'settings_temp_limit';
 const _keyTermFont = 'settings_term_font';
 const _keyTermWindow = 'settings_term_window';
 const _keyNotifyOnFinish = 'settings_notify_on_finish';
+const _keyReceiveNotices = 'settings_receive_notices';
+const _keyLastNoticeId = 'settings_last_notice_id';
 const _keyConnectionMode = 'settings_connection_mode';
 const _keyAgentAddress = 'settings_agent_address';
 const _keyFingerprint = 'settings_fingerprint';
@@ -37,6 +39,8 @@ class SharedPreferencesSettingsRepository implements SettingsRepository {
       termFont: prefs.getInt(_keyTermFont) ?? 13,
       termWindow: prefs.getBool(_keyTermWindow) ?? false,
       notifyOnFinish: prefs.getBool(_keyNotifyOnFinish) ?? false,
+      receiveNotices: prefs.getBool(_keyReceiveNotices) ?? false,
+      lastNoticeId: prefs.getInt(_keyLastNoticeId),
       connectionMode: ConnectionMode.values[prefs.getInt(_keyConnectionMode) ?? 0],
       agentAddress: prefs.getString(_keyAgentAddress) ?? kDefaultAgentAddress,
       fingerprint: prefs.getString(_keyFingerprint) ?? '',
@@ -57,6 +61,12 @@ class SharedPreferencesSettingsRepository implements SettingsRepository {
     await prefs.setInt(_keyTermFont, data.termFont);
     await prefs.setBool(_keyTermWindow, data.termWindow);
     await prefs.setBool(_keyNotifyOnFinish, data.notifyOnFinish);
+    await prefs.setBool(_keyReceiveNotices, data.receiveNotices);
+    if (data.lastNoticeId case final id?) {
+      await prefs.setInt(_keyLastNoticeId, id);
+    } else {
+      await prefs.remove(_keyLastNoticeId);
+    }
     await prefs.setInt(_keyConnectionMode, data.connectionMode.index);
     await prefs.setString(_keyAgentAddress, data.agentAddress);
     await prefs.setString(_keyFingerprint, data.fingerprint);

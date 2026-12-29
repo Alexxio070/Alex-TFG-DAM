@@ -118,7 +118,8 @@ Rutas de la API: ver «API REST (resumen)» al final de esta sección.
 - En el móvil, un **servicio en primer plano** mantiene la conexión abierta y muestra los avisos como notificaciones de Android. No se usa Firebase ni ningún servidor externo.
 - **Requisitos de Android:**
   - desde Android 13 la app debe pedir el permiso `POST_NOTIFICATIONS` en tiempo de ejecución; sin él, los avisos no se muestran;
-  - tipo del servicio en primer plano (candidato `connectedDevice`, permisos del manifiesto): justificación y detalle en `02-necesidades-tecnologicas.md` §4.1; se confirma en la fase 6.
+  - tipo del servicio en primer plano: `connectedDevice` (justificación en `02-necesidades-tecnologicas.md` §4.1);
+  - algunos fabricantes, como Xiaomi, cierran las apps en segundo plano por su cuenta: `doc/ui/segundo-plano.md`.
 
 Rutas de la API: ver «API REST (resumen)» al final de esta sección.
 
@@ -181,7 +182,7 @@ Agente PC (Python): Rutas API (FastAPI) → Servicios → Repositorios → SQLit
 GNU/Linux: /proc y /sys · systemd (usuario)
 ```
 
-*(\*) La implementación del servicio en primer plano se decide en la fase 6 (`02` §4.1).*
+*(\*) Servicio propio en Kotlin (`02` §4.1).*
 
 ### 4.2 Arquitectura en capas
 

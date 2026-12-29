@@ -2,7 +2,7 @@
 
 Cómo guarda el agente los avisos del PC, qué reglas los crean y cómo los consulta la app. Diseño general: `01-memoria-tecnica.md` §3 (Módulo G).
 
-**Estado (30/12/2026):** el agente está completo: historial, `sysmote notify`, reglas de alerta, avisos de las acciones rápidas y envío al móvil (`/ws/events`). Falta la parte de la app: hasta entonces los avisos se guardan, pero no llegan al móvil.
+**Estado (30/12/2026):** el agente está completo: historial, `sysmote notify`, reglas de alerta, avisos de las acciones rápidas y envío al móvil (`/ws/events`). La app ya los recibe y los muestra ([`../ui/segundo-plano.md`](../ui/segundo-plano.md)); faltan la sección «Avisos», las pantallas de las reglas y activar «Notificar al terminar».
 
 ## `sysmote notify`
 
