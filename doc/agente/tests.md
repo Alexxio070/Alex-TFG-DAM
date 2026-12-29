@@ -1,6 +1,6 @@
 # Tests del agente
 
-Documentación de los tests de [`agent/tests/`](../../agent/tests/): qué prueba cada archivo y para qué sirve. Hay 339 tests (326 del agente y 13 del túnel iroh), todos automáticos; ninguno requiere pasos manuales.
+Documentación de los tests de [`agent/tests/`](../../agent/tests/): qué prueba cada archivo y para qué sirve. Hay 355 tests (342 del agente y 13 del túnel iroh), todos automáticos; ninguno requiere pasos manuales.
 
 ```bash
 cd agent && .venv/bin/pytest -q
@@ -20,7 +20,7 @@ cd agent && .venv/bin/pytest -q
 | [`test_iroh_tunnel.py`](../../agent/tests/test_iroh_tunnel.py) | 10 | El túnel iroh del agente (`sysmote/iroh_tunnel.py`) | Integración |
 | [`test_iroh_secret_key.py`](../../agent/tests/test_iroh_secret_key.py) | 3 | La clave secreta del túnel, que fija el identificador iroh | Unitario |
 | [`test_database.py`](../../agent/tests/test_database.py) | 3 | La conexión a SQLite: permisos, claves foráneas y cuenta única | Unitario |
-| [`test_migraciones.py`](../../agent/tests/test_migraciones.py) | 10 | La versión del esquema y las migraciones de las bases de datos que ya existen | Unitario (SQLite) |
+| [`test_migraciones.py`](../../agent/tests/test_migraciones.py) | 12 | La versión del esquema y las migraciones de las bases de datos que ya existen | Unitario (SQLite) |
 | [`test_password_service.py`](../../agent/tests/test_password_service.py) | 3 | Hashing de contraseñas con Argon2 | Unitario |
 | [`test_token_service.py`](../../agent/tests/test_token_service.py) | 6 | Tokens de sesión y su caducidad absoluta a los 7 días | Unitario |
 | [`test_tls_service.py`](../../agent/tests/test_tls_service.py) | 3 | Certificado TLS autofirmado y su huella | Unitario |
@@ -35,11 +35,12 @@ cd agent && .venv/bin/pytest -q
 | [`test_tui_servicio.py`](../../agent/tests/test_tui_servicio.py) | 12 | La ventana Servicio y el arranque de la TUI con otro agente en marcha | Interfaz (arnés de Textual) |
 | [`test_terminal.py`](../../agent/tests/test_terminal.py) | 23 | La terminal remota: rutas, WebSocket y ventana del PC | Integración (tmux real) |
 | [`test_acciones.py`](../../agent/tests/test_acciones.py) | 16 | Grupos, acciones y orden de la cuadrícula | Integración |
-| [`test_ejecuciones.py`](../../agent/tests/test_ejecuciones.py) | 14 | Ejecutar acciones y su historial | Integración (tmux real) |
+| [`test_ejecuciones.py`](../../agent/tests/test_ejecuciones.py) | 18 | Ejecutar acciones y su historial | Integración (tmux real) |
 | [`test_notificaciones.py`](../../agent/tests/test_notificaciones.py) | 13 | El historial de notificaciones y sus filtros | Integración |
 | [`test_notify.py`](../../agent/tests/test_notify.py) | 8 | `sysmote notify` y el socket del agente | Integración (socket real) |
 | [`test_reglas.py`](../../agent/tests/test_reglas.py) | 14 | Las rutas de las reglas de alerta | Integración |
 | [`test_vigilancia_service.py`](../../agent/tests/test_vigilancia_service.py) | 16 | Cuándo avisa una regla de alerta, con métricas y reloj simulados | Unitario (SQLite) |
+| [`test_eventos.py`](../../agent/tests/test_eventos.py) | 10 | El envío de avisos al móvil por `WS /ws/events` | Integración |
 | [`test_exportacion.py`](../../agent/tests/test_exportacion.py) | 5 | Exportar los datos y la estructura de la base de datos | Unitario (SQLite) |
 | [`test_tui_historial.py`](../../agent/tests/test_tui_historial.py) | 10 | Las últimas acciones y la base de datos en la TUI | Interfaz (arnés de Textual) |
 
@@ -128,8 +129,9 @@ Todos usan una base de datos real en la carpeta temporal. Los que prueban el mec
 | Migración ya aplicada | Abrir la base otra vez no la repite | Un error de «columna duplicada» en cada petición |
 | Migración que falla | Se deshace entera: no queda ninguna sentencia a medias ni cambia la versión | Una base a medio migrar |
 | Base más nueva que el agente | Error claro en lugar de seguir con un esquema que no conoce | Que un agente antiguo estropee una base nueva |
-| Esquema actual | La versión es la 2 y una base nueva ya tiene `sesion.caduca_en` como `NOT NULL` | Un `schema.sql` que no coincida con la migración |
+| Esquema actual | La versión es la 3 y una base nueva ya tiene `sesion.caduca_en` como `NOT NULL` | Un `schema.sql` que no coincida con la migración |
 | Migración 1 (con `user_version` 0 o 1) | Cada sesión recibe `caduca_en = creado_en + 7 días` en ISO 8601 con zona horaria, y el resto de sus columnas y el número de filas quedan intactos (el historial no se pierde) | Perder sesiones al actualizar, o una fecha que luego no se pueda comparar |
+| Migración 2 (con y sin la tabla `ejecucion`) | Añade `notificar`, deja la tabla igual que en una base nueva y conserva el historial | Un agente que no arranca al actualizar |
 | Sesiones tras migrar | La vigente sigue valiendo, la de más de 7 días da `sesion_caducada` y la desemparejada sigue dando `desemparejado` | Que la migración deje sesiones antiguas con una caducidad equivocada |
 
 ### `test_password_service.py` y `test_token_service.py`
@@ -289,6 +291,7 @@ Usa un tmux real, como `test_terminal.py`, y espera a que cada comando termine d
 | Correcta | Guarda su salida y cierra la terminal (3 formas de comando) | Terminales olvidadas en el PC |
 | Con error | Código de salida, o la señal que la mató; la terminal se queda abierta | No poder leer el error |
 | Cancelada e interrumpida | Ctrl+C la cancela; cerrar su terminal la deja interrumpida, y consultar el historial mientras se abre, no | Ejecuciones en curso para siempre |
+| Aviso al terminar | Se guarda si se pidió, tanto si termina bien como si falla (2 casos); no se guarda si no se pidió ni con Ctrl+C | Avisos que faltan o que sobran |
 | Comando | Llega al shell sin cambios, con sus `$` y comillas | Que `systemd-run` o tmux alteren el comando |
 | Salida larga | Solo se guardan los últimos 2000 caracteres | Una base de datos que crece sin límite |
 | Historial | Por acción, borrado de una o de todas; editar la acción no cambia lo ya ejecutado y borrarla borra su historial | Un historial que no dice lo que se ejecutó |
@@ -331,6 +334,16 @@ Usa un tmux real, como `test_terminal.py`, y espera a que cada comando termine d
 | Tiempos | La duración cuenta solo si se cumple seguida; el aviso no se repite antes de tiempo aunque la regla deje de cumplirse un momento; editar la regla empieza de cero | Avisar por un pico o llenar el historial |
 | Borrado | Los avisos de una regla borrada se conservan | Perder historial |
 | Hilo real | Un fallo se deshace y no detiene la vigilancia; la primera lectura de CPU se descarta | Quedarse sin alertas o avisar por un 0 % falso |
+
+## `test_eventos.py`: envío de avisos al móvil
+
+| Grupo | Qué comprueba | Qué fallo detecta |
+|---|---|---|
+| Primera vez | No llega el historial anterior; después llegan los nuevos, también los guardados desde otra conexión | Una avalancha de avisos antiguos al emparejar |
+| Pendientes | Al volver llegan los que faltan, por orden y sin repetir; ni los leídos ni los borrados; si son muchos, los últimos | Avisos perdidos o repetidos |
+| Otra base de datos | Un id que el agente no ha usado recibe todo | No volver a avisar tras reinstalar el agente |
+| Sesión | Sin ella, `401`; si se cierra, se desempareja o caduca con el WebSocket abierto, se corta con su motivo (3 casos) | Un móvil que sigue recibiendo avisos, o que no sabe por qué dejó de hacerlo |
+| Mensajes de la app | Se descartan sin cortar la conexión | Un corte por un mensaje inesperado |
 
 ## `test_exportacion.py`: exportaciones
 

@@ -20,6 +20,16 @@ class Notificacion(BaseModel):
     leida: bool
 
 
+class Novedades(BaseModel):
+    """Mensaje de `WS /ws/events`: avisos sin leer, del más antiguo al más reciente.
+
+    `ultimo` es el id que el móvil debe recordar para pedir los siguientes.
+    """
+
+    ultimo: int
+    notificaciones: list[Notificacion]
+
+
 class FiltroNotificaciones(BaseModel):
     """Parámetros de `GET /notificaciones`. `q` busca en el título y en el mensaje."""
 

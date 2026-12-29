@@ -13,6 +13,7 @@ from starlette.websockets import WebSocketDisconnect
 
 from sysmote import cierre_ventana
 from sysmote.api import terminal as api_terminal
+from sysmote.api.websockets import CIERRE_SIN_SESION
 from sysmote.main import app
 from sysmote.repositories import sesion_repository, tmux_repository, usuario_repository
 from sysmote.services import auth_service, password_service, terminal_service, ventana_service
@@ -165,7 +166,7 @@ def test_revocar_la_sesion_corta_la_terminal_abierta_pero_no_la_cierra(
         ws.send_text(TAMANO)
         ws.receive_bytes()
         auth_service.cerrar_sesion(connection, sesion_repository.obtener_activa(connection))
-        assert _codigo_de_cierre(ws) == api_terminal.CIERRE_SIN_SESION
+        assert _codigo_de_cierre(ws) == CIERRE_SIN_SESION
     assert terminal_service.existe(terminal_id)
 
 

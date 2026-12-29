@@ -112,7 +112,7 @@ Rutas de la API: ver «API REST (resumen)» al final de esta sección.
 - **Avisos manuales:** el comando `sysmote notify "mensaje"` envía una notificación al móvil desde cualquier script o programa. Ejemplos:
   - `make && sysmote notify "Compilación terminada"`;
   - un *hook* de Claude Code al terminar de trabajar.
-- **Avisos de acciones rápidas:** opción "notificar al terminar" en cada acción.
+- **Avisos de acciones rápidas:** opción global «Notificar al terminar» de Ajustes; la app la envía al ejecutar cada acción.
 - **Reglas de alerta (CRUD completo desde la app):** métrica (CPU, RAM, temperatura, disco), operador, umbral, duración sostenida, tiempo mínimo entre avisos y activa/inactiva. Ejemplo: "CPU > 90 % durante 2 minutos".
 - **Historial de notificaciones** con búsqueda, filtros, marcar como leída y borrar.
 - En el móvil, un **servicio en primer plano** mantiene la conexión abierta y muestra los avisos como notificaciones de Android. No se usa Firebase ni ningún servidor externo.
@@ -136,7 +136,7 @@ La app se organiza con un **menú lateral (drawer)** con cinco secciones: **Inic
 - **Aún sin ubicación decidida:** reglas de alerta e historial de notificaciones (Módulo G), y el escaneo del QR (Módulo H y §5). *Ubicación pendiente de revisión.*
 
 ### API REST (resumen)
-Rutas de los módulos con CRUD completo. Las de grupos, acciones y ejecuciones están implementadas (detalle en [`../terminal/05-acciones-rapidas.md`](../terminal/05-acciones-rapidas.md)); las de reglas y las del historial de notificaciones, también (detalle en [`../agente/notificaciones.md`](../agente/notificaciones.md)); las de notas y `/ws/events` son diseño. El resto de módulos aún no tiene rutas concretas documentadas.
+Rutas de los módulos con CRUD completo. Las de grupos, acciones y ejecuciones están implementadas (detalle en [`../terminal/05-acciones-rapidas.md`](../terminal/05-acciones-rapidas.md)); las de reglas, las del historial de notificaciones y `/ws/events`, también (detalle en [`../agente/notificaciones.md`](../agente/notificaciones.md)); las de notas son diseño. El resto de módulos aún no tiene rutas concretas documentadas.
 
 ```
 GET    /grupos                         POST   /grupos
@@ -159,7 +159,7 @@ PUT    /reglas/{id}                    DELETE /reglas/{id}
 GET    /notificaciones?origen=&leida=&q=&desde=&hasta=
 PATCH  /notificaciones/{id}            (marcar como leída o sin leer)
 DELETE /notificaciones/{id}            DELETE /notificaciones   (limpiar historial)
-WS     /ws/events                      (avisos en tiempo real)
+WS     /ws/events?desde=               (avisos pendientes y en tiempo real)
 ```
 
 ---
@@ -294,7 +294,7 @@ Los comandos escritos en la terminal remota no se guardan, ni en esta base de da
 | **intento_login** | id, usuario_id (nulo si el usuario no existe), nombre_usuario, origen, fecha, exito | N:1 usuario |
 | **grupo** | id, usuario_id, nombre, color, orden, creado_en · único (usuario_id, nombre) | N:1 usuario · 1:N accion_rapida |
 | **accion_rapida** | id, usuario_id, grupo_id (nulo = "Sin grupo"), nombre, comando, icono, confirmar, orden, creado_en, actualizado_en · nombre único en su grupo | N:1 usuario · N:1 grupo · 1:N ejecucion |
-| **ejecucion** | id, accion_id, terminal_id (único), comando (el que se ejecutó, aunque la acción se edite después), inicio, fin, estado, codigo_salida, salida (los últimos 2000 caracteres) | N:1 accion_rapida (borrado en cascada) |
+| **ejecucion** | id, accion_id, terminal_id (único), comando (el que se ejecutó, aunque la acción se edite después), inicio, fin, estado, codigo_salida, salida (los últimos 2000 caracteres), notificar | N:1 accion_rapida (borrado en cascada) |
 | **regla_alerta** | id, usuario_id, nombre, metrica, particion (nulo; solo en las de disco), operador, umbral, duracion_seg, cooldown_seg, activa, creado_en | N:1 usuario · 1:N notificacion |
 | **notificacion** | id, usuario_id, origen (manual / regla / acción), regla_id (nulo), ejecucion_id (nulo), titulo, mensaje, fecha, leida | N:1 usuario · N:1 regla_alerta · N:1 ejecucion |
 | **nota** | id, usuario_id, tipo (texto / enlace), contenido, origen (móvil / PC), creado_en, actualizado_en | N:1 usuario |

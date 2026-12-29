@@ -148,12 +148,12 @@ def test_una_base_de_una_version_mas_nueva_da_un_error_claro():
         database.connect()
 
 
-def test_el_esquema_actual_es_el_2_y_una_base_nueva_ya_tiene_caduca_en():
-    assert migraciones.version_esquema() == 2
+def test_el_esquema_actual_es_el_3_y_una_base_nueva_ya_tiene_caduca_en():
+    assert migraciones.version_esquema() == 3
 
     connection = database.connect()
 
-    assert _version(connection) == 2
+    assert _version(connection) == 3
     columna = next(
         f for f in connection.execute("PRAGMA table_info(sesion)") if f[1] == "caduca_en"
     )
@@ -176,7 +176,7 @@ def test_la_migracion_1_da_a_cada_sesion_creado_en_mas_7_dias_y_no_toca_nada_mas
 
     connection = database.connect()
 
-    assert _version(connection) == 2
+    assert _version(connection) == 3
     despues = connection.execute(
         "SELECT id, usuario_id, hash_token, dispositivo, creado_en, ultimo_acceso, revocada, "
         "motivo_revocacion, caduca_en FROM sesion ORDER BY id"
@@ -203,4 +203,36 @@ def test_tras_la_migracion_las_sesiones_ya_vencidas_fallan_y_las_vigentes_siguen
     with pytest.raises(AuthError) as desemparejada:
         auth_service.autenticar(connection, "desemparejada")
     assert desemparejada.value.codigo == "desemparejado"
+    connection.close()
+
+
+def _estructura(connection, tabla):
+    return [fila[1:] for fila in connection.execute(f"PRAGMA table_info({tabla})")]
+
+
+@pytest.mark.parametrize("con_historial", [True, False], ids=["con_ejecucion", "sin_ejecucion"])
+def test_la_migracion_2_anade_notificar_y_conserva_el_historial(con_historial):
+    """En el esquema 2 la tabla `ejecucion` pudo no llegar a crearse."""
+    nueva = database.connect()
+    esperada = _estructura(nueva, "ejecucion")
+    if con_historial:
+        nueva.executescript(
+            "ALTER TABLE ejecucion DROP COLUMN notificar;"
+            "INSERT INTO usuario VALUES (1, 'alex', 'hash', '');"
+            "INSERT INTO accion_rapida (id, usuario_id, nombre, comando, icono, confirmar, orden, "
+            "creado_en, actualizado_en) VALUES (1, 1, 'a', 'ls', 'bolt', 0, 0, '', '');"
+            "INSERT INTO ejecucion (id, accion_id, terminal_id, comando, inicio, salida) "
+            "VALUES (7, 1, 'abc', 'ls', '', 'hola');"
+        )
+    else:
+        nueva.execute("DROP TABLE ejecucion")
+    nueva.execute("PRAGMA user_version = 2")
+    nueva.close()
+
+    connection = database.connect()
+
+    assert _version(connection) == 3
+    assert _estructura(connection, "ejecucion") == esperada
+    filas = connection.execute("SELECT id, salida, notificar FROM ejecucion").fetchall()
+    assert filas == ([(7, "hola", 0)] if con_historial else [])
     connection.close()
