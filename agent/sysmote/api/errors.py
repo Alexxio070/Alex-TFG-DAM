@@ -40,7 +40,7 @@ _ESTADO_DE_ACCION = {
     "cuadricula_llena": 409,
     "cuadricula_cambiada": 409,
 }
-_ESTADO_DE_NOTIFICACION = {"notificacion_desconocida": 404}
+_ESTADO_DE_NOTIFICACION = {"notificacion_desconocida": 404, "regla_desconocida": 404}
 _CODIGO_DE_HTTP = {404: "no_encontrado", 405: "metodo_no_permitido"}
 
 
