@@ -1,11 +1,14 @@
 // Estructura común de la app con sesión: barra superior, sección activa y menú lateral deslizable.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/theme/app_tokens.dart';
 import '../../core/widgets/app_icon.dart';
+import '../auth/auth_viewmodel.dart';
 import '../home/home_view.dart';
 import '../home/run_history_view.dart';
 import '../metrics/metrics_view.dart';
@@ -18,9 +21,10 @@ import '../../core/widgets/app_top_bar.dart';
 
 const _edgeDragWidth = 24.0;
 const _flingVelocity = 365 / kDrawerWidth;
+const _sessionCheckInterval = Duration(seconds: 10);
 
 /// Muestra la sección de [ShellViewModel] y gestiona el menú: botón, arrastre desde el borde y
-/// cierre.
+/// cierre. Con la app en primer plano comprueba cada pocos segundos que la sesión sigue abierta.
 class ShellView extends StatefulWidget {
   const ShellView({super.key});
 
@@ -46,8 +50,32 @@ class _ShellViewState extends State<ShellView> with SingleTickerProviderStateMix
 
   bool _edgeDragging = false;
 
+  late final AuthViewModel _auth = context.read<AuthViewModel>();
+  late final AppLifecycleListener _lifecycle;
+  Timer? _sessionTimer;
+
+  @override
+  void initState() {
+    super.initState();
+    _startSessionChecks();
+    _lifecycle = AppLifecycleListener(
+      onResume: () {
+        _auth.checkSession();
+        _startSessionChecks();
+      },
+      onPause: () => _sessionTimer?.cancel(),
+    );
+  }
+
+  void _startSessionChecks() {
+    _sessionTimer?.cancel();
+    _sessionTimer = Timer.periodic(_sessionCheckInterval, (_) => _auth.checkSession());
+  }
+
   @override
   void dispose() {
+    _sessionTimer?.cancel();
+    _lifecycle.dispose();
     _controller.dispose();
     super.dispose();
   }

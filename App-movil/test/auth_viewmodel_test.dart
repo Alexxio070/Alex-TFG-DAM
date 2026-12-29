@@ -556,6 +556,22 @@ void main() {
     expect(vm.hasSessionNotice, isFalse);
   });
 
+  test('checkSession() vuelve a la bienvenida con aviso si se cerró en el PC', () async {
+    final repo = FakeAuthRepository();
+    final storage = InMemoryTokenStorage();
+    final vm = await conSesion(repo, storage);
+    await vm.checkSession();
+    expect(vm.stage, AuthStage.loggedIn);
+
+    repo.closeSession();
+    await vm.checkSession();
+    await Future<void>.delayed(Duration.zero);
+
+    expect(vm.stage, AuthStage.welcome);
+    expect(vm.takeSessionNotice(), kSessionInvalidPopup);
+    expect(await storage.read(), isNull);
+  });
+
   test('handleSessionError ignora los errores que no son de sesión', () async {
     final vm = await conSesion(FakeAuthRepository(), InMemoryTokenStorage());
 
@@ -691,6 +707,20 @@ void main() {
       await Future<void>.delayed(Duration.zero);
 
       expect(vm.stage, AuthStage.needsLogin);
+    });
+
+    test('checkSession() sin conexión no cierra la sesión', () async {
+      final repo = _Unreachable(inner: FakeAuthRepository.loggedIn())..available = true;
+      final storage = InMemoryTokenStorage();
+      await storage.write('token-fake');
+      final vm = await arrancar(repo, storage);
+      expect(vm.stage, AuthStage.loggedIn);
+
+      repo.available = false;
+      await vm.checkSession();
+
+      expect(vm.stage, AuthStage.loggedIn);
+      expect(vm.hasSessionNotice, isFalse);
     });
   });
 }

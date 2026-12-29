@@ -2,9 +2,25 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sysmote/features/auth/auth_viewmodel.dart';
 
 import 'fakes/fake_auth_repository.dart';
 import 'helpers/app_harness.dart';
+
+/// Monta la app sin sesión e inicia sesión desde el formulario.
+Future<void> _entrar(WidgetTester tester, FakeAuthRepository repo) async {
+  await startApp(tester, app(authRepository: repo));
+  await tester.tap(find.text('Iniciar sesión'));
+  await tester.pump();
+  await tester.pump();
+
+  await tester.enterText(find.byType(TextField).at(0), 'alex');
+  await tester.enterText(find.byType(TextField).at(1), 'contraseña-valida');
+  await tester.enterText(find.byType(TextField).at(2), 'Pixel 8');
+  await tester.tap(find.text('Entrar'));
+  await tester.pump();
+  await tester.pump();
+}
 
 void main() {
   testWidgets('arranca en Inicio con el drawer cerrado', (tester) async {
@@ -78,17 +94,7 @@ void main() {
   });
 
   testWidgets('al iniciar sesión pasa a la app y al cerrarla vuelve al login', (tester) async {
-    await startApp(tester, app(authRepository: FakeAuthRepository()));
-    await tester.tap(find.text('Iniciar sesión'));
-    await tester.pump();
-    await tester.pump();
-
-    await tester.enterText(find.byType(TextField).at(0), 'alex');
-    await tester.enterText(find.byType(TextField).at(1), 'contraseña-valida');
-    await tester.enterText(find.byType(TextField).at(2), 'Pixel 8');
-    await tester.tap(find.text('Entrar'));
-    await tester.pump();
-    await tester.pump();
+    await _entrar(tester, FakeAuthRepository());
 
     expect(find.bySemanticsLabel('Abrir menú'), findsOneWidget);
 
@@ -104,5 +110,46 @@ void main() {
     await pumpFor(tester, 300);
 
     expect(find.text('Iniciar sesión'), findsOneWidget);
+  });
+
+  testWidgets('si se cierra la sesión en el PC, vuelve sola a la bienvenida con aviso', (
+    tester,
+  ) async {
+    final repo = FakeAuthRepository();
+    await _entrar(tester, repo);
+
+    repo.closeSession();
+    await tester.pump(const Duration(seconds: 10));
+    await tester.pumpAndSettle();
+
+    expect(find.bySemanticsLabel('Abrir menú'), findsNothing);
+    expect(find.text(kSessionInvalidPopup), findsOneWidget);
+  });
+
+  testWidgets('en segundo plano no comprueba la sesión y al volver lo hace al momento', (
+    tester,
+  ) async {
+    final repo = FakeAuthRepository();
+    await _entrar(tester, repo);
+    for (final state in [
+      AppLifecycleState.inactive,
+      AppLifecycleState.hidden,
+      AppLifecycleState.paused,
+    ]) {
+      tester.binding.handleAppLifecycleStateChanged(state);
+    }
+    final antes = repo.sessionCalls;
+
+    await tester.pump(const Duration(seconds: 30));
+    expect(repo.sessionCalls, antes);
+
+    for (final state in [
+      AppLifecycleState.hidden,
+      AppLifecycleState.inactive,
+      AppLifecycleState.resumed,
+    ]) {
+      tester.binding.handleAppLifecycleStateChanged(state);
+    }
+    expect(repo.sessionCalls, antes + 1);
   });
 }

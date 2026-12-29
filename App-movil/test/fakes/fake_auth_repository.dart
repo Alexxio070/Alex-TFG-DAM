@@ -63,6 +63,7 @@ class FakeAuthRepository implements AuthRepository {
   bool tokenCaducado = false;
 
   int logoutCalls = 0;
+  int sessionCalls = 0;
   final canceladas = <String>[];
   int unpairCalls = 0;
 
@@ -152,6 +153,9 @@ class FakeAuthRepository implements AuthRepository {
     _pending = null;
   }
 
+  /// Simula que en la TUI se cierra la sesión.
+  void closeSession() => _token = null;
+
   /// Simula que en la TUI se acepta sobrescribir la sesión anterior.
   void approvePending() {
     final pending = _pending!;
@@ -169,6 +173,7 @@ class FakeAuthRepository implements AuthRepository {
 
   @override
   Future<SessionInfo> session() async {
+    sessionCalls++;
     final token = _token;
     if (tokenCaducado) throw SessionExpiredException();
     if (token == null) throw NotAuthenticatedException();

@@ -64,6 +64,7 @@ class AuthViewModel extends ChangeNotifier {
   String? _error;
   String? _pendingSolicitudId;
   bool _polling = false;
+  bool _checkingSession = false;
   String? _pendingSesionActivaEn;
   int _pendingSecondsLeft = 0;
   int _blockedSecondsLeft = 0;
@@ -414,6 +415,21 @@ class AuthViewModel extends ChangeNotifier {
           e is SessionExpiredException ||
           e is UnpairedException;
       if (!notRevoked) rethrow;
+    }
+  }
+
+  /// Comprueba con el agente que la sesión sigue abierta; si se ha cerrado, vuelve a la bienvenida
+  /// con su popup. Sin conexión no hace nada.
+  Future<void> checkSession() async {
+    if (_stage != AuthStage.loggedIn || _checkingSession) return;
+    final token = _token;
+    _checkingSession = true;
+    try {
+      await _repository.session();
+    } on Exception catch (e) {
+      if (token == _token) handleSessionError(e);
+    } finally {
+      _checkingSession = false;
     }
   }
 
