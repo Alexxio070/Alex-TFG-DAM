@@ -44,7 +44,7 @@ Todas las rutas exigen la sesión iniciada.
 | `POST /acciones` · `PUT /acciones/{id}` | `{"nombre", "comando", "icono", "confirmar"}`; el comando, de hasta 4000 caracteres y sin el carácter nulo | `201` · `200`, con la acción |
 | `DELETE /acciones/{id}` | — | `204`; borra también su historial |
 | `PUT /orden` | `{"elementos": [{"tipo": "accion", "id": 1}, {"tipo": "grupo", "id": 2, "acciones": [3]}]}` | `204` |
-| `POST /acciones/{id}/ejecutar` | `{"ventana": false}` | `201 {"id", "terminal", "ventana"}`: la ejecución y su terminal |
+| `POST /acciones/{id}/ejecutar` | `{"ventana": false, "notificar": false}`; `notificar` guarda un aviso cuando termine ([detalle](../agente/notificaciones.md)) | `201 {"id", "terminal", "ventana"}`: la ejecución y su terminal |
 | `GET /ejecuciones?accion=` | La acción es opcional | `200 {"ejecuciones": […]}`: las 200 últimas, sin la salida |
 | `GET /ejecuciones/{id}` | — | `200`, con la salida |
 | `DELETE /ejecuciones/{id}` · `DELETE /ejecuciones?accion=` | — | `204` |

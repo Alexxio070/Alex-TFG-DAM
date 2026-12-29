@@ -2,7 +2,7 @@
 
 Cómo guarda el agente los avisos del PC, qué reglas los crean y cómo los consulta la app. Diseño general: `01-memoria-tecnica.md` §3 (Módulo G).
 
-**Estado (29/12/2026):** hechos el historial, `sysmote notify` y las reglas de alerta. Los avisos de las acciones rápidas y la entrega al móvil (`/ws/events`) llegan en las siguientes partes de la fase 6. Hasta entonces los avisos se guardan, pero no llegan al móvil.
+**Estado (30/12/2026):** el agente está completo: historial, `sysmote notify`, reglas de alerta, avisos de las acciones rápidas y envío al móvil (`/ws/events`). Falta la parte de la app: hasta entonces los avisos se guardan, pero no llegan al móvil.
 
 ## `sysmote notify`
 
@@ -90,7 +90,38 @@ Errores: `404 regla_desconocida` y `422 peticion_invalida`.
 
 La comprobación está en `services/vigilancia_service.py` y la arranca `Servidores` en un hilo propio: psutil calcula el uso de CPU respecto a la lectura anterior del mismo hilo.
 
+## Avisos de las acciones rápidas
+
+`POST /acciones/{id}/ejecutar` admite `"notificar": true` (por defecto, `false`). Cuando el comando termina se guarda un aviso con el nombre de la acción como título y «Ha terminado bien» o «Ha fallado (código 3)» como mensaje.
+
+- El aviso lo guarda `fin_accion`, un proceso aparte, así que no se pierde aunque el agente esté parado cuando el comando termine.
+- Cancelar con Ctrl+C o cerrar la terminal a mitad no avisa: lo ha hecho el propio usuario.
+
+## Envío al móvil: `WS /ws/events`
+
+El token viaja en la cabecera `Authorization` del *handshake*, igual que en la terminal. El agente envía siempre el mismo mensaje:
+
+```json
+{ "ultimo": 9, "notificaciones": [ { "id": 9, "origen": "accion", "…": "…" } ] }
+```
+
+- `notificaciones` tiene avisos sin leer, del más antiguo al más reciente, con los mismos campos que en el historial. Como mucho, los 200 últimos.
+- `ultimo` es el id que el móvil debe guardar. Al volver a conectar lo pasa en `?desde=9` y recibe lo que se perdió.
+- **El primer mensaje llega siempre**, aunque no haya pendientes. Después llega uno cada vez que hay avisos nuevos, como mucho un segundo más tarde.
+- **Sin `desde`** (la primera vez) no se envía el historial anterior, solo el valor de `ultimo`.
+- Si `desde` es mayor que el último id que ha usado el agente, viene de otra base de datos y se envían todos los avisos sin leer.
+- El agente descarta lo que envíe la app.
+
+| Cierre | Motivo | Qué significa |
+|---|---|---|
+| 4001 | `no_autenticado`, `sesion_caducada` o `desemparejado` | La sesión ha terminado. El agente lo comprueba cada 30 segundos, no cada 5 como en la terminal, porque cada comprobación escribe en la base de datos y esta conexión está siempre abierta |
+
+Cualquier otro cierre es un corte de red o una parada del agente: la app debe volver a conectar. Sin una sesión válida, el *handshake* responde `401`.
+
+El código está en `api/eventos.py`; lo que comparte con la terminal, en `api/websockets.py`. El agente busca los avisos nuevos en la base de datos cada segundo, porque también los guardan otros procesos.
+
 ## Base de datos
 
 - **`notificacion`:** los `id` no se repiten aunque se vacíe el historial, porque el móvil pedirá los avisos posteriores al último que recibió. Al borrar una regla o una ejecución, sus avisos se conservan sin esa referencia.
 - **`regla_alerta`:** una fila por regla. `particion` solo se rellena en las de disco.
+- **`ejecucion.notificar`:** si hay que avisar cuando termine. Se añadió con la migración 2 (esquema 3).

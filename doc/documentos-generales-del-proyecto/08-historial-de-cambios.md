@@ -104,6 +104,7 @@ Este documento recoge, por orden cronológico, las cosas que **originalmente era
 | 29/12/2026 | Interfaz | El menú lateral indica si hay conexión de verdad | Aplicado; comprobado en el emulador |
 | 29/12/2026 | Agente | Historial de notificaciones y `sysmote notify` | Aplicado |
 | 29/12/2026 | Agente | Reglas de alerta | Aplicado |
+| 30/12/2026 | Agente | Envío de avisos al móvil y aviso al terminar una acción | Aplicado |
 
 ---
 
@@ -977,4 +978,15 @@ Correcciones aplicadas tras revisar todos los documentos frente al código:
 - **Decisiones:** entre dos avisos de una regla pasa al menos un minuto; el seguimiento está en memoria, así que empieza de cero al editar la regla o reiniciar el agente; se comprueban en un hilo propio, porque psutil calcula la CPU respecto a la lectura anterior del mismo hilo.
 - **Límite conocido:** los avisos todavía no llegan al móvil y la app no tiene pantallas para las reglas.
 - **Afecta a:** `01` §3, `doc/agente/` y esta entrada. Código: `agent/sysmote/`.
+- **Estado:** aplicado. Comprobado con las pruebas automáticas y con un agente aislado en marcha.
+
+### 30/12/2026 — Envío de avisos al móvil y aviso al terminar una acción
+
+- **Qué era:** los avisos se guardaban en el PC, pero no había forma de recibirlos, y una acción rápida no avisaba al terminar.
+- **Qué es ahora:** `WS /ws/events` envía los avisos pendientes y después los nuevos. `POST /acciones/{id}/ejecutar` admite `notificar`, que guarda un aviso cuando el comando termina.
+- **Decisiones:** el móvil recuerda el id del último aviso y pide los posteriores; la primera vez no recibe el historial; los ya leídos no se envían; Ctrl+C no avisa; la sesión se comprueba cada 30 segundos, para no escribir en la base de datos cada 5.
+- **Base de datos:** esquema 3, con la columna `ejecucion.notificar`. Una base ya migrada no se puede abrir con un agente anterior.
+- **Corrección:** `01` §3 decía que avisar al terminar se elegía en cada acción; es una opción global de Ajustes (`07`).
+- **Límite conocido:** falta la parte de la app: aún no se conecta a `/ws/events` ni envía `notificar`.
+- **Afecta a:** `01` §3 y §6.2, `doc/agente/`, `doc/terminal/05-acciones-rapidas.md` y esta entrada. Código: `agent/sysmote/`.
 - **Estado:** aplicado. Comprobado con las pruebas automáticas y con un agente aislado en marcha.
