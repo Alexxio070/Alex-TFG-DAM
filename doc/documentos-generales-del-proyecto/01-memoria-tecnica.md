@@ -136,7 +136,7 @@ La app se organiza con un **menú lateral (drawer)** con cinco secciones: **Inic
 - **Aún sin ubicación decidida:** reglas de alerta e historial de notificaciones (Módulo G), y el escaneo del QR (Módulo H y §5). *Ubicación pendiente de revisión.*
 
 ### API REST (resumen)
-Rutas de los módulos con CRUD completo. Las de grupos, acciones y ejecuciones están implementadas (detalle en [`../terminal/05-acciones-rapidas.md`](../terminal/05-acciones-rapidas.md)); las del historial de notificaciones, también (detalle en [`../agente/notificaciones.md`](../agente/notificaciones.md)); las de notas, las de reglas y `/ws/events` son diseño. El resto de módulos aún no tiene rutas concretas documentadas.
+Rutas de los módulos con CRUD completo. Las de grupos, acciones y ejecuciones están implementadas (detalle en [`../terminal/05-acciones-rapidas.md`](../terminal/05-acciones-rapidas.md)); las de reglas y las del historial de notificaciones, también (detalle en [`../agente/notificaciones.md`](../agente/notificaciones.md)); las de notas y `/ws/events` son diseño. El resto de módulos aún no tiene rutas concretas documentadas.
 
 ```
 GET    /grupos                         POST   /grupos

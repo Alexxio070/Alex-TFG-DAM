@@ -103,6 +103,7 @@ Este documento recoge, por orden cronológico, las cosas que **originalmente era
 | 29/12/2026 | Agente e interfaz | Cancelar un login no cierra la sesión abierta, y la app avisa sola si se cierra en el PC | Aplicado; comprobado en el emulador |
 | 29/12/2026 | Interfaz | El menú lateral indica si hay conexión de verdad | Aplicado; comprobado en el emulador |
 | 29/12/2026 | Agente | Historial de notificaciones y `sysmote notify` | Aplicado |
+| 29/12/2026 | Agente | Reglas de alerta | Aplicado |
 
 ---
 
@@ -967,4 +968,13 @@ Correcciones aplicadas tras revisar todos los documentos frente al código:
 - **Decisiones:** los id de los avisos no se reutilizan, porque el móvil pedirá los posteriores al último recibido; un aviso se conserva aunque se borre la regla o la ejecución que lo causó; las dos tablas entran en la exportación de datos.
 - **Límite conocido:** los avisos todavía no llegan al móvil; falta el WebSocket de eventos y el servicio de la app.
 - **Afecta a:** `01`, `02`, `03`, `07`, `09`, `doc/agente/` (con `notificaciones.md`, nuevo), `agent/README.md` y esta entrada. Código: `agent/sysmote/`.
+- **Estado:** aplicado. Comprobado con las pruebas automáticas y con un agente aislado en marcha.
+
+### 29/12/2026 — Reglas de alerta
+
+- **Qué era:** la tabla `regla_alerta` existía sin usarse y las rutas eran diseño.
+- **Qué es ahora:** la API permite crear, editar, activar y borrar reglas sobre CPU, RAM, temperatura o una partición. El agente las comprueba cada 5 segundos y guarda un aviso cuando se cumplen durante el tiempo pedido.
+- **Decisiones:** entre dos avisos de una regla pasa al menos un minuto; el seguimiento está en memoria, así que empieza de cero al editar la regla o reiniciar el agente; se comprueban en un hilo propio, porque psutil calcula la CPU respecto a la lectura anterior del mismo hilo.
+- **Límite conocido:** los avisos todavía no llegan al móvil y la app no tiene pantallas para las reglas.
+- **Afecta a:** `01` §3, `doc/agente/` y esta entrada. Código: `agent/sysmote/`.
 - **Estado:** aplicado. Comprobado con las pruebas automáticas y con un agente aislado en marcha.
