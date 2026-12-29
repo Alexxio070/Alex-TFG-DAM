@@ -89,7 +89,8 @@ CREATE TABLE IF NOT EXISTS accion_rapida (
 CREATE UNIQUE INDEX IF NOT EXISTS accion_nombre_unico
     ON accion_rapida (usuario_id, COALESCE(grupo_id, 0), nombre);
 
--- `comando` guarda el que se ejecutó, aunque la acción se edite después.
+-- `comando` guarda el que se ejecutó, aunque la acción se edite después. `notificar`, si hay
+-- que guardar un aviso cuando termine.
 CREATE TABLE IF NOT EXISTS ejecucion (
     id INTEGER PRIMARY KEY,
     accion_id INTEGER NOT NULL REFERENCES accion_rapida(id) ON DELETE CASCADE,
@@ -99,7 +100,8 @@ CREATE TABLE IF NOT EXISTS ejecucion (
     fin TEXT,
     estado TEXT NOT NULL DEFAULT 'en_curso',
     codigo_salida INTEGER,
-    salida TEXT
+    salida TEXT,
+    notificar INTEGER NOT NULL DEFAULT 0
 );
 
 CREATE INDEX IF NOT EXISTS ejecucion_accion ON ejecucion (accion_id);

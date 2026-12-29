@@ -32,6 +32,16 @@ def crear_de_regla(connection: sqlite3.Connection, regla: Regla, mensaje: str) -
     notificacion_repository.crear(connection, cuenta.id, "regla", regla.nombre, mensaje, regla.id)
 
 
+def crear_de_ejecucion(
+    connection: sqlite3.Connection, ejecucion_id: int, accion: str, mensaje: str
+) -> None:
+    """Guarda el aviso de una acción rápida que ha terminado, con su nombre como título."""
+    cuenta = usuario_repository.obtener_primero(connection)
+    notificacion_repository.crear(
+        connection, cuenta.id, "accion", accion, mensaje, ejecucion_id=ejecucion_id
+    )
+
+
 def listar(connection: sqlite3.Connection, filtro: FiltroNotificaciones) -> list[Notificacion]:
     """Devuelve el historial que cumple el filtro, con lo más reciente primero."""
     return notificacion_repository.listar(connection, filtro)

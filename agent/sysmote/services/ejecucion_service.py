@@ -8,10 +8,15 @@ import sqlite3
 import sys
 from datetime import UTC, datetime, timedelta
 
-from sysmote.models.accion import Ejecucion, EjecucionConSalida
+from sysmote.models.accion import Ejecucion, EjecucionConSalida, NuevaEjecucion
 from sysmote.repositories import ejecucion_repository, tmux_repository
 from sysmote.repositories.terminal_error import TerminalError
-from sysmote.services import cuadricula_service, terminal_service, ventana_service
+from sysmote.services import (
+    cuadricula_service,
+    notificacion_service,
+    terminal_service,
+    ventana_service,
+)
 from sysmote.services.accion_error import AccionError
 
 MAXIMO_SALIDA = 2000
@@ -23,7 +28,7 @@ MARGEN_APERTURA = timedelta(seconds=5)
 _CODIGO_CTRL_C = 130
 
 
-def ejecutar(connection: sqlite3.Connection, accion_id: int, ventana: bool) -> dict:
+def ejecutar(connection: sqlite3.Connection, accion_id: int, datos: NuevaEjecucion) -> dict:
     """Abre una terminal con el comando de la acción y apunta la ejecución en el historial.
 
     Returns:
@@ -32,7 +37,7 @@ def ejecutar(connection: sqlite3.Connection, accion_id: int, ventana: bool) -> d
     accion = cuadricula_service.exigir_accion(connection, accion_id)
     with terminal_service.reservar_id() as terminal_id:
         # Se apunta antes de abrirla: un comando instantáneo puede terminar enseguida.
-        ejecucion_id = ejecucion_repository.crear(connection, accion, terminal_id)
+        ejecucion_id = ejecucion_repository.crear(connection, accion, terminal_id, datos.notificar)
         al_terminar = [sys.executable, "-m", "sysmote.fin_accion", terminal_id]
         try:
             tmux_repository.crear_con_comando(terminal_id, accion.comando, al_terminar)
@@ -40,15 +45,29 @@ def ejecutar(connection: sqlite3.Connection, accion_id: int, ventana: bool) -> d
             ejecucion_repository.eliminar(connection, ejecucion_id)
             tmux_repository.cerrar(terminal_id)
             raise
-    abierta = ventana and ventana_service.abrir(terminal_id)
+    abierta = datos.ventana and ventana_service.abrir(terminal_id)
     return {"id": ejecucion_id, "terminal": terminal_id, "ventana": abierta}
 
 
+def _notificar(connection: sqlite3.Connection, terminal_id: str, estado: str, codigo: int) -> None:
+    ejecucion = ejecucion_repository.por_notificar(connection, terminal_id)
+    # Si se ha cancelado con Ctrl+C, quien lo ha hecho ya lo sabe.
+    if ejecucion is None or estado == "cancelada":
+        return
+    mensaje = "Ha terminado bien" if estado == "correcta" else f"Ha fallado (código {codigo})"
+    notificacion_service.crear_de_ejecucion(connection, *ejecucion, mensaje)
+
+
 def terminar(connection: sqlite3.Connection, terminal_id: str) -> None:
-    """Apunta el resultado y cierra la terminal, salvo que haya fallado: así se puede leer el error."""
+    """Apunta el resultado, avisa si se pidió y cierra la terminal.
+
+    Si el comando ha fallado, la terminal se queda abierta para poder leer el error.
+    """
     codigo, salida = tmux_repository.resultado(terminal_id)
     estado = {0: "correcta", _CODIGO_CTRL_C: "cancelada"}.get(codigo, "error")
     ejecucion_repository.terminar(connection, terminal_id, estado, codigo, salida[-MAXIMO_SALIDA:])
+    # Antes de cerrar: al cerrarse su última sesión, tmux termina también este proceso.
+    _notificar(connection, terminal_id, estado, codigo)
     if estado != "error":
         tmux_repository.cerrar(terminal_id)
 

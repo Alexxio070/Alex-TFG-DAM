@@ -75,9 +75,13 @@ class Orden(BaseModel):
 
 
 class NuevaEjecucion(BaseModel):
-    """Cuerpo de `POST /acciones/{id}/ejecutar`. `ventana` abre también una ventana en el PC."""
+    """Cuerpo de `POST /acciones/{id}/ejecutar`. `ventana` abre también una ventana en el PC.
+
+    `notificar` guarda un aviso cuando el comando termine.
+    """
 
     ventana: bool = False
+    notificar: bool = False
 
 
 class Ejecucion(BaseModel):

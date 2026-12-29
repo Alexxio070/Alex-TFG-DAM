@@ -42,8 +42,8 @@ def _accion(client, comando: str) -> int:
     return client.post("/acciones", json=datos).json()["id"]
 
 
-def _ejecutar(client, comando: str) -> dict:
-    respuesta = client.post(f"/acciones/{_accion(client, comando)}/ejecutar", json={})
+def _ejecutar(client, comando: str, **datos) -> dict:
+    respuesta = client.post(f"/acciones/{_accion(client, comando)}/ejecutar", json=datos)
     assert respuesta.status_code == 201, respuesta.text
     return respuesta.json()
 
@@ -107,6 +107,42 @@ def test_ctrl_c_la_cancela_y_cierra_la_terminal(client):
 
     assert _resultado(client, lanzada["id"])["estado"] == "cancelada"
     _esperar(lambda: not terminal_service.existe(lanzada["terminal"]))
+
+
+def _avisos(client) -> list[tuple]:
+    avisos = client.get("/notificaciones").json()["notificaciones"]
+    return [(a["origen"], a["ejecucion_id"], a["titulo"], a["mensaje"]) for a in avisos]
+
+
+@pytest.mark.parametrize(
+    ("comando", "mensaje"), [("true", "Ha terminado bien"), ("exit 3", "Ha fallado (código 3)")]
+)
+def test_avisa_al_terminar_si_se_pide(client, comando, mensaje):
+    lanzada = _ejecutar(client, comando, notificar=True)
+
+    _esperar(lambda: _avisos(client))
+
+    assert _avisos(client) == [("accion", lanzada["id"], comando, mensaje)]
+
+
+def test_no_avisa_si_no_se_pide(client):
+    lanzada = _ejecutar(client, "true")
+    # La terminal se cierra después del momento en el que se guardaría el aviso.
+    _esperar(lambda: not terminal_service.existe(lanzada["terminal"]))
+
+    assert _avisos(client) == []
+
+
+def test_ctrl_c_no_avisa(client):
+    lanzada = _ejecutar(client, "echo listo; sleep 30", notificar=True)
+    panel = f"={lanzada['terminal']}:"
+    captura = tmux_repository.orden_tmux("capture-pane", "-p", "-t", panel)
+    _esperar(lambda: b"listo" in subprocess.check_output(captura))
+
+    subprocess.run(tmux_repository.orden_tmux("send-keys", "-t", panel, "C-c"), check=True)
+    _esperar(lambda: not terminal_service.existe(lanzada["terminal"]))
+
+    assert _avisos(client) == []
 
 
 def test_cerrar_la_terminal_a_mitad_la_deja_como_interrumpida(client, monkeypatch):

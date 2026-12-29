@@ -28,11 +28,14 @@ def _campos(row: tuple) -> dict:
     }
 
 
-def crear(connection: sqlite3.Connection, accion: Accion, terminal_id: str) -> int:
+def crear(
+    connection: sqlite3.Connection, accion: Accion, terminal_id: str, notificar: bool = False
+) -> int:
     """Apunta una ejecución en curso y devuelve su id."""
     cursor = connection.execute(
-        "INSERT INTO ejecucion (accion_id, terminal_id, comando, inicio) VALUES (?, ?, ?, ?)",
-        (accion.id, terminal_id, accion.comando, datetime.now(UTC).isoformat()),
+        "INSERT INTO ejecucion (accion_id, terminal_id, comando, inicio, notificar) "
+        "VALUES (?, ?, ?, ?, ?)",
+        (accion.id, terminal_id, accion.comando, datetime.now(UTC).isoformat(), notificar),
     )
     connection.commit()
     return cursor.lastrowid
@@ -48,6 +51,14 @@ def terminar(
         (datetime.now(UTC).isoformat(), estado, codigo_salida, salida, terminal_id),
     )
     connection.commit()
+
+
+def por_notificar(connection: sqlite3.Connection, terminal_id: str) -> tuple[int, str] | None:
+    """Devuelve el id de la ejecución y el nombre de su acción, si se pidió avisar al terminar."""
+    return connection.execute(
+        f"SELECT e.id, a.nombre FROM {_TABLAS} WHERE e.terminal_id = ? AND e.notificar",
+        (terminal_id,),
+    ).fetchone()
 
 
 def terminales_en_curso(connection: sqlite3.Connection, hasta: str) -> list[str]:

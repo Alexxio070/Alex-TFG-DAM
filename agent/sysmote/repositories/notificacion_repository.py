@@ -44,12 +44,21 @@ def crear(
     titulo: str,
     mensaje: str,
     regla_id: int | None = None,
+    ejecucion_id: int | None = None,
 ) -> None:
     """Guarda un aviso sin leer."""
     connection.execute(
-        "INSERT INTO notificacion (usuario_id, origen, regla_id, titulo, mensaje, fecha) "
-        "VALUES (?, ?, ?, ?, ?, ?)",
-        (usuario_id, origen, regla_id, titulo, mensaje, datetime.now(UTC).isoformat()),
+        "INSERT INTO notificacion (usuario_id, origen, regla_id, ejecucion_id, titulo, mensaje, fecha) "
+        "VALUES (?, ?, ?, ?, ?, ?, ?)",
+        (
+            usuario_id,
+            origen,
+            regla_id,
+            ejecucion_id,
+            titulo,
+            mensaje,
+            datetime.now(UTC).isoformat(),
+        ),
     )
     connection.commit()
 

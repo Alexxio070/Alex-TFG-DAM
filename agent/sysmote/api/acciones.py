@@ -101,7 +101,7 @@ def post_ejecutar(
     accion_id: int, datos: NuevaEjecucion, connection: sqlite3.Connection = Depends(get_connection)
 ) -> dict:
     """Abre una terminal con el comando de la acción."""
-    return ejecucion_service.ejecutar(connection, accion_id, datos.ventana)
+    return ejecucion_service.ejecutar(connection, accion_id, datos)
 
 
 @router.get("/ejecuciones")

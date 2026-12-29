@@ -17,6 +17,22 @@ MIGRACIONES: tuple[tuple[str, ...], ...] = (
         "ALTER TABLE sesion ADD COLUMN caduca_en TEXT NOT NULL DEFAULT ''",
         "UPDATE sesion SET caduca_en = strftime('%Y-%m-%dT%H:%M:%f', creado_en, '+7 days') || '+00:00'",
     ),
+    # Migración 2 (esquema 3): se guarda si hay que avisar cuando termine una ejecución. La tabla se
+    # añadió sin cambiar de versión, así que una base del esquema 2 puede no tenerla todavía.
+    (
+        """CREATE TABLE IF NOT EXISTS ejecucion (
+            id INTEGER PRIMARY KEY,
+            accion_id INTEGER NOT NULL REFERENCES accion_rapida(id) ON DELETE CASCADE,
+            terminal_id TEXT NOT NULL UNIQUE,
+            comando TEXT NOT NULL,
+            inicio TEXT NOT NULL,
+            fin TEXT,
+            estado TEXT NOT NULL DEFAULT 'en_curso',
+            codigo_salida INTEGER,
+            salida TEXT
+        )""",
+        "ALTER TABLE ejecucion ADD COLUMN notificar INTEGER NOT NULL DEFAULT 0",
+    ),
 )
 
 
