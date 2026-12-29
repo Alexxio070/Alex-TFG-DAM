@@ -101,6 +101,7 @@ Este documento recoge, por orden cronológico, las cosas que **originalmente era
 | 24/12/2026 | Agente | Arreglos del agente en la cuadrícula, la configuración y el historial | Aplicado en código y en la documentación |
 | 24/12/2026 | Documentación | La documentación se pone al día tras la ronda 1 | Aplicado |
 | 29/12/2026 | Agente e interfaz | Cancelar un login no cierra la sesión abierta, y la app avisa sola si se cierra en el PC | Aplicado; comprobado en el emulador |
+| 29/12/2026 | Interfaz | El menú lateral indica si hay conexión de verdad | Aplicado; comprobado en el emulador |
 
 ---
 
@@ -949,3 +950,11 @@ Correcciones aplicadas tras revisar todos los documentos frente al código:
 - **Límite conocido:** si se cancela justo mientras el agente entrega el token, la sesión anterior ya se ha cerrado.
 - **Afecta a:** `01`, `doc/agente/`, `doc/ui/`, los README y esta entrada. Código: `agent/sysmote/` y `App-movil/lib/`.
 - **Estado:** aplicado. Comprobado con las pruebas automáticas y en el emulador.
+
+### 29/12/2026 — El menú lateral indica si hay conexión de verdad
+
+- **Qué era:** el pie del menú mostraba siempre «Conectado» con la sesión abierta, aunque el PC no respondiera.
+- **Qué es ahora:** muestra «Conectado» o «Desconectado» según la última comprobación de la sesión, que se hace cada 10 segundos y al volver a la app. Un error que envía el propio agente cuenta como conectado. Desaparece «Sin emparejar», porque sin sesión no se ve el menú.
+- **Por qué:** es la primera parte de la fase 6; aprovecha la comprobación de la sesión que ya existía, sin peticiones nuevas.
+- **Afecta a:** `01` §3, `04`, `doc/ui/interfaz-app.md`, `doc/ui/tests.md` y esta entrada. Código: `App-movil/lib/features/auth/` y `App-movil/lib/features/shell/`.
+- **Estado:** aplicado. Comprobado con las pruebas automáticas y en el emulador, por red local.
