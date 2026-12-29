@@ -49,7 +49,6 @@ Cada bloque sigue el mismo esquema:
 | Guardar token y huella de forma segura | `flutter_secure_storage` | Usa el Keystore de Android |
 | Descubrir el PC en la red local | `bonsoir` | Cliente mDNS/DNS-SD |
 | Escanear QR | `mobile_scanner` | Registro y emparejamiento con el QR de la TUI |
-| Notificaciones locales | `flutter_local_notifications` | Mostrar avisos del PC |
 | Gestión de estado (ViewModels del patrón MVVM) | `provider` | Sencillo para empezar; Riverpod como alternativa si crece |
 
 *Las versiones de los paquetes que aún no se usan se verifican al empezar su fase.*
@@ -170,13 +169,14 @@ Cada bloque sigue el mismo esquema:
 ### 4.1 Mantener la conexión en segundo plano
 - **Necesidad:** recibir notificaciones del PC y mantener el túnel aunque la app esté minimizada.
 - **Tipo de tecnología:** servicio en primer plano de Android (*foreground service*) + notificaciones locales.
-- **Elección:** **servicio en primer plano** (el mismo que mantiene el túnel iroh) y `flutter_local_notifications`. La implementación concreta (servicio en Kotlin o paquete de Flutter para servicios en primer plano) se decide en la fase 6.
-  - **Requisitos de Android** (*pendiente de revisión:* se confirman en la fase 6):
-    - pedir el permiso `POST_NOTIFICATIONS` en tiempo de ejecución (Android 13+);
-    - declarar el tipo del servicio, obligatorio con `targetSdk` 34 o superior;
-    - no usar `dataSync`, que con `targetSdk` 35 o superior se detiene tras 6 horas cada 24;
-    - candidato: `connectedDevice`, que exige declarar el permiso `FOREGROUND_SERVICE_CONNECTED_DEVICE` y, para una conexión por red, uno de `CHANGE_NETWORK_STATE`, `CHANGE_WIFI_STATE` o `CHANGE_WIFI_MULTICAST_STATE` (las demás condiciones son de NFC, infrarrojos, Bluetooth, UWB o USB).
-- **Alternativas descartadas:** *Firebase Cloud Messaging:* requiere cuenta de Firebase y un servidor intermediario que envíe los avisos.
+- **Elección:** un **servicio en primer plano** propio, en Kotlin, que también muestra las notificaciones (30/12/2026).
+  - **Tipo:** `connectedDevice`, que no tiene límite de horas. Exige los permisos `FOREGROUND_SERVICE_CONNECTED_DEVICE` y, para una conexión por red, `CHANGE_NETWORK_STATE`.
+  - **Permisos que concede el usuario:** mostrar notificaciones (Android 13+) y quitar la optimización de batería.
+  - Cómo funciona, límites de Android y de los fabricantes (Xiaomi y otros) y pruebas: [`doc/ui/segundo-plano.md`](../ui/segundo-plano.md).
+- **Alternativas descartadas:**
+  - *Firebase Cloud Messaging:* requiere cuenta de Firebase y un servidor intermediario que envíe los avisos.
+  - *`flutter_local_notifications` 23.2.0:* pide `compileSdk` 37 y AGP 9.1.1, y el proyecto usa 36 y 9.1.0.
+  - *Tipo `dataSync`:* con `targetSdk` 35 o superior se detiene tras 6 horas cada 24.
 
 ### 4.2 Usar iroh desde Flutter
 - **Necesidad:** llamar a la librería iroh desde la app. iroh no tiene binding oficial para Flutter.

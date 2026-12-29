@@ -160,7 +160,8 @@ Lista de grupos (`SettingsGroup`, radio 20, cabecera 13 sp `muted`), cada fila c
 | Métricas | Límite (si la alerta está activa) | Stepper 60–95 °C, pasos de 5 |
 | Terminal | Tamaño de fuente | Stepper 10–22, con vista previa (misma fuente que la terminal real) |
 | Terminal | Ventana en el PC | Interruptor, desactivado por defecto: cada terminal nueva abre también una ventana en el escritorio |
-| Macros | Notificar al terminar | Interruptor, desactivado por defecto. Se guarda, pero la app aún no envía notificaciones (fase 6) |
+| Avisos | Recibir avisos | Interruptor, desactivado por defecto: mantiene la conexión con el PC en segundo plano ([`segundo-plano.md`](segundo-plano.md)). Al activarlo pide los permisos; sin el de notificaciones no se activa y lo explica |
+| Macros | Notificar al terminar | Interruptor, desactivado por defecto. Se guarda, pero la app aún no lo envía al ejecutar (fase 6) |
 | Apariencia | Tema | Segmentado Claro / Oscuro |
 | Apariencia | Color de acento | Botón que abre una hoja inferior con los 6 colores |
 | Dispositivo | Modo de conexión | Segmentado Local / iroh (`ConnectionFields`) |

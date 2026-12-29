@@ -22,7 +22,7 @@ Abreviaturas: `01` [memoria técnica](01-memoria-tecnica.md), `02` [necesidades 
 | ↳ Imágenes en las notas | Idea futura (aún pensándolo) | `06` §2 · `07` §3.8 |
 | **Notificaciones y reglas de alerta** | En el proyecto | `01` §3 Módulo G · `02` §4.1 · `03` §2 · `04` fase 6 · `07` §3.4 · [ESTRUCTURA agente](../agente/estructura.md) · `06` §7 (alertas más completas) |
 | ↳ `sysmote notify` | En el proyecto | `01` §3 Módulo G, §8.1 · `02` §2.6 · [notificaciones del agente](../agente/notificaciones.md) |
-| ↳ Servicio en primer plano de Android | En el proyecto (tipo por decidir) | `01` §3 Módulo G · `02` §4.1 · `04` fase 6 · `07` §3.8 |
+| ↳ Servicio en primer plano de Android | En el proyecto | `01` §3 Módulo G · `02` §4.1 · `04` fase 6 · `07` §3.4 · [segundo plano](../ui/segundo-plano.md) |
 | **Descubrimiento en red local** (mDNS) | En el proyecto | `01` §3 Módulo H, §10 · `02` §3.2 · `04` fase 8 y recortes |
 | **Acceso remoto P2P** (iroh) | En el proyecto | `01` §4.4, §10 · `02` §3.3, §4.2 · `03` §2 «Cómo se conectan» · `04` fase 2 · `07` §3.1 · `06` §6 (relé propio) · [doc/iroh/](../iroh/README.md) |
 | **Emparejamiento y registro por QR** | En el proyecto | `01` §5.1 · `03` §2 «Primera configuración» · `04` fases 3 y 8 · [tui](../agente/tui.md) «Emparejar el móvil» · `07` §3.2 |

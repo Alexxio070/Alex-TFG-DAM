@@ -226,7 +226,7 @@ Requiere las gráficas (fase 1), el login (fase 3) y la terminal por iroh (fase 
 - App: servicio en primer plano (mantiene el túnel iroh y la conexión de eventos) y notificaciones locales. *Cubre el elemento diferenciador "notificaciones / servicios en segundo plano".*
 - Activar la opción de Ajustes «Enviar notificación cuando un comando termine» (se guarda desde la fase 5), que avisa al terminar una acción rápida.
 
-Detalle técnico: `01` §3 (Módulo G) y `02` §4.1 (tipo del servicio en primer plano, decisión abierta en `07` §3.8).
+Detalle técnico: `01` §3 (Módulo G) y `02` §4.1 (servicio en primer plano) y `doc/ui/segundo-plano.md`.
 
 **Terminada cuando:** con el móvil bloqueado y fuera de casa recibes un aviso al terminar un comando en el PC y cuando salta una regla de alerta.
 

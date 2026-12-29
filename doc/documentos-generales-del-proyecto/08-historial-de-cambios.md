@@ -105,6 +105,7 @@ Este documento recoge, por orden cronológico, las cosas que **originalmente era
 | 29/12/2026 | Agente | Historial de notificaciones y `sysmote notify` | Aplicado |
 | 29/12/2026 | Agente | Reglas de alerta | Aplicado |
 | 30/12/2026 | Agente | Envío de avisos al móvil y aviso al terminar una acción | Aplicado |
+| 30/12/2026 | App | Recepción de avisos en segundo plano | Aplicado |
 
 ---
 
@@ -990,3 +991,12 @@ Correcciones aplicadas tras revisar todos los documentos frente al código:
 - **Límite conocido:** falta la parte de la app: aún no se conecta a `/ws/events` ni envía `notificar`.
 - **Afecta a:** `01` §3 y §6.2, `doc/agente/`, `doc/terminal/05-acciones-rapidas.md` y esta entrada. Código: `agent/sysmote/`.
 - **Estado:** aplicado. Comprobado con las pruebas automáticas y con un agente aislado en marcha.
+
+### 30/12/2026 — La app recibe los avisos en segundo plano
+
+- **Qué era:** la app no se conectaba a `/ws/events`. El tipo del servicio de Android estaba por decidir y se preveía `flutter_local_notifications`.
+- **Qué es ahora:** Ajustes tiene «Recibir avisos», apagado por defecto. Un servicio en primer plano mantiene la conexión y muestra cada aviso, aunque se quite la app de recientes.
+- **Decisiones:** tipo `connectedDevice`, sin límite de horas; servicio y notificaciones en Kotlin, sin paquetes nuevos de Flutter; la pantalla y el servicio comparten el motor de Flutter, para tener una sola conexión iroh; hasta 5 avisos pendientes uno a uno y, con más, un resumen.
+- **Límite conocido:** algunos fabricantes, como Xiaomi, pueden cerrar la app igualmente. Está documentado en `doc/ui/segundo-plano.md`; la revisión periódica y la ayuda por marca quedan para la siguiente parte.
+- **Afecta a:** `01` §3 y §4, `02` §1 y §4.1, `04`, `05`, `07` §3.4 y §3.8, `09`, `doc/ui/` (con `segundo-plano.md`, nuevo), `doc/agente/notificaciones.md` y esta entrada. Código: `App-movil/`.
+- **Estado:** aplicado. Comprobado con las pruebas automáticas y en el emulador, por red local y por iroh. Falta probarlo en un móvil Xiaomi.
