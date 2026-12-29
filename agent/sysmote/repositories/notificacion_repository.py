@@ -86,6 +86,24 @@ def listar(connection: sqlite3.Connection, filtro: FiltroNotificaciones) -> list
     return [_to_notificacion(row) for row in rows]
 
 
+def ultimo_id(connection: sqlite3.Connection) -> int:
+    """Devuelve el id del último aviso creado, aunque ya se haya borrado, o 0 si no ha habido ninguno."""
+    row = connection.execute(
+        "SELECT seq FROM sqlite_sequence WHERE name = 'notificacion'"
+    ).fetchone()
+    return row[0] if row else 0
+
+
+def sin_leer_entre(connection: sqlite3.Connection, desde: int, hasta: int) -> list[Notificacion]:
+    """Devuelve los últimos avisos sin leer posteriores a `desde` y hasta `hasta`, por orden de llegada."""
+    rows = connection.execute(
+        f"SELECT {_COLUMNS} FROM notificacion WHERE id > ? AND id <= ? AND leida = 0 "
+        "ORDER BY id DESC LIMIT ?",
+        (desde, hasta, MAXIMO_LISTADO),
+    ).fetchall()
+    return [_to_notificacion(row) for row in reversed(rows)]
+
+
 def obtener(connection: sqlite3.Connection, notificacion_id: int) -> Notificacion | None:
     """Busca un aviso por su id."""
     row = connection.execute(

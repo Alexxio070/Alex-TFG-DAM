@@ -10,6 +10,7 @@ from sysmote.api.acciones import router as acciones_router
 from sysmote.api.auth import protegido, publico
 from sysmote.api.deps import requiere_sesion
 from sysmote.api.errors import registrar_manejadores
+from sysmote.api.eventos import router as eventos_router
 from sysmote.api.metrics import router as metrics_router
 from sysmote.api.notificaciones import router as notificaciones_router
 from sysmote.api.reglas import router as reglas_router
@@ -25,3 +26,4 @@ app.include_router(terminal_router, dependencies=[Depends(requiere_sesion)])
 app.include_router(acciones_router, dependencies=[Depends(requiere_sesion)])
 app.include_router(notificaciones_router, dependencies=[Depends(requiere_sesion)])
 app.include_router(reglas_router, dependencies=[Depends(requiere_sesion)])
+app.include_router(eventos_router, dependencies=[Depends(requiere_sesion)])

@@ -2,7 +2,7 @@
 
 import sqlite3
 
-from sysmote.models.notificacion import FiltroNotificaciones, Notificacion
+from sysmote.models.notificacion import FiltroNotificaciones, Notificacion, Novedades
 from sysmote.models.regla import Regla
 from sysmote.repositories import notificacion_repository, usuario_repository
 from sysmote.services.notificacion_error import NotificacionError
@@ -40,6 +40,24 @@ def crear_de_ejecucion(
     notificacion_repository.crear(
         connection, cuenta.id, "accion", accion, mensaje, ejecucion_id=ejecucion_id
     )
+
+
+def novedades(connection: sqlite3.Connection, desde: int) -> Novedades:
+    """Devuelve los avisos sin leer posteriores al `desde`."""
+    ultimo = notificacion_repository.ultimo_id(connection)
+    return Novedades(
+        ultimo=ultimo,
+        notificaciones=notificacion_repository.sin_leer_entre(connection, desde, ultimo),
+    )
+
+
+def pendientes(connection: sqlite3.Connection, desde: int | None) -> Novedades:
+    """Devuelve lo que se perdió un móvil cuyo último aviso es `desde`; nada si es la primera vez."""
+    ultimo = notificacion_repository.ultimo_id(connection)
+    if desde is None:
+        return Novedades(ultimo=ultimo, notificaciones=[])
+    # Un id que este agente aún no ha usado viene de otra base de datos: todo es nuevo.
+    return novedades(connection, desde if desde <= ultimo else 0)
 
 
 def listar(connection: sqlite3.Connection, filtro: FiltroNotificaciones) -> list[Notificacion]:
