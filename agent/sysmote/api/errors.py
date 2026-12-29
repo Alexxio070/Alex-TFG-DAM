@@ -12,6 +12,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from sysmote.repositories.terminal_error import TerminalError
 from sysmote.services.accion_error import AccionError
 from sysmote.services.auth_error import AuthError
+from sysmote.services.notificacion_error import NotificacionError
 
 _ESTADO_DE_AUTH = {
     "no_autenticado": 401,
@@ -39,6 +40,7 @@ _ESTADO_DE_ACCION = {
     "cuadricula_llena": 409,
     "cuadricula_cambiada": 409,
 }
+_ESTADO_DE_NOTIFICACION = {"notificacion_desconocida": 404}
 _CODIGO_DE_HTTP = {404: "no_encontrado", 405: "metodo_no_permitido"}
 
 
@@ -63,6 +65,10 @@ def registrar_manejadores(app: FastAPI) -> None:
     @app.exception_handler(AccionError)
     async def _accion(request: Request, exc: AccionError) -> JSONResponse:
         return _respuesta(_ESTADO_DE_ACCION[exc.codigo], exc.codigo, exc.mensaje)
+
+    @app.exception_handler(NotificacionError)
+    async def _notificacion(request: Request, exc: NotificacionError) -> JSONResponse:
+        return _respuesta(_ESTADO_DE_NOTIFICACION[exc.codigo], exc.codigo, exc.mensaje)
 
     @app.exception_handler(RequestValidationError)
     async def _validacion(request: Request, exc: RequestValidationError) -> JSONResponse:

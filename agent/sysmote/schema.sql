@@ -103,3 +103,32 @@ CREATE TABLE IF NOT EXISTS ejecucion (
 );
 
 CREATE INDEX IF NOT EXISTS ejecucion_accion ON ejecucion (accion_id);
+
+-- `particion` es el punto de montaje que vigila una regla de disco; en las demás es nulo.
+CREATE TABLE IF NOT EXISTS regla_alerta (
+    id INTEGER PRIMARY KEY,
+    usuario_id INTEGER NOT NULL REFERENCES usuario(id),
+    nombre TEXT NOT NULL,
+    metrica TEXT NOT NULL,
+    particion TEXT,
+    operador TEXT NOT NULL,
+    umbral REAL NOT NULL,
+    duracion_seg INTEGER NOT NULL,
+    cooldown_seg INTEGER NOT NULL,
+    activa INTEGER NOT NULL DEFAULT 1,
+    creado_en TEXT NOT NULL
+);
+
+-- AUTOINCREMENT: un id no se repite aunque se vacíe el historial, porque el móvil pide los avisos
+-- posteriores al último que recibió. Un aviso se conserva aunque se borre lo que lo causó.
+CREATE TABLE IF NOT EXISTS notificacion (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    usuario_id INTEGER NOT NULL REFERENCES usuario(id),
+    origen TEXT NOT NULL,
+    regla_id INTEGER REFERENCES regla_alerta(id) ON DELETE SET NULL,
+    ejecucion_id INTEGER REFERENCES ejecucion(id) ON DELETE SET NULL,
+    titulo TEXT NOT NULL,
+    mensaje TEXT NOT NULL,
+    fecha TEXT NOT NULL,
+    leida INTEGER NOT NULL DEFAULT 0
+);
