@@ -53,6 +53,15 @@ def get_solicitud(
     return auth_service.consultar_solicitud(connection, solicitud_id)
 
 
+@publico.delete("/login/solicitud/{solicitud_id}", status_code=204)
+def delete_solicitud(
+    solicitud_id: str, connection: sqlite3.Connection = Depends(get_connection)
+) -> Response:
+    """Retira una solicitud de login que la app ha dejado de esperar."""
+    auth_service.cancelar_solicitud(connection, solicitud_id)
+    return Response(status_code=204)
+
+
 @protegido.post("/logout", status_code=204)
 def post_logout(
     sesion: Sesion = Depends(requiere_sesion),

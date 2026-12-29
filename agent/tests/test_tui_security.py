@@ -231,7 +231,7 @@ async def test_la_solicitud_avisa_este_donde_este(connection, tecla):
 
 
 @pytest.mark.usefixtures("sondeo_rapido")
-async def test_aprobar_la_solicitud_cierra_la_sesion_anterior(connection):
+async def test_aprobar_la_solicitud_cierra_la_sesion_anterior_al_entrar_la_nueva(connection):
     token, solicitud = _con_solicitud_pendiente(connection)
     app = SysmoteApp(connection=connection)
     async with app.run_test(size=SIZE) as pilot:
@@ -240,9 +240,10 @@ async def test_aprobar_la_solicitud_cierra_la_sesion_anterior(connection):
         await pilot.pause(0.2)
 
         assert _pantalla(app) == "MainScreen"
+    assert auth_service.autenticar(connection, token).dispositivo == "Pixel 8"
+    assert auth_service.consultar_solicitud(connection, solicitud)["estado"] == "aprobada"
     with pytest.raises(auth_service.AuthError):
         auth_service.autenticar(connection, token)
-    assert auth_service.consultar_solicitud(connection, solicitud)["estado"] == "aprobada"
 
 
 @pytest.mark.usefixtures("sondeo_rapido")
@@ -269,6 +270,21 @@ async def test_si_la_solicitud_caduca_el_aviso_se_quita(connection):
 
         connection.execute("UPDATE solicitud_login SET caduca_en = '2000-01-01T00:00:00+00:00'")
         connection.commit()
+        await pilot.pause(0.3)
+
+        assert _pantalla(app) == "MainScreen"
+    assert auth_service.autenticar(connection, token).dispositivo == "Pixel 8"
+
+
+@pytest.mark.usefixtures("sondeo_rapido")
+async def test_si_la_app_cancela_la_solicitud_el_aviso_se_quita(connection):
+    token, solicitud = _con_solicitud_pendiente(connection)
+    app = SysmoteApp(connection=connection)
+    async with app.run_test(size=SIZE) as pilot:
+        await pilot.pause(0.2)
+        assert _pantalla(app) == "LoginRequestScreen"
+
+        auth_service.cancelar_solicitud(connection, solicitud)
         await pilot.pause(0.3)
 
         assert _pantalla(app) == "MainScreen"
