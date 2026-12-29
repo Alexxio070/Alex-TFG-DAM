@@ -88,6 +88,9 @@ class _Down implements AuthRepository {
       _inner.checkLoginRequest(solicitudId);
 
   @override
+  Future<void> cancelLoginRequest(String solicitudId) => _inner.cancelLoginRequest(solicitudId);
+
+  @override
   Future<SessionInfo> session() => _inner.session();
 
   @override

@@ -161,6 +161,15 @@ void main() {
     expect(lastRequest.url.path, '/login/solicitud/abc123');
   });
 
+  test('cancelLoginRequest() borra la solicitud', () async {
+    final repo = repoWith((_) => http.Response('', 204));
+
+    await repo.cancelLoginRequest('abc123');
+
+    expect(lastRequest.method, 'DELETE');
+    expect(lastRequest.url.path, '/login/solicitud/abc123');
+  });
+
   test('session() manda el token guardado como Bearer', () async {
     await storage.write('t0k3n');
     final repo = repoWith(

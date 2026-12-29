@@ -420,7 +420,7 @@ void main() {
     expect(vm.error, isNotNull);
   });
 
-  test('cancelPending() deja de esperar y vuelve al login', () async {
+  test('cancelPending() deja de esperar, avisa al agente y vuelve al login', () async {
     final repo = FakeAuthRepository()..sesionActivaEnDispositivo = 'iPhone 15';
     final vm = await enLogin(repo, InMemoryTokenStorage());
     await vm.submit(usuario: 'alex', contrasena: 'contraseña-valida', dispositivo: 'Pixel 8');
@@ -428,6 +428,18 @@ void main() {
     vm.cancelPending();
 
     expect(vm.stage, AuthStage.needsLogin);
+    expect(repo.canceladas, ['solicitud-fake']);
+  });
+
+  test('volver a la bienvenida mientras espera también cancela la solicitud', () async {
+    final repo = FakeAuthRepository()..sesionActivaEnDispositivo = 'iPhone 15';
+    final vm = await enLogin(repo, InMemoryTokenStorage());
+    await vm.submit(usuario: 'alex', contrasena: 'contraseña-valida', dispositivo: 'Pixel 8');
+
+    vm.backToWelcome();
+
+    expect(vm.stage, AuthStage.welcome);
+    expect(repo.canceladas, ['solicitud-fake']);
   });
 
   test('una aprobación que tarda en llegar entra con sesión', () async {
@@ -542,6 +554,22 @@ void main() {
     expect(vm.stage, AuthStage.welcome);
     expect(vm.paired, isFalse);
     expect(vm.hasSessionNotice, isFalse);
+  });
+
+  test('checkSession() vuelve a la bienvenida con aviso si se cerró en el PC', () async {
+    final repo = FakeAuthRepository();
+    final storage = InMemoryTokenStorage();
+    final vm = await conSesion(repo, storage);
+    await vm.checkSession();
+    expect(vm.stage, AuthStage.loggedIn);
+
+    repo.closeSession();
+    await vm.checkSession();
+    await Future<void>.delayed(Duration.zero);
+
+    expect(vm.stage, AuthStage.welcome);
+    expect(vm.takeSessionNotice(), kSessionInvalidPopup);
+    expect(await storage.read(), isNull);
   });
 
   test('handleSessionError ignora los errores que no son de sesión', () async {
@@ -676,6 +704,23 @@ void main() {
 
       expect(vm.stage, AuthStage.pendingConfirmation);
       vm.cancelPending();
+      await Future<void>.delayed(Duration.zero);
+
+      expect(vm.stage, AuthStage.needsLogin);
+    });
+
+    test('checkSession() sin conexión no cierra la sesión', () async {
+      final repo = _Unreachable(inner: FakeAuthRepository.loggedIn())..available = true;
+      final storage = InMemoryTokenStorage();
+      await storage.write('token-fake');
+      final vm = await arrancar(repo, storage);
+      expect(vm.stage, AuthStage.loggedIn);
+
+      repo.available = false;
+      await vm.checkSession();
+
+      expect(vm.stage, AuthStage.loggedIn);
+      expect(vm.hasSessionNotice, isFalse);
     });
   });
 }
@@ -728,6 +773,10 @@ class _Unreachable implements AuthRepository {
   @override
   Future<LoginRequestStatus> checkLoginRequest(String solicitudId) async =>
       _guard(() => _inner.checkLoginRequest(solicitudId));
+
+  @override
+  Future<void> cancelLoginRequest(String solicitudId) async =>
+      _guard(() => _inner.cancelLoginRequest(solicitudId));
 
   @override
   Future<SessionInfo> session() async => _guard(_inner.session);
