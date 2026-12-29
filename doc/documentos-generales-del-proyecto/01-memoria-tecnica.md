@@ -231,7 +231,7 @@ La TUI no crea la cuenta: solo abre el modo registro. La cuenta la crea la app c
 ### 5.2 Autenticación
 - Login con usuario y contraseña; el agente devuelve un **token de sesión** aleatorio que se guarda con hash en SQLite.
 - El token se guarda en el móvil en almacenamiento cifrado (Android Keystore) y en memoria para las peticiones. Sin sesión, la app solo muestra el login. Si el agente no responde, un token guardado no se borra (puede ser solo un fallo de red); sí se borra con un `401`.
-- **Una sola sesión activa:** si ya hay una, un nuevo login no la sobrescribe hasta que el usuario lo confirme en la TUI del PC (diálogo «Hay una sesión activa en…, ¿quieres cerrarla e iniciar una nueva?»).
+- **Una sola sesión activa:** si ya hay una, un nuevo login no la sobrescribe hasta que el usuario lo confirme en la TUI del PC (diálogo «Hay una sesión activa en…, ¿quieres cerrarla e iniciar una nueva?»). La anterior se cierra cuando la nueva entra: si se cancela en el móvil, se mantiene.
 - **Revocación:** «Cerrar sesión» en la TUI (tecla `x`) invalida la sesión y cierra las terminales; cambiar la contraseña desde la TUI también.
 - **Límite de intentos:** se permiten 5 intentos fallidos seguidos y el 6.º queda bloqueado (`429`) durante 10 minutos por defecto, configurable (`doc/agente/contrato-api-fase3.md` §5).
 - **Mínimo privilegio:** el agente se ejecuta como servicio de usuario, nunca como root ni con `sudo`.

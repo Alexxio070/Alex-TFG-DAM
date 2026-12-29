@@ -10,7 +10,7 @@
 **Manage your Linux PC from your phone, wherever you are, without opening router ports or setting up a VPN.**
 
 > [!WARNING]
-> **Work in progress: reviewed by the author with AI assistance, without an external audit, and only tested on one physical phone (Xiaomi Redmi 13C, Android 15).** There is now a login (Argon2 passwords and token sessions) and connections are encrypted: HTTPS with the certificate fingerprint pinned on the local network, and iroh's own encryption from outside. It is still a beta: use it for testing only. The agent listens on the whole local network (`0.0.0.0:8443`); without a session only `/estado`, registration, login and the check of a pending login request respond.
+> **Work in progress: reviewed by the author with AI assistance, without an external audit, and only tested on one physical phone (Xiaomi Redmi 13C, Android 15).** There is now a login (Argon2 passwords and token sessions) and connections are encrypted: HTTPS with the certificate fingerprint pinned on the local network, and iroh's own encryption from outside. It is still a beta: use it for testing only. The agent listens on the whole local network (`0.0.0.0:8443`); without a session only `/estado`, registration, login and checking or cancelling a pending login request respond.
 
 Sysmote has two parts that are developed together:
 

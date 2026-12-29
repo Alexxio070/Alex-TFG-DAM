@@ -100,6 +100,7 @@ Este documento recoge, por orden cronológico, las cosas que **originalmente era
 | 24/12/2026 | Interfaz | Arreglos de la app en el login, los diálogos y la pérdida de sesión | Aplicado en código; sin probar en el móvil |
 | 24/12/2026 | Agente | Arreglos del agente en la cuadrícula, la configuración y el historial | Aplicado en código y en la documentación |
 | 24/12/2026 | Documentación | La documentación se pone al día tras la ronda 1 | Aplicado |
+| 29/12/2026 | Agente e interfaz | Cancelar un login no cierra la sesión abierta, y la app avisa sola si se cierra en el PC | Aplicado; comprobado en el emulador |
 
 ---
 
@@ -939,3 +940,12 @@ Correcciones aplicadas tras revisar todos los documentos frente al código:
 - **Por qué:** lo encontró la auditoría de la ronda 1.
 - **Afecta a:** `01` a `07`, `doc/agente/`, `doc/iroh/README.md`, `doc/terminal/01-que-es-y-como-funciona.md`, `doc/ui/`, los dos README, `doc/img/` y esta entrada. No cambia el código.
 - **Estado:** aplicado.
+
+### 29/12/2026 — Cancelar un login no cierra la sesión abierta, y la app avisa sola si se cierra en el PC
+
+- **Qué era:** al aceptar en la TUI que entrara otro móvil, la sesión abierta se cerraba en ese momento. Si el otro móvil había cancelado, se había cerrado o no tenía red, no entraba nadie y se perdía la sesión. Además, la pregunta seguía en la TUI tras cancelar. Y si la sesión se cerraba desde el PC, la app no lo notaba hasta su siguiente petición.
+- **Qué es ahora:** la sesión abierta se cierra cuando el otro móvil recoge su token. Cancelar o volver atrás retira la pregunta con `DELETE /login/solicitud/{id}`. Una solicitud aprobada que nadie recoge caduca también a los 5 minutos. La app comprueba la sesión cada 10 segundos mientras está abierta y al volver a ella.
+- **Por qué:** se vio al probar la versión 0.2 en el emulador.
+- **Límite conocido:** si se cancela justo mientras el agente entrega el token, la sesión anterior ya se ha cerrado.
+- **Afecta a:** `01`, `doc/agente/`, `doc/ui/`, los README y esta entrada. Código: `agent/sysmote/` y `App-movil/lib/`.
+- **Estado:** aplicado. Comprobado con las pruebas automáticas y en el emulador.

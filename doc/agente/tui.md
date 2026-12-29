@@ -70,8 +70,9 @@ y las terminales, y levanta el bloqueo por intentos fallidos.
 ### Otro móvil quiere entrar
 Si se inicia sesión en otro móvil mientras hay una abierta, la TUI pregunta si cerrarla y dejarlo
 pasar. **Aparece en cualquier pantalla.** Como sale sin haber pulsado nada, no tiene atajos de letra y
-el foco empieza en «No»: una tecla suelta no puede dejar entrar a nadie. Si la solicitud caduca, se
-quita sola. Contrato: `contrato-api-fase3.md`.
+el foco empieza en «No»: una tecla suelta no puede dejar entrar a nadie. Si la solicitud caduca o
+se cancela en el móvil, se quita sola. La sesión abierta no se cierra al aceptar, sino cuando el otro
+móvil entra. Contrato: `contrato-api-fase3.md`.
 
 ### Servicio
 - Situación del servicio, si arranca solo, si el agente responde y qué dependencias faltan (`tmux` o
