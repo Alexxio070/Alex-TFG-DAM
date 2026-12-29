@@ -62,6 +62,9 @@ class FakeAuthRepository implements AuthRepository {
   /// Si es true, session() responde como un token que ha pasado sus 7 días.
   bool tokenCaducado = false;
 
+  /// Si es true, session() falla como si el PC no respondiera.
+  bool sinConexion = false;
+
   int logoutCalls = 0;
   int sessionCalls = 0;
   final canceladas = <String>[];
@@ -174,6 +177,9 @@ class FakeAuthRepository implements AuthRepository {
   @override
   Future<SessionInfo> session() async {
     sessionCalls++;
+    if (sinConexion) {
+      throw AgentUnavailableException('sin agente', cause: AgentUnavailableCause.timeout);
+    }
     final token = _token;
     if (tokenCaducado) throw SessionExpiredException();
     if (token == null) throw NotAuthenticatedException();

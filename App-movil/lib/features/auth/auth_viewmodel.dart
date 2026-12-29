@@ -65,6 +65,7 @@ class AuthViewModel extends ChangeNotifier {
   String? _pendingSolicitudId;
   bool _polling = false;
   bool _checkingSession = false;
+  bool _connected = false;
   String? _pendingSesionActivaEn;
   int _pendingSecondsLeft = 0;
   int _blockedSecondsLeft = 0;
@@ -76,6 +77,9 @@ class AuthViewModel extends ChangeNotifier {
   bool get sesionActivaAviso => _sesionActivaAviso;
   bool get paired => isPaired?.call() ?? false;
   bool get checking => _checking;
+
+  /// Si el agente respondió la última vez que se comprobó la sesión.
+  bool get connected => _connected;
 
   /// Devuelve el popup pendiente de que la sesión haya caducado o ya no sea válida, una sola vez;
   /// `null` si no hay ninguno.
@@ -202,6 +206,7 @@ class AuthViewModel extends ChangeNotifier {
     _unreachableCause = null;
     await _markPaired();
     _token = token;
+    _connected = true;
     _stage = AuthStage.loggedIn;
     notifyListeners();
     return true;
@@ -300,6 +305,7 @@ class AuthViewModel extends ChangeNotifier {
   Future<void> _enterSession(String token) async {
     await _tokenStorage.write(token);
     _token = token;
+    _connected = true;
     _stage = AuthStage.loggedIn;
     notifyListeners();
   }
@@ -419,18 +425,27 @@ class AuthViewModel extends ChangeNotifier {
   }
 
   /// Comprueba con el agente que la sesión sigue abierta; si se ha cerrado, vuelve a la bienvenida
-  /// con su popup. Sin conexión no hace nada.
+  /// con su popup. Sin conexión solo cambia [connected].
   Future<void> checkSession() async {
     if (_stage != AuthStage.loggedIn || _checkingSession) return;
     final token = _token;
     _checkingSession = true;
     try {
       await _repository.session();
+      if (token == _token) _setConnected(true);
     } on Exception catch (e) {
-      if (token == _token) handleSessionError(e);
+      if (token == _token && !handleSessionError(e)) {
+        _setConnected(e is! AgentUnavailableException);
+      }
     } finally {
       _checkingSession = false;
     }
+  }
+
+  void _setConnected(bool value) {
+    if (value == _connected) return;
+    _connected = value;
+    notifyListeners();
   }
 
   /// Reacciona a un 401 de cualquier petición protegida: sin sesión

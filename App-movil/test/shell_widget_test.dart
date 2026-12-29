@@ -126,6 +126,23 @@ void main() {
     expect(find.text(kSessionInvalidPopup), findsOneWidget);
   });
 
+  testWidgets('el menú indica cuándo se pierde y se recupera la conexión', (tester) async {
+    final repo = FakeAuthRepository();
+    await _entrar(tester, repo);
+    await tester.tap(find.bySemanticsLabel('Abrir menú'));
+    await pumpFor(tester, 500);
+    expect(find.text('Conectado'), findsOneWidget);
+
+    repo.sinConexion = true;
+    await pumpFor(tester, 10000);
+    expect(find.text('Desconectado'), findsOneWidget);
+    expect(find.text('Conectado'), findsNothing);
+
+    repo.sinConexion = false;
+    await pumpFor(tester, 10000);
+    expect(find.text('Conectado'), findsOneWidget);
+  });
+
   testWidgets('en segundo plano no comprueba la sesión y al volver lo hace al momento', (
     tester,
   ) async {

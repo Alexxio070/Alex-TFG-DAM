@@ -178,7 +178,7 @@ class _ShellViewState extends State<ShellView> with SingleTickerProviderStateMix
                       onHorizontalDragEnd: _dragEnd,
                       child: AppDrawer(
                         active: vm.active,
-                        paired: vm.isPaired,
+                        connected: vm.connected,
                         onSelect: (s) => _select(vm, s),
                         onClose: _controller.reverse,
                       ),
