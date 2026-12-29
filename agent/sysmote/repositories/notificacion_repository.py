@@ -38,13 +38,18 @@ def _patron(busqueda: str | None) -> str | None:
 
 
 def crear(
-    connection: sqlite3.Connection, usuario_id: int, origen: Origen, titulo: str, mensaje: str
+    connection: sqlite3.Connection,
+    usuario_id: int,
+    origen: Origen,
+    titulo: str,
+    mensaje: str,
+    regla_id: int | None = None,
 ) -> None:
     """Guarda un aviso sin leer."""
     connection.execute(
-        "INSERT INTO notificacion (usuario_id, origen, titulo, mensaje, fecha) "
-        "VALUES (?, ?, ?, ?, ?)",
-        (usuario_id, origen, titulo, mensaje, datetime.now(UTC).isoformat()),
+        "INSERT INTO notificacion (usuario_id, origen, regla_id, titulo, mensaje, fecha) "
+        "VALUES (?, ?, ?, ?, ?, ?)",
+        (usuario_id, origen, regla_id, titulo, mensaje, datetime.now(UTC).isoformat()),
     )
     connection.commit()
 

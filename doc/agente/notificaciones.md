@@ -1,8 +1,8 @@
 # Notificaciones del agente
 
-Cómo guarda el agente los avisos del PC y cómo los consulta la app. Diseño general: `01-memoria-tecnica.md` §3 (Módulo G).
+Cómo guarda el agente los avisos del PC, qué reglas los crean y cómo los consulta la app. Diseño general: `01-memoria-tecnica.md` §3 (Módulo G).
 
-**Estado (29/12/2026):** hechos el historial y `sysmote notify`. Las reglas de alerta, los avisos de las acciones rápidas y la entrega al móvil (`/ws/events`) llegan en las siguientes partes de la fase 6. Hasta entonces los avisos se guardan, pero no llegan al móvil.
+**Estado (29/12/2026):** hechos el historial, `sysmote notify` y las reglas de alerta. Los avisos de las acciones rápidas y la entrega al móvil (`/ws/events`) llegan en las siguientes partes de la fase 6. Hasta entonces los avisos se guardan, pero no llegan al móvil.
 
 ## `sysmote notify`
 
@@ -49,7 +49,48 @@ Los filtros son opcionales y se combinan:
 
 Errores: `404 notificacion_desconocida` si el aviso ya no existe y `422 peticion_invalida` si un filtro no es válido.
 
+## Reglas de alerta
+
+Todas las rutas exigen sesión.
+
+| Ruta | Qué hace |
+|---|---|
+| `GET /reglas` | Todas las reglas, activas o no: `{"reglas": [...]}` |
+| `POST /reglas` | Crea una regla y la devuelve (`201`) |
+| `PUT /reglas/{id}` | Sustituye todos sus datos y la devuelve; también sirve para activarla o desactivarla |
+| `DELETE /reglas/{id}` | Borra la regla (`204`); sus avisos siguen en el historial |
+
+```json
+{
+  "id": 1, "nombre": "CPU alta", "metrica": "cpu", "particion": null,
+  "operador": "mayor", "umbral": 90, "duracion_seg": 120, "cooldown_seg": 600, "activa": true
+}
+```
+
+| Campo | Valor |
+|---|---|
+| `nombre` | De 1 a 50 caracteres; es el título del aviso |
+| `metrica` | `cpu`, `ram`, `temperatura` o `disco` |
+| `particion` | El `id` de una partición de `GET /metrics`. Obligatoria en las reglas de disco y nula en las demás |
+| `operador` | `mayor` o `menor`; el valor igual al umbral no cuenta |
+| `umbral` | De 0 a 100 (porcentaje de uso), o de 0 a 150 °C en las de temperatura |
+| `duracion_seg` | Cuánto tiene que cumplirse seguida antes de avisar: de 0 a 86400 |
+| `cooldown_seg` | Tiempo mínimo entre dos avisos de la regla: de 60 a 86400 |
+| `activa` | `true` si no se indica |
+
+Errores: `404 regla_desconocida` y `422 peticion_invalida`.
+
+### Cómo se comprueban
+
+- El agente revisa las reglas cada 5 segundos, así que un aviso puede tardar ese tiempo de más y un pico más corto puede no verse. La CPU es la media de esos 5 segundos.
+- Si la regla se sigue cumpliendo, el aviso se repite cada `cooldown_seg`. Si deja de cumplirse, la duración vuelve a contar desde cero, pero el tiempo entre avisos se respeta.
+- Si no se puede medir (sin sensor de temperatura o con la partición desmontada), la regla no avisa.
+- El seguimiento está solo en memoria: al editar una regla o reiniciar el agente empieza de cero, y puede avisar antes de que pase su `cooldown_seg`.
+- El mensaje lleva lo medido y el límite, por ejemplo `CPU: 93,4 % (límite: más de 90 %)`. La temperatura va siempre en °C, aunque la app muestre °F.
+
+La comprobación está en `services/vigilancia_service.py` y la arranca `Servidores` en un hilo propio: psutil calcula el uso de CPU respecto a la lectura anterior del mismo hilo.
+
 ## Base de datos
 
 - **`notificacion`:** los `id` no se repiten aunque se vacíe el historial, porque el móvil pedirá los avisos posteriores al último que recibió. Al borrar una regla o una ejecución, sus avisos se conservan sin esa referencia.
-- **`regla_alerta`:** la tabla ya existe, porque `notificacion` la referencia, pero todavía no se usa.
+- **`regla_alerta`:** una fila por regla. `particion` solo se rellena en las de disco.
