@@ -21,13 +21,13 @@ class AppDrawer extends StatelessWidget {
   const AppDrawer({
     super.key,
     required this.active,
-    required this.paired,
+    required this.connected,
     required this.onSelect,
     required this.onClose,
   });
 
   final Section active;
-  final bool paired;
+  final bool connected;
   final ValueChanged<Section> onSelect;
   final VoidCallback onClose;
 
@@ -85,7 +85,7 @@ class AppDrawer extends StatelessWidget {
                   selected: active == Section.settings,
                   onTap: () => onSelect(Section.settings),
                 ),
-                _ConnectionStatus(paired: paired),
+                _ConnectionStatus(connected: connected),
               ],
             ),
           ),
@@ -171,9 +171,9 @@ class _SettingsButton extends StatelessWidget {
 }
 
 class _ConnectionStatus extends StatelessWidget {
-  const _ConnectionStatus({required this.paired});
+  const _ConnectionStatus({required this.connected});
 
-  final bool paired;
+  final bool connected;
 
   @override
   Widget build(BuildContext context) {
@@ -185,15 +185,15 @@ class _ConnectionStatus extends StatelessWidget {
           Container(
             width: 10,
             height: 10,
-            decoration: BoxDecoration(shape: BoxShape.circle, color: paired ? kGreen : t.off),
+            decoration: BoxDecoration(shape: BoxShape.circle, color: connected ? kGreen : t.off),
           ),
           const SizedBox(width: 8),
           Text(
-            paired ? 'Conectado' : 'Sin emparejar',
+            connected ? 'Conectado' : 'Desconectado',
             style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w600,
-              color: paired ? t.greenText : t.muted,
+              color: connected ? t.greenText : t.muted,
             ),
           ),
         ],

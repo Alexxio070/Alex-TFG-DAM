@@ -16,7 +16,7 @@ enum Section {
   final String label;
 }
 
-/// Sección activa.
+/// Sección activa y si hay conexión con el agente.
 class ShellViewModel extends ChangeNotifier {
   ShellViewModel(this._auth) {
     _auth.addListener(notifyListeners);
@@ -26,7 +26,7 @@ class ShellViewModel extends ChangeNotifier {
   Section _active = Section.home;
 
   Section get active => _active;
-  bool get isPaired => _auth.stage == AuthStage.loggedIn;
+  bool get connected => _auth.connected;
 
   /// Cambia a [section].
   void select(Section section) {

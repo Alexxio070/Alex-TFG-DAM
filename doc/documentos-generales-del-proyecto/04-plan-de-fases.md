@@ -312,7 +312,6 @@ Lo que no entra estrictamente en ninguna fase (pulidos, auditorías, pruebas pen
 
 | Suelta | Se hace con |
 |---|---|
-| Indicador de conexión real del menú lateral («Conectado» / «Desconectado»; hoy no es funcional) | Fase 6, cuando el servicio en primer plano mantiene la conexión |
 | Pruebas pendientes del servicio (fase 4): TUI con el servicio en marcha, reinicio del PC sin y con *linger*, y «Quitar servicio» | Ronda 1 |
 | Probar de punta a punta `sesion_caducada` con el agente real | Ronda 1 |
 | Probar el cliente HTTPS tras dejar la app parada más de 5 s | Ronda 1 |

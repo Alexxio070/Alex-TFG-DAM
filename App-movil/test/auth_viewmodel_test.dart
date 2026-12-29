@@ -722,6 +722,39 @@ void main() {
       expect(vm.stage, AuthStage.loggedIn);
       expect(vm.hasSessionNotice, isFalse);
     });
+
+    test('connected cambia al perder y recuperar la conexión, y avisa solo al cambiar', () async {
+      final repo = FakeAuthRepository();
+      final vm = await conSesion(repo, InMemoryTokenStorage());
+      var avisos = 0;
+      vm.addListener(() => avisos++);
+      expect(vm.connected, isTrue);
+
+      repo.sinConexion = true;
+      await vm.checkSession();
+      await vm.checkSession();
+      expect(vm.connected, isFalse);
+      expect(avisos, 1);
+
+      repo.sinConexion = false;
+      await vm.checkSession();
+      expect(vm.connected, isTrue);
+      expect(avisos, 2);
+    });
+
+    test('un error que responde el agente cuenta como conectado', () async {
+      final repo = _Unreachable(
+        inner: FakeAuthRepository.loggedIn(),
+        error: AgentErrorException('error interno'),
+      )..available = true;
+      final vm = await arrancar(repo, InMemoryTokenStorage()..write('token-fake'));
+
+      repo.available = false;
+      await vm.checkSession();
+
+      expect(vm.stage, AuthStage.loggedIn);
+      expect(vm.connected, isTrue);
+    });
   });
 }
 

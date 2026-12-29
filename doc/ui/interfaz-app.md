@@ -18,7 +18,7 @@
   - Animación de 280 ms, curva `Cubic(0.2, 0.8, 0.2, 1)`; el scrim (negro al 45 %) se desvanece en los primeros 240 ms.
   - Cabecera (64 dp + margen superior): botón X + nombre de la sección activa.
   - Opciones: Inicio, Métricas, Terminal, Notas (48 dp de alto, radio 12; la activa va en color de acento con texto blanco).
-  - Pie: botón de engranaje (abre Ajustes) a la izquierda, estado de conexión a la derecha (punto verde + «Conectado» o punto gris + «Sin emparejar»).
+  - Pie: botón de engranaje (abre Ajustes) a la izquierda, estado de conexión a la derecha (punto verde + «Conectado» o punto gris + «Desconectado»). Se actualiza con la comprobación de la sesión, cada 10 segundos y al volver a la app.
   - Elegir una sección cierra el drawer.
 - Navegación por un `switch` sobre `ShellViewModel.active` (`Section`: `home`, `metrics`, `terminal`, `notes`, `settings`), sin rutas con nombre.
 
@@ -231,7 +231,7 @@ La comprobación empieza por el token guardado: si el agente lo acepta, la app e
 
 **Sesión caducada:** el token dura 7 días desde el login. Al caducar, el agente devuelve `401 sesion_caducada` (un token desconocido o mal formado sigue dando `no_autenticado`), la app borra el token y muestra la bienvenida con un popup (diálogo nativo con «Aceptar»): «Tu sesión ha caducado. Inicia sesión de nuevo.»
 
-**Sesión no válida:** si el agente responde `401 no_autenticado` a una petición con token (se revocó desde la TUI, se cerró la sesión en el PC o el token ya no vale), la app borra el token y muestra la bienvenida con el popup «Tu sesión ya no es válida. Inicia sesión de nuevo.». Lo comprueba sola cada 10 segundos con la app abierta y al volver a ella; sin conexión no cambia nada. Cada popup sale una sola vez, tanto al arrancar con el token guardado como en mitad de la sesión. No sale sin token guardado, con `desemparejado` (que olvida el equipo y vuelve al estado inicial) ni con un login fallido (`credenciales_invalidas` es otro error, y se muestra en el formulario).
+**Sesión no válida:** si el agente responde `401 no_autenticado` a una petición con token (se revocó desde la TUI, se cerró la sesión en el PC o el token ya no vale), la app borra el token y muestra la bienvenida con el popup «Tu sesión ya no es válida. Inicia sesión de nuevo.». Lo comprueba sola cada 10 segundos con la app abierta y al volver a ella; sin conexión no cierra la sesión, solo cambia el indicador del menú a «Desconectado». Cada popup sale una sola vez, tanto al arrancar con el token guardado como en mitad de la sesión. No sale sin token guardado, con `desemparejado` (que olvida el equipo y vuelve al estado inicial) ni con un login fallido (`credenciales_invalidas` es otro error, y se muestra en el formulario).
 
 ## 8. Qué es simulado
 
