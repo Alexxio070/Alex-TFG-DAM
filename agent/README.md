@@ -56,7 +56,7 @@ En la TUI, la tecla `s` abre la ventana del servicio. **Instalar servicio** crea
 
 ## Seguridad
 
-- Sin sesión solo responden `/estado`, `/registro`, `/login` y `/login/solicitud/{id}`; `/docs` y `/openapi.json` están desactivados.
+- Sin sesión solo responden `/estado`, `/registro`, `/login` y `/login/solicitud/{id}` (consultar y cancelar); `/docs` y `/openapi.json` están desactivados.
 - Por red local la conexión va por HTTPS con la huella del certificado fijada en la app. Por iroh va cifrada con el propio cifrado de iroh.
 - Contraseñas con Argon2, tokens de sesión opacos y revocables, y límite de intentos de login por cuenta.
 

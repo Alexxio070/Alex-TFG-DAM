@@ -279,18 +279,41 @@ def test_solicitud_aprobada_entrega_token_una_vez_y_revoca_la_sesion_anterior(co
     assert auth_service.consultar_solicitud(connection, solicitud) == {"estado": "pendiente"}
 
     auth_service.responder_solicitud(connection, solicitud, aprobar=True)
+    assert auth_service.autenticar(connection, primera["token"]).dispositivo == "Pixel 8"
+
+    resultado = auth_service.consultar_solicitud(connection, solicitud)
+    assert resultado["estado"] == "aprobada"
     assert (
         _codigo_de_error(lambda: auth_service.autenticar(connection, primera["token"]))
         == "no_autenticado"
     )
-
-    resultado = auth_service.consultar_solicitud(connection, solicitud)
-    assert resultado["estado"] == "aprobada"
+    assert _sesion_de(connection, primera).motivo_revocacion == "sustituida"
     assert auth_service.autenticar(connection, resultado["token"]).dispositivo == "Tablet"
     assert (
         _codigo_de_error(lambda: auth_service.consultar_solicitud(connection, solicitud))
         == "solicitud_desconocida"
     )
+
+
+def test_solicitud_aprobada_que_nadie_recoge_caduca_y_mantiene_la_sesion_anterior(connection):
+    primera = _cuenta(connection)
+    solicitud = auth_service.login(connection, "alex", "Clave1", "Tablet")["solicitud"]
+    auth_service.responder_solicitud(connection, solicitud, aprobar=True)
+    connection.execute("UPDATE solicitud_login SET caduca_en = ?", (_en(timedelta(seconds=-1)),))
+
+    assert auth_service.consultar_solicitud(connection, solicitud) == {"estado": "caducada"}
+    assert auth_service.autenticar(connection, primera["token"]).dispositivo == "Pixel 8"
+
+
+def test_solicitud_cancelada_mantiene_la_sesion_aunque_se_apruebe_despues(connection):
+    primera = _cuenta(connection)
+    solicitud = auth_service.login(connection, "alex", "Clave1", "Tablet")["solicitud"]
+
+    auth_service.cancelar_solicitud(connection, solicitud)
+    auth_service.responder_solicitud(connection, solicitud, aprobar=True)
+
+    assert auth_service.solicitud_pendiente(connection) is None
+    assert auth_service.autenticar(connection, primera["token"]).dispositivo == "Pixel 8"
 
 
 def test_solicitud_rechazada_mantiene_la_sesion_anterior(connection):

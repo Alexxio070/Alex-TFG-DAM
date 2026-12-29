@@ -197,7 +197,8 @@ def consultar_solicitud(connection: sqlite3.Connection, solicitud_id: str) -> di
     """Devuelve el estado de una solicitud de login; si está aprobada, abre la sesión y entrega el token.
 
     El token se genera aquí y no en la TUI, para no guardarlo nunca en claro. Se entrega una sola
-    vez: después la solicitud se borra.
+    vez: después la solicitud se borra. La sesión anterior se revoca también aquí: si la app que
+    pidió entrar ya no pregunta, se mantiene.
 
     Raises:
         AuthError: `solicitud_desconocida` si el id no existe.
@@ -206,16 +207,24 @@ def consultar_solicitud(connection: sqlite3.Connection, solicitud_id: str) -> di
     if solicitud is None:
         raise AuthError("solicitud_desconocida", "La solicitud no existe")
     estado_actual = solicitud.estado
-    if estado_actual == "pendiente" and solicitud.caduca_en <= _ahora().isoformat():
+    if estado_actual in ("pendiente", "aprobada") and solicitud.caduca_en <= _ahora().isoformat():
         solicitud_login_repository.actualizar_estado(connection, solicitud.id, "caducada")
         estado_actual = "caducada"
     if estado_actual != "aprobada":
         return {"estado": estado_actual}
 
+    anterior = sesion_repository.obtener_activa(connection)
+    if anterior is not None:
+        sesion_repository.revocar(connection, anterior.id, "sustituida")
     cuenta = usuario_repository.obtener_por_id(connection, solicitud.usuario_id)
     token = _abrir_sesion(connection, cuenta.id, solicitud.dispositivo)
     solicitud_login_repository.borrar(connection, solicitud.id)
     return {"estado": "aprobada", "token": token, "usuario": cuenta.nombre_usuario}
+
+
+def cancelar_solicitud(connection: sqlite3.Connection, solicitud_id: str) -> None:
+    """Borra una solicitud de login que la app ya no espera; si no existe, no hace nada."""
+    solicitud_login_repository.borrar(connection, solicitud_id)
 
 
 def autenticar(connection: sqlite3.Connection, token: str | None) -> Sesion:
@@ -277,19 +286,15 @@ def situacion_cuenta(connection: sqlite3.Connection) -> dict | None:
 def responder_solicitud(connection: sqlite3.Connection, solicitud_id: str, aprobar: bool) -> None:
     """Aplica la decisión del usuario sobre una solicitud de login pendiente.
 
-    Si se aprueba, revoca ya la sesión anterior; la nueva la abre `consultar_solicitud` cuando la
-    app pregunta. Si la solicitud ya no está pendiente, no hace nada.
+    Al aprobar, la sesión anterior sigue abierta hasta que la app pregunta: `consultar_solicitud`
+    la revoca y abre la nueva. Si la solicitud ya no está pendiente, no hace nada.
     """
     solicitud = solicitud_login_repository.obtener(connection, solicitud_id)
     if solicitud is None or solicitud.estado != "pendiente":
         return
-    if not aprobar:
-        solicitud_login_repository.actualizar_estado(connection, solicitud.id, "rechazada")
-        return
-    anterior = sesion_repository.obtener_activa(connection)
-    if anterior is not None:
-        sesion_repository.revocar(connection, anterior.id, "sustituida")
-    solicitud_login_repository.actualizar_estado(connection, solicitud.id, "aprobada")
+    solicitud_login_repository.actualizar_estado(
+        connection, solicitud.id, "aprobada" if aprobar else "rechazada"
+    )
 
 
 def solicitud_pendiente(connection: sqlite3.Connection) -> SolicitudLogin | None:

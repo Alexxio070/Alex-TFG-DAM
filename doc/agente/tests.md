@@ -1,6 +1,6 @@
 # Tests del agente
 
-Documentación de los tests de [`agent/tests/`](../../agent/tests/): qué prueba cada archivo y para qué sirve. Hay 282 tests (269 del agente y 13 del túnel iroh), todos automáticos; ninguno requiere pasos manuales.
+Documentación de los tests de [`agent/tests/`](../../agent/tests/): qué prueba cada archivo y para qué sirve. Hay 286 tests (273 del agente y 13 del túnel iroh), todos automáticos; ninguno requiere pasos manuales.
 
 ```bash
 cd agent && .venv/bin/pytest -q
@@ -26,10 +26,10 @@ cd agent && .venv/bin/pytest -q
 | [`test_tls_service.py`](../../agent/tests/test_tls_service.py) | 3 | Certificado TLS autofirmado y su huella | Unitario |
 | [`test_limite_service.py`](../../agent/tests/test_limite_service.py) | 13 | Límite de intentos de login y su configuración | Unitario |
 | [`test_pairing_service.py`](../../agent/tests/test_pairing_service.py) | 6 | URI de emparejamiento y QR en texto | Unitario + lector real |
-| [`test_auth_service.py`](../../agent/tests/test_auth_service.py) | 61 | Registro, login, solicitud de login, sesiones y acciones de la TUI | Unitario (SQLite) |
-| [`test_api_auth.py`](../../agent/tests/test_api_auth.py) | 22 | Las rutas de autenticación y la protección de `/metrics` | Integración |
+| [`test_auth_service.py`](../../agent/tests/test_auth_service.py) | 63 | Registro, login, solicitud de login, sesiones y acciones de la TUI | Unitario (SQLite) |
+| [`test_api_auth.py`](../../agent/tests/test_api_auth.py) | 23 | Las rutas de autenticación y la protección de `/metrics` | Integración |
 | [`test_server.py`](../../agent/tests/test_server.py) | 9 | Los servidores reales (HTTPS, HTTP interno, iroh) y su ciclo de vida | Integración |
-| [`test_tui_security.py`](../../agent/tests/test_tui_security.py) | 23 | El emparejamiento y las acciones de seguridad de la TUI | Interfaz (arnés de Textual) |
+| [`test_tui_security.py`](../../agent/tests/test_tui_security.py) | 24 | El emparejamiento y las acciones de seguridad de la TUI | Interfaz (arnés de Textual) |
 | [`test_cli.py`](../../agent/tests/test_cli.py) | 4 | El comando `sysmote` y `sysmote serve` | Integración |
 | [`test_servicio_service.py`](../../agent/tests/test_servicio_service.py) | 13 | El servicio systemd de usuario, con `systemctl` y `loginctl` simulados | Unitario |
 | [`test_tui_servicio.py`](../../agent/tests/test_tui_servicio.py) | 12 | La ventana Servicio y el arranque de la TUI con otro agente en marcha | Interfaz (arnés de Textual) |
@@ -174,7 +174,7 @@ Usa la fixture `connection`: SQLite real en una carpeta temporal.
 | Contraseña débil | Mínimo 5 caracteres, un número y una mayúscula, con un motivo por cada regla incumplida | Aceptar contraseñas que no cumplen |
 | Registro | Crea la cuenta con Argon2 y devuelve una sesión; `registro_cerrado` con cuenta o si nunca se abrió el registro; `codigo_caducado` si el código enviado es el que caducó; `codigo_invalido` si no coincide con ninguno guardado (también cuando solo hay uno caducado), si ya se usó o si pertenece a un registro anterior; una contraseña débil no gasta el código; si dos registros coinciden, solo uno crea la cuenta y el otro da `registro_cerrado` | Registrar sin código, gastar el código sin crear cuenta o confundir al usuario con el error equivocado |
 | Login | Abre sesión; credenciales incorrectas o usuario inexistente dan `credenciales_invalidas`, y con usuario inexistente también se ejecuta Argon2, para que el tiempo de respuesta no delate si existe | Mensajes o tiempos que revelen qué cuentas existen |
-| Solicitud de login | Con sesión activa no se abre sesión y se crea una solicitud pendiente (5 minutos); una nueva solicitud sustituye a la anterior; aprobar entrega el token una sola vez y revoca la sesión anterior; rechazar la mantiene; sin respuesta caduca | Que un login correcto eche a otro dispositivo sin confirmar en la TUI |
+| Solicitud de login | Con sesión activa no se abre sesión y se crea una solicitud pendiente (5 minutos); una nueva solicitud sustituye a la anterior; aprobar no cierra la sesión anterior hasta que se entrega el token, una sola vez; si nadie lo recoge o se cancela, la sesión anterior se mantiene; rechazar la mantiene; sin respuesta caduca | Que un login correcto eche a otro dispositivo sin confirmar en la TUI |
 | Sesión | Con un reloj controlado: la sesión deja de valer a los 7 días de iniciarla y deja de contar como activa; usarla no alarga su caducidad pero sí anota el último acceso; con la sesión caducada el login no pide confirmación; la sesión nueva guarda `caduca_en = creado_en + 7 días`; las filas de `sesion` no se borran nunca; logout revoca | Una sesión que no caduca, que se renueva con el uso o que desaparece del historial |
 | Error de sesión | `sesion_caducada` si la sesión pasó su `caduca_en` (aunque esté revocada); `no_autenticado` para un token desconocido o mal formado y para una sesión cerrada antes de caducar; `desemparejado` hasta su `caduca_en` y `sesion_caducada` después | Que la app no distinga «tu sesión ha caducado» de «token inválido» |
 | Límite de intentos | Cinco fallos bloquean incluso con la contraseña correcta; el quinto aún da `credenciales_invalidas`; un acierto reinicia; un usuario inexistente también se bloquea; cada intento queda registrado con su origen; reiniciar permite entrar | Un bloqueo mal aplicado o sin registro |
@@ -189,7 +189,7 @@ Usa el cliente de pruebas de FastAPI; las peticiones abren la base de datos real
 | Protección | `/metrics`, `/sesion`, `/capacidades`, `/logout`, `/desemparejar` y las rutas de `/terminales` sin token dan `401 no_autenticado`; un esquema distinto de `Bearer` también | Una ruta que quede abierta |
 | Rutas públicas | `/estado` responde sin token | Que la app no pueda ni consultar el estado |
 | Registro y login | `201` con token; `422 contrasena_debil` con motivos; `403 codigo_invalido`, `codigo_caducado` y `registro_cerrado`; `401 credenciales_invalidas`; `200` o `202` en el login según haya sesión activa | Códigos HTTP que la app no espera |
-| Solicitud de login | Flujo completo: `202`, consulta pendiente, aprobación desde la TUI, token entregado una vez y `404` después | Cualquier paso roto del flujo de una sola sesión |
+| Solicitud de login | Flujo completo: `202`, consulta pendiente, aprobación desde la TUI, token entregado una vez y `404` después; cancelarla la retira y repetirlo no falla | Cualquier paso roto del flujo de una sola sesión |
 | Sesión | `/sesion` devuelve usuario, dispositivo y fecha con zona horaria; logout da `204` y el token deja de valer; desemparejar da `204` y luego `401 desemparejado` | Que la app no se entere de que fue desemparejada |
 | Errores | Los `422` de FastAPI y los `404` usan el formato `{"error","mensaje"}`; `/docs` y `/openapi.json` están desactivados | Errores sin el formato del contrato o documentación abierta sin login |
 | Sesión caducada | Con la sesión pasada de su `caduca_en`, todas las rutas protegidas dan `401 sesion_caducada` con su mensaje; un token desconocido sigue dando `401 no_autenticado`; tras caducar se puede iniciar sesión de nuevo (`200`, sin confirmación en la TUI) y la sesión vieja se conserva en el historial | Que la app no pueda mostrar «Tu sesión ha caducado» o que una sesión vencida bloquee el login |
@@ -218,7 +218,7 @@ Usa el arnés de Textual con la base de datos real de la carpeta temporal.
 | Desemparejar y cerrar sesión (2 casos) | Piden confirmación, `Intro` a secas no hace nada y cada una da su motivo a la app | Echar al móvil por una tecla suelta |
 | Intentos | Ponerlos a cero levanta el bloqueo | Una tecla que no hace su efecto |
 | Cambiar contraseña | Solo con el teclado; contraseña débil muestra los motivos; confirmación distinta da error; correcto cierra la sesión; cancelar no cambia nada | Cambios de contraseña sin validar |
-| Solicitud de login | Avisa en el panel y con cualquier ventana abierta (5 casos), una sola vez; `Intro` la rechaza; aprobarla cierra la sesión anterior; si caduca, el aviso se quita | Echar a un dispositivo sin confirmación, o no enterarse de la solicitud |
+| Solicitud de login | Avisa en el panel y con cualquier ventana abierta (5 casos), una sola vez; `Intro` la rechaza; aprobarla cierra la sesión anterior cuando entra la nueva; si caduca o la app la cancela, el aviso se quita | Echar a un dispositivo sin confirmación, o no enterarse de la solicitud |
 | Servidores | El panel distingue cuál falla; un error se avisa con una notificación | Un servidor caído sin que se vea |
 
 ## Fase 4: instalación y servicio
