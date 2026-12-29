@@ -3,6 +3,7 @@
 import sqlite3
 
 from sysmote.models.notificacion import FiltroNotificaciones, Notificacion
+from sysmote.models.regla import Regla
 from sysmote.repositories import notificacion_repository, usuario_repository
 from sysmote.services.notificacion_error import NotificacionError
 
@@ -23,6 +24,12 @@ def crear_manual(connection: sqlite3.Connection, mensaje: str) -> None:
     if cuenta is None:
         raise NotificacionError("sin_cuenta", "El agente aún no tiene cuenta: regístrala en la app")
     notificacion_repository.crear(connection, cuenta.id, "manual", TITULO_MANUAL, mensaje)
+
+
+def crear_de_regla(connection: sqlite3.Connection, regla: Regla, mensaje: str) -> None:
+    """Guarda el aviso de una regla de alerta, con su nombre como título."""
+    cuenta = usuario_repository.obtener_primero(connection)
+    notificacion_repository.crear(connection, cuenta.id, "regla", regla.nombre, mensaje, regla.id)
 
 
 def listar(connection: sqlite3.Connection, filtro: FiltroNotificaciones) -> list[Notificacion]:

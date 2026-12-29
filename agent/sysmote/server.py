@@ -14,7 +14,7 @@ import uvicorn
 
 from sysmote import iroh_tunnel, rutas, socket_avisos
 from sysmote.main import app
-from sysmote.services import pairing_service, tls_service
+from sysmote.services import pairing_service, tls_service, vigilancia_service
 from sysmote.services.servicio_service import PUERTO_INTERNO
 
 ESPERA_REINICIO_IROH_SEGUNDOS = 5
@@ -68,21 +68,29 @@ class Servidores:
         self._errores: dict[str, str] = {}
         self._iroh_vivo = False
         self._hilo: threading.Thread | None = None
+        self._vigilante: threading.Thread | None = None
+        self._parar_vigilante = threading.Event()
         self._bucle: asyncio.AbstractEventLoop | None = None
         self._parar: asyncio.Event | None = None
 
     def iniciar(self) -> None:
-        """Arranca los servidores en un hilo aparte y vuelve enseguida."""
+        """Arranca los servidores y la vigilancia de las reglas, cada uno en su hilo, y vuelve enseguida."""
         self._hilo = threading.Thread(target=lambda: asyncio.run(self._servir()), daemon=True)
         self._hilo.start()
+        self._vigilante = threading.Thread(
+            target=vigilancia_service.vigilar, args=(self._parar_vigilante,), daemon=True
+        )
+        self._vigilante.start()
 
     def detener(self) -> None:
-        """Para los servidores y espera a que el hilo termine (como mucho 5 segundos)."""
-        if self._hilo is None:
+        """Para los servidores y espera a que sus hilos terminen (como mucho 5 segundos cada uno)."""
+        if self._hilo is None or self._vigilante is None:
             return
+        self._parar_vigilante.set()
         if self._bucle is not None and self._parar is not None:
             self._bucle.call_soon_threadsafe(self._parar.set)
         self._hilo.join(timeout=5)
+        self._vigilante.join(timeout=5)
 
     def estado(self) -> dict[str, str]:
         """Devuelve el estado de cada servidor para mostrarlo en la TUI.

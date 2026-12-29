@@ -12,7 +12,7 @@ import pytest
 
 from sysmote import database, iroh_tunnel, rutas, server, socket_avisos
 from sysmote.server import Servidores
-from sysmote.services import auth_service, tls_service
+from sysmote.services import auth_service, tls_service, vigilancia_service
 from sysmote.tui.app import SysmoteApp
 
 
@@ -129,6 +129,27 @@ def test_los_servidores_atienden_sysmote_notify(servidores):
     _esperar_a_que_esten_activos(servidores)
 
     assert "aún no tiene cuenta" in socket_avisos.enviar("hola")
+
+
+def test_los_servidores_vigilan_las_reglas_hasta_que_se_detienen(monkeypatch):
+    eventos = []
+
+    def vigilar(parar):
+        eventos.append("empieza")
+        parar.wait()
+        eventos.append("termina")
+
+    monkeypatch.setattr(vigilancia_service, "vigilar", vigilar)
+    servidores = Servidores(
+        puerto_https=_puerto_libre(), puerto_interno=_puerto_libre(), con_iroh=False
+    )
+    servidores.iniciar()
+    _esperar_a_que_esten_activos(servidores)
+    assert eventos == ["empieza"]
+
+    servidores.detener()
+
+    assert eventos == ["empieza", "termina"]
 
 
 def test_detener_libera_los_puertos():
