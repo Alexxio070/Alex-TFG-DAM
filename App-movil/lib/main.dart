@@ -9,6 +9,7 @@ import 'app.dart';
 import 'app_providers.dart';
 import 'data/agent_api.dart';
 import 'data/agent_macro_repository.dart';
+import 'data/agent_notice_repository.dart';
 import 'data/agent_terminal_repository.dart';
 import 'data/connection_mode_auth_repository.dart';
 import 'data/connection_mode_metrics_repository.dart';
@@ -20,6 +21,7 @@ import 'data/iroh/iroh_agent_api.dart';
 import 'data/iroh/iroh_auth_repository.dart';
 import 'data/iroh/iroh_connection.dart';
 import 'data/iroh/iroh_metrics_repository.dart';
+import 'data/local/android_notice_service.dart';
 import 'data/local/secure_token_storage.dart';
 import 'data/local/shared_preferences_settings_repository.dart';
 import 'features/auth/auth_viewmodel.dart';
@@ -36,7 +38,7 @@ Future<void> main() async {
   IrohConnection connectionFor(SettingsViewModel settings) =>
       irohConnection ??= IrohConnection(() => settings.irohId);
 
-  // Inicio y Terminal, por la conexión elegida en Ajustes.
+  // Inicio, Terminal y avisos, por la conexión elegida en Ajustes.
   AgentApi Function() apiFor(BuildContext context) {
     final settings = context.read<SettingsViewModel>();
     final auth = context.read<AuthViewModel>();
@@ -82,6 +84,8 @@ Future<void> main() async {
             iroh: IrohMetricsRepository(connectionFor(settings), () => auth.token),
           );
         },
+        noticeRepositoryBuilder: (context) => AgentNoticeRepository(apiFor(context)),
+        noticeService: AndroidNoticeService(),
       ),
       child: const SysmoteApp(),
     ),

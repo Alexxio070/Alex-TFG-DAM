@@ -16,6 +16,8 @@ class SettingsData {
     required this.termFont,
     required this.termWindow,
     required this.notifyOnFinish,
+    required this.receiveNotices,
+    required this.lastNoticeId,
     required this.connectionMode,
     required this.agentAddress,
     required this.fingerprint,
@@ -36,6 +38,12 @@ class SettingsData {
 
   /// Avisar cuando termine una macro. Se usará desde la fase 6, con las notificaciones.
   final bool notifyOnFinish;
+
+  /// Mantener la conexión en segundo plano para recibir los avisos del PC.
+  final bool receiveNotices;
+
+  /// Último aviso recibido del PC emparejado; `null` si aún no se ha conectado.
+  final int? lastNoticeId;
   final ConnectionMode connectionMode;
   final String agentAddress;
   final String fingerprint;

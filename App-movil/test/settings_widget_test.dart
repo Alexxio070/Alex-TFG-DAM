@@ -5,8 +5,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:sysmote/app.dart';
 import 'package:sysmote/core/theme/app_tokens.dart';
+import 'package:sysmote/core/widgets/app_switch.dart';
 import 'package:sysmote/features/settings/settings_viewmodel.dart';
 
+import 'fakes/fake_notice_service.dart';
 import 'helpers/app_harness.dart';
 
 void main() {
@@ -14,21 +16,62 @@ void main() {
   final validFingerprint = 'b' * 64;
   late SettingsViewModel settings;
 
-  Future<void> openSettings(WidgetTester tester) async {
-    await openSection(tester, 'Ajustes', size: const Size(390, 1800));
+  Future<void> openSettings(WidgetTester tester, {FakeNoticeService? noticeService}) async {
+    await openSection(
+      tester,
+      'Ajustes',
+      root: app(noticeService: noticeService),
+      size: const Size(390, 1800),
+    );
     settings = Provider.of<SettingsViewModel>(
       tester.element(find.byType(SysmoteApp)),
       listen: false,
     );
   }
 
+  // Con una sola fila, la etiqueta del interruptor se une a la del grupo.
+  final noticesSwitch = find.byWidgetPredicate(
+    (widget) => widget is AppSwitch && widget.label == 'Recibir avisos',
+  );
+
   testWidgets('muestra todos los grupos', (tester) async {
     await openSettings(tester);
 
-    for (final title in ['Unidades', 'Métricas', 'Terminal', 'Apariencia', 'Dispositivo']) {
+    for (final title in [
+      'Unidades',
+      'Métricas',
+      'Terminal',
+      'Avisos',
+      'Apariencia',
+      'Dispositivo',
+    ]) {
       expect(find.text(title), findsWidgets);
     }
     expect(find.text('Este móvil tiene una sesión abierta con el PC.'), findsOneWidget);
+  });
+
+  testWidgets('recibir avisos arranca y para el servicio', (tester) async {
+    final service = FakeNoticeService();
+    await openSettings(tester, noticeService: service);
+
+    await tester.tap(noticesSwitch);
+    await tester.pump();
+    expect((settings.receiveNotices, service.running), (true, true));
+
+    await tester.tap(noticesSwitch);
+    await tester.pump();
+    expect((settings.receiveNotices, service.running), (false, false));
+  });
+
+  testWidgets('sin permiso de notificaciones explica dónde darlo', (tester) async {
+    final service = FakeNoticeService()..permission = false;
+    await openSettings(tester, noticeService: service);
+
+    await tester.tap(noticesSwitch);
+    await pumpFor(tester, 300);
+
+    expect(find.textContaining('permite las notificaciones'), findsOneWidget);
+    expect((settings.receiveNotices, service.running), (false, false));
   });
 
   testWidgets('cambia las unidades de temperatura y almacenamiento', (tester) async {
