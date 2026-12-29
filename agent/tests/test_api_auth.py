@@ -164,6 +164,18 @@ def test_login_con_sesion_activa_da_202_y_el_flujo_de_solicitud_completo(client,
     assert client.get(f"/login/solicitud/{solicitud}").status_code == 404
 
 
+def test_cancelar_una_solicitud_la_retira_y_repetirlo_no_falla(client, connection):
+    primero = _registrar(client, connection).json()["token"]
+    solicitud = client.post(
+        "/login", json={"usuario": "alex", "contrasena": "Clave1", "dispositivo": "Tablet"}
+    ).json()["solicitud"]
+
+    assert client.delete(f"/login/solicitud/{solicitud}").status_code == 204
+    assert client.get(f"/login/solicitud/{solicitud}").status_code == 404
+    assert client.delete(f"/login/solicitud/{solicitud}").status_code == 204
+    assert client.get("/sesion", headers=_con_token(primero)).status_code == 200
+
+
 def test_login_sin_sesion_activa_da_200_con_token(client, connection):
     token = _registrar(client, connection).json()["token"]
     client.post("/logout", headers=_con_token(token))

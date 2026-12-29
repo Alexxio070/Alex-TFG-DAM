@@ -64,6 +64,7 @@ class AuthViewModel extends ChangeNotifier {
   String? _error;
   String? _pendingSolicitudId;
   bool _polling = false;
+  bool _checkingSession = false;
   String? _pendingSesionActivaEn;
   int _pendingSecondsLeft = 0;
   int _blockedSecondsLeft = 0;
@@ -145,7 +146,7 @@ class AuthViewModel extends ChangeNotifier {
 
   /// Deja el formulario y vuelve a la bienvenida.
   void backToWelcome() {
-    _stopWaiting();
+    _abandonPending();
     _error = null;
     _toWelcome();
   }
@@ -365,9 +366,17 @@ class AuthViewModel extends ChangeNotifier {
 
   /// Deja de esperar la confirmación y vuelve al formulario de login.
   void cancelPending() {
-    _stopWaiting();
+    _abandonPending();
     _stage = AuthStage.needsLogin;
     notifyListeners();
+  }
+
+  // Avisa al agente para que la TUI retire la pregunta. No se espera la respuesta: si no llega, la
+  // solicitud caduca sola.
+  void _abandonPending() {
+    final id = _pendingSolicitudId;
+    _stopWaiting();
+    if (id != null) unawaited(_tryRevoking(() => _repository.cancelLoginRequest(id)));
   }
 
   void _stopWaiting() {
@@ -406,6 +415,21 @@ class AuthViewModel extends ChangeNotifier {
           e is SessionExpiredException ||
           e is UnpairedException;
       if (!notRevoked) rethrow;
+    }
+  }
+
+  /// Comprueba con el agente que la sesión sigue abierta; si se ha cerrado, vuelve a la bienvenida
+  /// con su popup. Sin conexión no hace nada.
+  Future<void> checkSession() async {
+    if (_stage != AuthStage.loggedIn || _checkingSession) return;
+    final token = _token;
+    _checkingSession = true;
+    try {
+      await _repository.session();
+    } on Exception catch (e) {
+      if (token == _token) handleSessionError(e);
+    } finally {
+      _checkingSession = false;
     }
   }
 

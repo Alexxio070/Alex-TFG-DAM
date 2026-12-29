@@ -66,7 +66,7 @@ def actualizar_estado(connection: sqlite3.Connection, id: str, estado: str) -> N
 
 
 def borrar(connection: sqlite3.Connection, id: str) -> None:
-    """Borra una solicitud (tras entregar su token una vez)."""
+    """Borra una solicitud (tras entregar su token una vez o si la app la cancela)."""
     connection.execute("DELETE FROM solicitud_login WHERE id = ?", (id,))
     connection.commit()
 

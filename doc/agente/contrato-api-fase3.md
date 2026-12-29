@@ -21,7 +21,7 @@
 
 ## 2. Rutas
 
-Públicas (sin token): `GET /estado`, `POST /registro`, `POST /login` y `GET /login/solicitud/{id}`. **Todas las demás, incluida `/metrics`, exigen sesión** y devuelven `401` sin ella.
+Públicas (sin token): `GET /estado`, `POST /registro`, `POST /login`, `GET /login/solicitud/{id}` y `DELETE /login/solicitud/{id}`. **Todas las demás, incluida `/metrics`, exigen sesión** y devuelven `401` sin ella.
 
 ### `GET /estado`
 
@@ -105,9 +105,13 @@ Errores: `401 credenciales_invalidas`; `429 demasiados_intentos` con la cabecera
 { "estado": "caducada" }
 ```
 
-- `aprobada`: el token se entrega **una sola vez**; después la solicitud se borra. Lo genera el agente cuando la app consulta, no la TUI al aprobar, para no guardarlo en SQLite.
-- `caducada`: nadie decidió en 5 minutos. Hay que volver a iniciar sesión.
+- `aprobada`: el token se entrega **una sola vez**; después la solicitud se borra. Lo genera el agente cuando la app consulta, no la TUI al aprobar, para no guardarlo en SQLite. En ese momento se revoca la sesión anterior: si la app ya no pregunta, se mantiene.
+- `caducada`: nadie decidió en 5 minutos, o se aprobó y la app no recogió el token en ese plazo. Hay que volver a iniciar sesión.
 - Un `id` desconocido devuelve `404 solicitud_desconocida`.
+
+### `DELETE /login/solicitud/{id}`
+
+**Para qué sirve:** que la app avise de que deja de esperar («Cancelar» o volver atrás), para que la TUI retire la pregunta. Es pública, igual que la consulta: solo conoce el `id` quien hizo el login. Respuesta `204`, también si la solicitud ya no existe.
 
 ### `POST /desemparejar`
 
@@ -121,7 +125,7 @@ Diferencia con `POST /logout`: el logout cierra la sesión pero **mantiene el em
 
 ### `GET /sesion`
 
-**Para qué sirve:** al abrir la app, comprobar que el token guardado sigue siendo válido sin tener que pedir la contraseña. Si responde `401`, la app vuelve al login.
+**Para qué sirve:** al abrir la app, comprobar que el token guardado sigue siendo válido sin tener que pedir la contraseña. Si responde `401`, la app vuelve al login. Con la app abierta se repite cada 10 segundos y al volver a primer plano, para enterarse de que la sesión se ha cerrado en el PC.
 
 ```json
 { "usuario": "alex", "dispositivo": "Pixel 8", "creada": "2026-12-20T18:30:00+01:00" }
@@ -183,7 +187,7 @@ El agente reconvierte los `422` por defecto de FastAPI a este formato. Cualquier
 - **Aviso en la app, antes del login:** si `GET /estado` devuelve `sesion_activa: true`, la app avisa antes de pedir usuario y contraseña: «Hay una sesión activa en otro dispositivo. Para iniciar una nueva tendrás que confirmarlo en la TUI del PC».
 - **Flujo:**
   1. La app hace `POST /login` con credenciales correctas y recibe `202` con una solicitud pendiente.
-  2. La app muestra «Hay una sesión activa en Pixel 8. Confirma en la TUI del PC que quieres cerrarla», con una cuenta atrás y un botón para cancelar, y consulta `GET /login/solicitud/{id}`.
+  2. La app muestra «Hay una sesión activa en Pixel 8. Confirma en la TUI del PC que quieres cerrarla», con una cuenta atrás y un botón para cancelar, y consulta `GET /login/solicitud/{id}`. Si se cancela, retira la solicitud con `DELETE` y la pregunta desaparece de la TUI.
   3. La TUI muestra el mensaje siguiente, como diálogo si está abierta o al abrirla si hay una solicitud pendiente:
 
      ```
@@ -194,7 +198,7 @@ El agente reconvierte los `422` por defecto de FastAPI a este formato. Cualquier
      ```
 
      La TUI muestra también el nombre del dispositivo que lo solicita, para que el usuario vea quién intenta entrar.
-  4. **Sí:** el agente revoca la sesión anterior (su siguiente petición recibe `401`), crea la nueva y la solicitud pasa a `aprobada`. **No:** la solicitud pasa a `rechazada` y la sesión anterior sigue.
+  4. **Sí:** la solicitud pasa a `aprobada`. Cuando la app nueva pregunta, el agente revoca la sesión anterior (su siguiente petición recibe `401`) y crea la nueva. Si la app nueva ya no pregunta, la sesión anterior sigue abierta. **No:** la solicitud pasa a `rechazada` y la sesión anterior sigue.
   5. Si nadie decide en **5 minutos**, la solicitud pasa a `caducada`.
 - **Móvil perdido:** «Cerrar sesión» en la TUI (§5.2 de `01`) elimina la sesión, y desde ese momento el login funciona sin confirmación.
 - El nombre del dispositivo lo envía la app en el login y es solo informativo: no es de fiar para decidir permisos.
@@ -210,7 +214,7 @@ El emparejamiento se deshace de cuatro maneras. Las dos primeras son inmediatas;
 | 1 | El usuario pulsa **Desemparejar en la TUI** | El agente revoca la sesión y la marca como `desemparejado`. La siguiente petición de la app recibe `401 desemparejado` y la app olvida el equipo (dirección, huella, identificador iroh y token) y vuelve a la pantalla inicial. Si la app estaba sin conexión, se entera al volver a conectar. La sesión revocada se conserva en `sesion` y da ese aviso mientras no haya llegado su `caduca_en`; pasado ese plazo la app recibiría `sesion_caducada` y volvería a la bienvenida. |
 | 2 | El usuario pulsa **Desemparejar en la app** (Ajustes) | `POST /desemparejar`: el agente revoca la sesión y la app olvida el equipo. Hacerlo **antes de desinstalar** la app es la forma fiable. |
 | 3 | **Caducidad** | La sesión caduca 7 días después de iniciarla. La TUI deja de mostrar el dispositivo como emparejado. |
-| 4 | **Última conexión** en la TUI | La TUI muestra cuándo se vio por última vez al dispositivo (`sesion.ultimo_acceso`), para que el usuario decida si desemparejarlo. |
+| 4 | **Última conexión** en la TUI | La TUI muestra cuándo se vio por última vez al dispositivo (`sesion.ultimo_acceso`; con la app abierta se actualiza al menos cada 10 segundos), para que el usuario decida si desemparejarlo. |
 
 **Quitar el servicio** en la TUI no desempareja ni avisa a la app: hoy no hay ningún canal para hacerlo. El diálogo recomienda desemparejar antes desde la app (caso 2).
 
