@@ -1,13 +1,13 @@
 """Rutas de la terminal remota. Exigen sesión: la protección se añade en `main.py`."""
 
-import asyncio
 import sqlite3
 
 from fastapi import APIRouter, Depends, Header, Response, WebSocket, WebSocketDisconnect
 from fastapi.concurrency import run_in_threadpool
 from pydantic import ValidationError
 
-from sysmote.api.deps import get_connection, requiere_sesion
+from sysmote.api.deps import get_connection
+from sysmote.api.websockets import CIERRE_SIN_SESION, hasta_que_una_termine, vigilar_sesion
 from sysmote.models.terminal import NuevaTerminal, Tamano
 from sysmote.repositories.tmux_enganche import Enganche, SesionTerminada
 from sysmote.services import terminal_service
@@ -15,7 +15,6 @@ from sysmote.services.auth_error import AuthError
 
 REVISION_SESION_SEGUNDOS = 5
 CIERRE_TERMINAL_CERRADA = 4000
-CIERRE_SIN_SESION = 4001
 CIERRE_MENSAJE_INVALIDO = 1008
 CIERRE_REENGANCHAR = 1012
 
@@ -58,26 +57,6 @@ async def _recibir(websocket: WebSocket, enganche: Enganche) -> None:
             await enganche.redimensionar(tamano.columnas, tamano.filas)
 
 
-async def _vigilar_sesion(authorization: str | None, connection: sqlite3.Connection) -> None:
-    """Falla en cuanto la sesión del usuario se revoca o caduca con la terminal abierta."""
-    while True:
-        await asyncio.sleep(REVISION_SESION_SEGUNDOS)
-        await run_in_threadpool(requiere_sesion, authorization, connection)
-
-
-async def _hasta_que_una_termine(*corrutinas) -> None:
-    """Ejecuta las corrutinas a la vez; cuando una falla, para las demás y lanza su error."""
-    tareas = [asyncio.create_task(corrutina) for corrutina in corrutinas]
-    try:
-        terminadas, _ = await asyncio.wait(tareas, return_when=asyncio.FIRST_COMPLETED)
-        for tarea in terminadas:
-            tarea.result()
-    finally:
-        for tarea in tareas:
-            tarea.cancel()
-        await asyncio.gather(*tareas, return_exceptions=True)
-
-
 @router.websocket("/ws/terminal/{terminal_id}")
 async def ws_terminal(
     websocket: WebSocket,
@@ -96,10 +75,10 @@ async def ws_terminal(
     try:
         tamano = Tamano.model_validate_json(await websocket.receive_text())
         enganche = await Enganche.abrir(terminal_id, tamano.columnas, tamano.filas)
-        await _hasta_que_una_termine(
+        await hasta_que_una_termine(
             _enviar_salida(websocket, enganche),
             _recibir(websocket, enganche),
-            _vigilar_sesion(authorization, connection),
+            vigilar_sesion(authorization, connection, REVISION_SESION_SEGUNDOS),
         )
     except WebSocketDisconnect:
         pass

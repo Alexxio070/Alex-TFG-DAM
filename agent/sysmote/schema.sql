@@ -89,7 +89,8 @@ CREATE TABLE IF NOT EXISTS accion_rapida (
 CREATE UNIQUE INDEX IF NOT EXISTS accion_nombre_unico
     ON accion_rapida (usuario_id, COALESCE(grupo_id, 0), nombre);
 
--- `comando` guarda el que se ejecutó, aunque la acción se edite después.
+-- `comando` guarda el que se ejecutó, aunque la acción se edite después. `notificar`, si hay
+-- que guardar un aviso cuando termine.
 CREATE TABLE IF NOT EXISTS ejecucion (
     id INTEGER PRIMARY KEY,
     accion_id INTEGER NOT NULL REFERENCES accion_rapida(id) ON DELETE CASCADE,
@@ -99,7 +100,37 @@ CREATE TABLE IF NOT EXISTS ejecucion (
     fin TEXT,
     estado TEXT NOT NULL DEFAULT 'en_curso',
     codigo_salida INTEGER,
-    salida TEXT
+    salida TEXT,
+    notificar INTEGER NOT NULL DEFAULT 0
 );
 
 CREATE INDEX IF NOT EXISTS ejecucion_accion ON ejecucion (accion_id);
+
+-- `particion` es el punto de montaje que vigila una regla de disco; en las demás es nulo.
+CREATE TABLE IF NOT EXISTS regla_alerta (
+    id INTEGER PRIMARY KEY,
+    usuario_id INTEGER NOT NULL REFERENCES usuario(id),
+    nombre TEXT NOT NULL,
+    metrica TEXT NOT NULL,
+    particion TEXT,
+    operador TEXT NOT NULL,
+    umbral REAL NOT NULL,
+    duracion_seg INTEGER NOT NULL,
+    cooldown_seg INTEGER NOT NULL,
+    activa INTEGER NOT NULL DEFAULT 1,
+    creado_en TEXT NOT NULL
+);
+
+-- AUTOINCREMENT: un id no se repite aunque se vacíe el historial, porque el móvil pide los avisos
+-- posteriores al último que recibió. Un aviso se conserva aunque se borre lo que lo causó.
+CREATE TABLE IF NOT EXISTS notificacion (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    usuario_id INTEGER NOT NULL REFERENCES usuario(id),
+    origen TEXT NOT NULL,
+    regla_id INTEGER REFERENCES regla_alerta(id) ON DELETE SET NULL,
+    ejecucion_id INTEGER REFERENCES ejecucion(id) ON DELETE SET NULL,
+    titulo TEXT NOT NULL,
+    mensaje TEXT NOT NULL,
+    fecha TEXT NOT NULL,
+    leida INTEGER NOT NULL DEFAULT 0
+);

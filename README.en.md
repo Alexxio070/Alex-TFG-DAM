@@ -73,11 +73,12 @@ Everything is on one screen and each action has a key. Notes are still missing: 
 | App settings (units, theme, connection mode) | Available |
 | Remote terminal with the user's real shell (persistent tmux sessions) | Available; tested on a physical phone over the local network and over iroh |
 | Quick actions (saved commands, with history) | Available; tested on a physical phone over the local network and over iroh |
+| PC notifications: `sysmote notify`, quick action finished and alert rules (CPU, RAM, temperature and disk) | Available; tested on a physical phone over iroh, with the phone locked |
 | Shared space for notes and links between phone and PC | Interface done, not connected to the agent yet |
 
 ## Current status
 
-December 2026. The app and the agent now have a login: the account is created with a one-time code given by the TUI, and the PC's real metrics only show with a session open, both over the local network (with HTTPS) and from another network through iroh. Both paths have been tested with the login on a physical phone. The remote terminal opens the PC's real shell over both paths, and its sessions keep running even if the app is closed. Quick actions run saved commands with one tap and keep their history. The Notes screen has the final interface with sample data. The agent is installed with `pipx` and can keep running as a user service (see below); the service has not been tested on a clean machine yet.
+December 2026. The app and the agent now have a login: the account is created with a one-time code given by the TUI, and the PC's real metrics only show with a session open, both over the local network (with HTTPS) and from another network through iroh. Both paths have been tested with the login on a physical phone. The remote terminal opens the PC's real shell over both paths, and its sessions keep running even if the app is closed. Quick actions run saved commands with one tap and keep their history. Notifications from the PC reach the phone even when it is locked; whether some manufacturers cut them off after hours in the background is still to be checked. The Notes screen has the final interface with sample data. The agent is installed with `pipx` and can keep running as a user service (see below); the service has not been tested on a clean machine yet.
 
 > [!IMPORTANT]
 > The APK in the `v0.1-beta` release **predates the login** and does not work with the current agent. Until a new one is published, build the app from the source code (see below).
@@ -91,7 +92,7 @@ December 2026. The app and the agent now have a login: the account is created wi
 - [x] Agent installation as a user service
 - [x] Real remote terminal
 - [x] Quick actions
-- [ ] Notifications and alert rules
+- [x] Notifications and alert rules
 - [ ] Processes
 - [ ] Shared notes between phone and PC
 - [ ] QR scanner in the app and automatic discovery on the local network (the TUI already shows the QR)

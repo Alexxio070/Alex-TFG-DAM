@@ -1,4 +1,4 @@
-"""Comando `sysmote`: sin argumentos abre la TUI; `sysmote serve` ejecuta el agente sin ella."""
+"""Comando `sysmote`: sin argumentos abre la TUI; `serve` ejecuta el agente sin ella y `notify` avisa al móvil."""
 
 import signal
 import time
@@ -39,3 +39,17 @@ def serve() -> None:
         pass
     finally:
         servidores.detener()
+
+
+@app.command()
+def notify(mensaje: str) -> None:
+    """Envía un aviso al móvil a través del agente en marcha."""
+    from sysmote import socket_avisos
+
+    try:
+        respuesta = socket_avisos.enviar(mensaje)
+    except OSError:
+        respuesta = "No se ha podido hablar con el agente. Comprueba que está en marcha."
+    if respuesta != socket_avisos.ACEPTADO:
+        typer.echo(respuesta or "El agente no ha podido guardar el aviso", err=True)
+        raise typer.Exit(1)

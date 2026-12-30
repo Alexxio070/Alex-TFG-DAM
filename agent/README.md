@@ -34,6 +34,7 @@ python3 -m venv ~/.local/share/sysmote/venv
 |---|---|
 | `sysmote` | Abre la interfaz de terminal y, si no hay ya un agente en marcha, lo arranca hasta que sales |
 | `sysmote serve` | Ejecuta el agente sin interfaz; es lo que arranca el servicio |
+| `sysmote notify "mensaje"` | Guarda un aviso en el historial, desde cualquier script; la app aún no lo muestra |
 | `sysmote --help` | Muestra la ayuda |
 
 El agente abre HTTPS en el puerto 8443 (toda la red local), un HTTP interno solo en `127.0.0.1:8444` y el túnel iroh.

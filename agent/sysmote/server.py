@@ -1,8 +1,9 @@
 """Servidores del agente: HTTPS para USB/LAN, HTTP interno para el túnel iroh y el túnel iroh.
 
-Los tres sirven la misma app de FastAPI (`main.py`) y corren en un hilo aparte con su propio
-bucle de eventos, para no bloquear la TUI ni quitarle el control de Ctrl+C. Por iroh no hace falta
-TLS propio: iroh ya cifra la conexión y autentica al agente por su identificador.
+Los tres sirven la misma app de FastAPI (`main.py`) y corren, junto al socket de `sysmote notify`,
+en un hilo aparte con su propio bucle de eventos, para no bloquear la TUI ni quitarle el control de
+Ctrl+C. Por iroh no hace falta TLS propio: iroh ya cifra la conexión y autentica al agente por su
+identificador.
 """
 
 import asyncio
@@ -11,9 +12,9 @@ import threading
 
 import uvicorn
 
-from sysmote import iroh_tunnel, rutas
+from sysmote import iroh_tunnel, rutas, socket_avisos
 from sysmote.main import app
-from sysmote.services import pairing_service, tls_service
+from sysmote.services import pairing_service, tls_service, vigilancia_service
 from sysmote.services.servicio_service import PUERTO_INTERNO
 
 ESPERA_REINICIO_IROH_SEGUNDOS = 5
@@ -67,21 +68,29 @@ class Servidores:
         self._errores: dict[str, str] = {}
         self._iroh_vivo = False
         self._hilo: threading.Thread | None = None
+        self._vigilante: threading.Thread | None = None
+        self._parar_vigilante = threading.Event()
         self._bucle: asyncio.AbstractEventLoop | None = None
         self._parar: asyncio.Event | None = None
 
     def iniciar(self) -> None:
-        """Arranca los servidores en un hilo aparte y vuelve enseguida."""
+        """Arranca los servidores y la vigilancia de las reglas, cada uno en su hilo, y vuelve enseguida."""
         self._hilo = threading.Thread(target=lambda: asyncio.run(self._servir()), daemon=True)
         self._hilo.start()
+        self._vigilante = threading.Thread(
+            target=vigilancia_service.vigilar, args=(self._parar_vigilante,), daemon=True
+        )
+        self._vigilante.start()
 
     def detener(self) -> None:
-        """Para los servidores y espera a que el hilo termine (como mucho 5 segundos)."""
-        if self._hilo is None:
+        """Para los servidores y espera a que sus hilos terminen (como mucho 5 segundos cada uno)."""
+        if self._hilo is None or self._vigilante is None:
             return
+        self._parar_vigilante.set()
         if self._bucle is not None and self._parar is not None:
             self._bucle.call_soon_threadsafe(self._parar.set)
         self._hilo.join(timeout=5)
+        self._vigilante.join(timeout=5)
 
     def estado(self) -> dict[str, str]:
         """Devuelve el estado de cada servidor para mostrarlo en la TUI.
@@ -109,15 +118,25 @@ class Servidores:
             asyncio.create_task(self._ejecutar("https", self._https.serve())),
             asyncio.create_task(self._ejecutar("interno", self._interno.serve())),
         ]
+        avisos = asyncio.create_task(self._avisos())
+        tareas.append(avisos)
         if self._con_iroh:
             tunel = asyncio.create_task(self._ejecutar("iroh", self._tunel()))
             tareas.append(tunel)
         await self._parar.wait()
         self._https.should_exit = True
         self._interno.should_exit = True
+        avisos.cancel()
         if self._con_iroh:
             tunel.cancel()
         await asyncio.gather(*tareas, return_exceptions=True)
+
+    async def _avisos(self) -> None:
+        """Atiende `sysmote notify`. Si no puede, el resto del agente sigue funcionando."""
+        try:
+            await socket_avisos.servir()
+        except (OSError, RuntimeError) as error:
+            logger.warning("`sysmote notify` no está disponible: %s", error)
 
     async def _tunel(self) -> None:
         """Mantiene el túnel iroh: si falla o termina, lo vuelve a arrancar tras una espera."""
