@@ -119,6 +119,7 @@ Este documento recoge, por orden cronológico, las cosas que **originalmente era
 | 30/12/2026 | App | Escáner de QR con `flutter_zxing`, en lugar de `mobile_scanner` | Aplicado, falta probarlo en el móvil |
 | 30/12/2026 | Agente y app | mDNS: el agente se anuncia y la app encuentra su dirección | Aplicado, falta probarlo en el móvil |
 | 30/12/2026 | App | «Compartir con…» pasa de idea futura a la fase 7 | Aplicado, falta probarlo en el móvil |
+| 30/12/2026 | App | Crear la cuenta e iniciar sesión, sin campos innecesarios | Aplicado |
 
 ---
 
@@ -1139,3 +1140,11 @@ Correcciones aplicadas tras revisar todos los documentos frente al código:
 - **Sin paquete nuevo:** la app ya tenía canales con Kotlin y bastan dos clases pequeñas.
 - **Afecta a:** `01`, `04`, `06`, `07`, `09`, `doc/ui/`, los README y esta entrada. Código: `App-movil/`.
 - **Estado:** aplicado. Comprobado con las pruebas automáticas y en el emulador (Android 15) con un agente aislado, también desde el menú real de Android. Falta probarlo en un móvil.
+
+### 30/12/2026 — Formularios de la cuenta más cortos
+
+- **Qué era:** los dos formularios pedían el nombre del dispositivo, y «Crear la cuenta» mostraba el código de registro aunque viniera del QR.
+- **Qué es ahora:** solo usuario y contraseña. El código se pide únicamente si no se ha escaneado el QR.
+- **Por qué:** el usuario no necesita ninguno de los dos datos. El nombre del móvil lo lee la app y lo sigue enviando, porque la TUI lo muestra.
+- **El código no desaparece:** demuestra que quien crea la cuenta tiene delante el PC. Con el QR va por dentro; a mano hay que escribirlo.
+- **Afecta a:** `02`, `doc/ui/` y esta entrada. Código: `App-movil/`. El agente no cambia.

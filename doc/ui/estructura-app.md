@@ -35,7 +35,7 @@ lib/
   data/                          de dónde salen los datos
     models/                      home_item, macro_run, metrics, note, note_links, notice, alert_rule, brand_help (pasos de cada fabricante), pairing_data (lectura y validación del QR), settings, auth (enums, constantes y los tipos del contrato de login)
     repositories/                interfaces abstractas, incluidas AuthRepository y TokenStorage; agent_exceptions.dart: errores comunes del agente (inalcanzable, con su causa, y sesión perdida o caducada)
-    device_name.dart             nombre del dispositivo que se propone al iniciar sesión o registrar la cuenta (fabricante y modelo del móvil)
+    device_name.dart             nombre del dispositivo que se envía al iniciar sesión o registrar la cuenta (fabricante y modelo del móvil)
     agent_metrics_repository.dart  parte común de los repositorios de métricas del agente (parseo del JSON, loadInfo, loadHistory, watch)
     agent_auth_repository.dart   parte común de los repositorios de autenticación (traduce las respuestas y errores del contrato de la fase 3)
     agent_api.dart               peticiones al agente y sus errores, común a la terminal y las macros
