@@ -72,11 +72,13 @@ Todo se ve en una sola pantalla y cada acción tiene una tecla. Las capturas usa
 | Terminal remota con la shell real del usuario (sesiones persistentes con tmux) | Disponible; probada en un móvil físico por red local y por iroh |
 | Acciones rápidas (comandos guardados, con historial) | Disponible; probada en un móvil físico por red local y por iroh |
 | Notificaciones del PC: `sysmote notify`, fin de una acción rápida y reglas de alerta (CPU, RAM, temperatura y disco) | Disponible; probadas en un móvil físico por iroh, con el móvil bloqueado |
-| Espacio compartido de notas y enlaces entre móvil y PC | Hecho |
+| Espacio compartido de notas y enlaces entre móvil y PC | Disponible; probado en un móvil físico por iroh |
+| Emparejamiento escaneando un QR | Disponible; probado en un móvil físico |
+| Búsqueda del PC en la red local (mDNS) | Disponible; probada en un móvil físico, salvo el cambio de IP del PC |
 
 ## Estado actual
 
-Diciembre de 2026. La app y el agente ya tienen login: se crea la cuenta con un código de un solo uso que da la TUI, y las métricas reales del PC solo se ven con la sesión iniciada, tanto por red local (con HTTPS) como desde otra red a través de iroh. Las dos vías se han probado con el login en un móvil físico. La terminal remota abre la shell real del PC por las dos vías, y sus sesiones siguen en marcha aunque se cierre la app. Las acciones rápidas ejecutan comandos guardados con un toque y conservan su historial. Los avisos del PC llegan al móvil aunque esté bloqueado; falta comprobar si algunos fabricantes los cortan tras horas en segundo plano. La pantalla de Notas tiene la interfaz definitiva con datos de ejemplo. El agente se instala con `pipx` y puede quedarse en marcha como servicio de usuario (ver más abajo); el servicio todavía no se ha probado en un equipo limpio.
+Diciembre de 2026. La app y el agente ya tienen login: se crea la cuenta con un código de un solo uso que da la TUI, y las métricas reales del PC solo se ven con la sesión iniciada, tanto por red local (con HTTPS) como desde otra red a través de iroh. Las dos vías se han probado con el login en un móvil físico. La terminal remota abre la shell real del PC por las dos vías, y sus sesiones siguen en marcha aunque se cierre la app. Las acciones rápidas ejecutan comandos guardados con un toque y conservan su historial. Los avisos del PC llegan al móvil aunque esté bloqueado; falta comprobar si algunos fabricantes los cortan tras horas en segundo plano. Las notas se comparten entre el móvil y el PC, y una instalación nueva se empareja y crea la cuenta escaneando un QR. El agente se instala con `pipx` y puede quedarse en marcha como servicio de usuario (ver más abajo); el servicio todavía no se ha probado en un equipo limpio.
 
 > [!IMPORTANT]
 > El APK de la release `v0.1-beta` es **anterior al login** y no funciona con el agente actual. Hasta que se publique uno nuevo, compila la app desde el código fuente (ver más abajo).
@@ -140,7 +142,7 @@ Cuando haya un APK con login en Releases, descárgalo e instálalo en el móvil.
 2. En la app, pulsa **Escanear QR** y apunta a la pantalla del PC. La app guarda la conexión, prueba la red local y, si no responde, iroh. Si prefieres escribir los datos, usa **Conectar con el agente**:
    - **Por red local:** modo **Local**, con el móvil en la misma red que el PC. Escribe la dirección que muestra la TUI (por ejemplo, `192.168.1.20:8443`) o pulsa **Buscar en la red**, y escribe la huella de 64 caracteres. Si no conecta, comprueba que el cortafuegos del PC permite el puerto 8443 (TCP) y, para la búsqueda, el 5353 (UDP).
    - **Desde cualquier red, por iroh:** modo **iroh**, y pega el identificador. Para probarlo, apaga el Wi-Fi del móvil y usa los datos.
-3. Regístrate con el código (ya viene puesto si escaneaste el QR), un usuario y una contraseña (mínimo 5 caracteres, un número y una mayúscula). Con la sesión iniciada, **Métricas** muestra los datos reales del PC.
+3. Regístrate con el código (si escaneaste el QR, no hace falta: la app no lo pide), un usuario y una contraseña (mínimo 5 caracteres, un número y una mayúscula). Con la sesión iniciada, **Métricas** muestra los datos reales del PC.
 
 > [!NOTE]
 > El 19/11/2026 se probó con un móvil físico (Xiaomi Redmi 13C, Android 15) y la TUI abierta: registro, login y métricas por red local, y login completo por iroh con datos móviles.

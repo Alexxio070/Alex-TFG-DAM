@@ -74,11 +74,13 @@ Everything is on one screen and each action has a key. The screenshots use sampl
 | Remote terminal with the user's real shell (persistent tmux sessions) | Available; tested on a physical phone over the local network and over iroh |
 | Quick actions (saved commands, with history) | Available; tested on a physical phone over the local network and over iroh |
 | PC notifications: `sysmote notify`, quick action finished and alert rules (CPU, RAM, temperature and disk) | Available; tested on a physical phone over iroh, with the phone locked |
-| Shared space for notes and links between phone and PC | Done |
+| Shared space for notes and links between phone and PC | Available; tested on a physical phone over iroh |
+| Pairing by scanning a QR | Available; tested on a physical phone |
+| Finding the PC on the local network (mDNS) | Available; tested on a physical phone, except for a change of the PC's IP |
 
 ## Current status
 
-December 2026. The app and the agent now have a login: the account is created with a one-time code given by the TUI, and the PC's real metrics only show with a session open, both over the local network (with HTTPS) and from another network through iroh. Both paths have been tested with the login on a physical phone. The remote terminal opens the PC's real shell over both paths, and its sessions keep running even if the app is closed. Quick actions run saved commands with one tap and keep their history. Notifications from the PC reach the phone even when it is locked; whether some manufacturers cut them off after hours in the background is still to be checked. The Notes screen has the final interface with sample data. The agent is installed with `pipx` and can keep running as a user service (see below); the service has not been tested on a clean machine yet.
+December 2026. The app and the agent now have a login: the account is created with a one-time code given by the TUI, and the PC's real metrics only show with a session open, both over the local network (with HTTPS) and from another network through iroh. Both paths have been tested with the login on a physical phone. The remote terminal opens the PC's real shell over both paths, and its sessions keep running even if the app is closed. Quick actions run saved commands with one tap and keep their history. Notifications from the PC reach the phone even when it is locked; whether some manufacturers cut them off after hours in the background is still to be checked. Notes are shared between the phone and the PC, and a new installation pairs and creates the account by scanning a QR. The agent is installed with `pipx` and can keep running as a user service (see below); the service has not been tested on a clean machine yet.
 
 > [!IMPORTANT]
 > The APK in the `v0.1-beta` release **predates the login** and does not work with the current agent. Until a new one is published, build the app from the source code (see below).
@@ -142,7 +144,7 @@ Once there is an APK with the login in Releases, download it and install it on y
 2. In the app, tap **Escanear QR** (Scan QR) and point at the PC's screen. The app saves the connection, tries the local network and, if there is no answer, iroh. To type the data instead, use **Conectar con el agente** (Connect to the agent):
    - **Over the local network:** **Local** mode, with the phone on the same network as the PC. Type the address shown in the TUI (for example, `192.168.1.20:8443`) or tap **Buscar en la red** (Search the network), and type the 64-character fingerprint. If it does not connect, check that the PC's firewall allows port 8443 (TCP) and, for the search, 5353 (UDP).
    - **From any network, through iroh:** **iroh** mode, and paste the identifier. To test it, turn off the phone's Wi-Fi and use mobile data.
-3. Register with the code (already filled in if you scanned the QR), a username and a password (at least 5 characters, a number and a capital letter). Once logged in, **Métricas** (Metrics) shows the PC's real data.
+3. Register with the code (not needed if you scanned the QR: the app does not ask for it), a username and a password (at least 5 characters, a number and a capital letter). Once logged in, **Métricas** (Metrics) shows the PC's real data.
 
 > [!NOTE]
 > On 19/11/2026 this was tested with a physical phone (Xiaomi Redmi 13C, Android 15) and the TUI open: registration, login and metrics over the local network, and a full login over iroh with mobile data.

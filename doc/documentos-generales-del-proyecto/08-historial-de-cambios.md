@@ -115,11 +115,12 @@ Este documento recoge, por orden cronológico, las cosas que **originalmente era
 | 30/12/2026 | Agente | Notas del espacio compartido, sin imágenes | Aplicado |
 | 30/12/2026 | TUI | Ventana «Notas», solo para ver y añadir | Aplicado |
 | 30/12/2026 | Agente | Los WebSocket esperan a las consultas en marcha antes de cerrarse | Aplicado |
-| 30/12/2026 | App | Notas conectadas al agente; ya no quedan datos simulados | Aplicado, falta probarlo en el móvil |
-| 30/12/2026 | App | Escáner de QR con `flutter_zxing`, en lugar de `mobile_scanner` | Aplicado, falta probarlo en el móvil |
-| 30/12/2026 | Agente y app | mDNS: el agente se anuncia y la app encuentra su dirección | Aplicado, falta probarlo en el móvil |
-| 30/12/2026 | App | «Compartir con…» pasa de idea futura a la fase 7 | Aplicado, falta probarlo en el móvil |
+| 30/12/2026 | App | Notas conectadas al agente; ya no quedan datos simulados | Aplicado |
+| 30/12/2026 | App | Escáner de QR con `flutter_zxing`, en lugar de `mobile_scanner` | Aplicado |
+| 30/12/2026 | Agente y app | mDNS: el agente se anuncia y la app encuentra su dirección | Aplicado, falta probar el cambio de IP en el móvil |
+| 30/12/2026 | App | «Compartir con…» pasa de idea futura a la fase 7 | Aplicado |
 | 30/12/2026 | App | Crear la cuenta e iniciar sesión, sin campos innecesarios | Aplicado |
+| 30/12/2026 | Plan / Documentación | La fase 7 se da por cerrada | Aplicado en la documentación |
 
 ---
 
@@ -1105,7 +1106,7 @@ Correcciones aplicadas tras revisar todos los documentos frente al código:
 - **Texto retirado:** el formulario avisaba de qué pasa si la nota se edita también en el PC. Desde el PC no se puede editar.
 - **Límite conocido:** si el PC guarda la nota pero la respuesta no llega a tiempo, al reintentar queda duplicada.
 - **Afecta a:** `01`, `04`, `doc/agente/notas.md`, `doc/ui/`, los README y esta entrada. Código: `App-movil/`.
-- **Estado:** aplicado. Comprobado con las pruebas automáticas y en el emulador (Android 15) contra un agente aislado, por HTTPS y por iroh. Falta probarlo en un móvil.
+- **Estado:** aplicado. Comprobado con las pruebas automáticas y en el emulador (Android 15) contra un agente aislado, por HTTPS y por iroh. Probado después en un móvil (ver el cierre de la fase 7).
 
 ### 30/12/2026 — Escáner de QR en la app
 
@@ -1117,7 +1118,7 @@ Correcciones aplicadas tras revisar todos los documentos frente al código:
 - **Seguridad:** el QR se valida entero antes de guardar nada. Con un PC ya emparejado se pide confirmación, y el token del anterior se borra antes de guardar la conexión nueva. «Mismo PC» exige que coincidan la huella y el identificador iroh, porque por iroh no se comprueba la huella.
 - **Corregido:** el código de ejemplo del contrato llevaba un 9, que no existe en base32.
 - **Afecta a:** `01`, `02`, `04`, `05`, `07`, `doc/agente/`, `doc/ui/`, los README y esta entrada. Código: `App-movil/`.
-- **Estado:** aplicado. Comprobado con las pruebas automáticas y en el emulador (Android 15), con un QR real delante de la cámara simulada y un agente aislado, por HTTPS y por iroh. Falta probarlo en un móvil.
+- **Estado:** aplicado. Comprobado con las pruebas automáticas y en el emulador (Android 15), con un QR real delante de la cámara simulada y un agente aislado, por HTTPS y por iroh. Probado después en un móvil (ver el cierre de la fase 7).
 
 ### 30/12/2026 — Descubrimiento del PC en la red local (mDNS)
 
@@ -1129,7 +1130,7 @@ Correcciones aplicadas tras revisar todos los documentos frente al código:
 - **Paquetes:** `zeroconf` en el agente y `bonsoir` en la app, los previstos en `02`.
 - **Corregido:** el autor de `bonsoir` en las referencias.
 - **Afecta a:** `01`, `02`, `04`, `05`, `07`, `doc/agente/`, `doc/ui/`, los README y esta entrada. Código: `agent/` y `App-movil/`.
-- **Estado:** aplicado. Comprobado con las pruebas automáticas; el anuncio, en vivo junto a Avahi; la búsqueda, en el emulador (Android 15) con anuncios creados dentro de él, porque su red está aislada. Falta probarlo entre un móvil y el PC.
+- **Estado:** aplicado. Comprobado con las pruebas automáticas; el anuncio, en vivo junto a Avahi; la búsqueda, en el emulador (Android 15) con anuncios creados dentro de él, porque su red está aislada. Probado después entre un móvil y el PC, salvo el cambio de IP (ver el cierre de la fase 7).
 
 ### 30/12/2026 — «Compartir con…» de Android
 
@@ -1139,7 +1140,7 @@ Correcciones aplicadas tras revisar todos los documentos frente al código:
 - **Cómo:** una actividad nativa sin pantalla (`ShareActivity`) recibe el texto y abre la app. La pantalla principal no lo recibe directamente porque Android la crearía otra vez dentro de la app de origen, y las dos usarían el mismo motor de Flutter.
 - **Sin paquete nuevo:** la app ya tenía canales con Kotlin y bastan dos clases pequeñas.
 - **Afecta a:** `01`, `04`, `06`, `07`, `09`, `doc/ui/`, los README y esta entrada. Código: `App-movil/`.
-- **Estado:** aplicado. Comprobado con las pruebas automáticas y en el emulador (Android 15) con un agente aislado, también desde el menú real de Android. Falta probarlo en un móvil.
+- **Estado:** aplicado. Comprobado con las pruebas automáticas y en el emulador (Android 15) con un agente aislado, también desde el menú real de Android. Probado después en un móvil (ver el cierre de la fase 7).
 
 ### 30/12/2026 — Formularios de la cuenta más cortos
 
@@ -1148,3 +1149,13 @@ Correcciones aplicadas tras revisar todos los documentos frente al código:
 - **Por qué:** el usuario no necesita ninguno de los dos datos. El nombre del móvil lo lee la app y lo sigue enviando, porque la TUI lo muestra.
 - **El código no desaparece:** demuestra que quien crea la cuenta tiene delante el PC. Con el QR va por dentro; a mano hay que escribirlo.
 - **Afecta a:** `02`, `doc/ui/` y esta entrada. Código: `App-movil/`. El agente no cambia.
+
+### 30/12/2026 — La fase 7 se da por cerrada
+
+- **Qué era:** la fase 7 figuraba en curso, a falta de probarla en un móvil.
+- **Qué es ahora:** figura como cerrada. En un Xiaomi Redmi 13C, una instalación nueva crea la cuenta escaneando el QR y las notas van en los dos sentidos. La lista de pruebas está en `04`.
+- **Por qué:** se cumple su «Terminada cuando»; lo que queda no impide empezar la fase 8.
+- **Pendiente:** las notas en modo Local por Wi-Fi y la reconexión al cambiar la IP del PC. El cortafuegos del PC no dejaba entrar al puerto del agente de pruebas.
+- **Corregido:** los README decían que el código de registro aparece puesto al escanear el QR y que Notas usaba datos de ejemplo.
+- **Afecta a:** `01`, `04`, los README, `doc/ui/interfaz-app.md` y esta entrada.
+- **Estado:** aplicado en la documentación.
