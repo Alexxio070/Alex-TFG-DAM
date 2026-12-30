@@ -1,6 +1,6 @@
 # Tests del agente
 
-Documentación de los tests de [`agent/tests/`](../../agent/tests/): qué prueba cada archivo y para qué sirve. Hay 355 tests (342 del agente y 13 del túnel iroh), todos automáticos; ninguno requiere pasos manuales.
+Documentación de los tests de [`agent/tests/`](../../agent/tests/): qué prueba cada archivo y para qué sirve. Hay 382 tests (369 del agente y 13 del túnel iroh), todos automáticos; ninguno requiere pasos manuales.
 
 ```bash
 cd agent && .venv/bin/pytest -q
@@ -39,6 +39,7 @@ cd agent && .venv/bin/pytest -q
 | [`test_notificaciones.py`](../../agent/tests/test_notificaciones.py) | 13 | El historial de notificaciones y sus filtros | Integración |
 | [`test_notify.py`](../../agent/tests/test_notify.py) | 8 | `sysmote notify` y el socket del agente | Integración (socket real) |
 | [`test_reglas.py`](../../agent/tests/test_reglas.py) | 14 | Las rutas de las reglas de alerta | Integración |
+| [`test_notas.py`](../../agent/tests/test_notas.py) | 27 | Las notas del espacio compartido y sus rutas | Integración |
 | [`test_vigilancia_service.py`](../../agent/tests/test_vigilancia_service.py) | 16 | Cuándo avisa una regla de alerta, con métricas y reloj simulados | Unitario (SQLite) |
 | [`test_eventos.py`](../../agent/tests/test_eventos.py) | 10 | El envío de avisos al móvil por `WS /ws/events` | Integración |
 | [`test_exportacion.py`](../../agent/tests/test_exportacion.py) | 5 | Exportar los datos y la estructura de la base de datos | Unitario (SQLite) |
@@ -324,6 +325,18 @@ Usa un tmux real, como `test_terminal.py`, y espera a que cada comando termine d
 | CRUD | Crear, editar, listar y borrar; `404` si la regla ya no existe | Una regla que no se guarda como se pidió |
 | Validación | Datos fuera de rango, disco sin partición o partición en otra métrica dan `422` (10 casos); la temperatura puede pasar de 100 | Reglas que nunca avisarían o que avisarían sin parar |
 | Sesión | Las cuatro rutas dan `401` sin token | Reglas editables sin iniciar sesión |
+
+## `test_notas.py`: notas del espacio compartido
+
+| Grupo | Qué comprueba | Qué fallo detecta |
+|---|---|---|
+| CRUD | Crear, editar, listar y borrar; editar cambia la fecha y el tipo, pero no el origen | Datos que no se guardan |
+| Dos lados | Una nota creada en el PC se ve desde la API; si los dos editan la misma, queda el último cambio | Que la TUI y la app no vean lo mismo |
+| Listado | La última modificada, primero; la búsqueda no distingue mayúsculas y toma `%` y `_` como texto | Una búsqueda que devuelve de más |
+| Tipo | 13 textos con y sin enlaces, también con `ñ` y puntuación | Que el agente y la app no coincidan en qué es un enlace |
+| Validación | Vacía, solo espacios, demasiado larga, nula o con un texto no válido da `422`; cabe la longitud máxima | Notas vacías o un error `500` |
+| Errores | `404 nota_desconocida` si ya no existe; sin sesión, `401` | Una ruta abierta, o un error que la app confunda con un agente antiguo |
+| Base de datos anterior | Recibe la tabla sin perder datos | Un agente que no arranca al actualizar |
 
 ## `test_vigilancia_service.py`: comprobación de las reglas
 

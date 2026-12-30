@@ -81,13 +81,14 @@ Este documento complementa a los archivos 01–06, 08 y 09. Aquellos describen *
 ### 3.5 Espacio compartido (dentro del TFG, decidido el 12/10/2026)
 - **Sustituye al explorador y la transferencia de archivos**, que pasan a `06-ideas-de-futuro.md`.
 - Notas de texto y enlaces entre el móvil y el PC, en la fase 7, reutilizando el patrón del CRUD de la fase 5. Sin actualización al momento (es una app para usar lejos del PC); si los dos lados editan la misma nota, gana el último cambio. Detalle en `01` §3 (Módulo F).
-- **Imágenes: aún pensándolo** (§3.8).
+- **Sin imágenes (30/12/2026):** quedan como idea futura (`06`).
+- **Máximo de 10 000 caracteres por nota (30/12/2026):** de sobra para un texto o una lista de comandos, y evita guardar archivos enteros.
 - **Pantalla de Notas:** lista de tarjetas con búsqueda y formulario aparte, en lugar del campo de texto único del prototipo v1. Detalle en `../ui/historico/ui-v2/design.md`.
 
 ### 3.6 Requisitos mínimos de DAM
 Se evaluó el proyecto contra la normativa del centro. Huecos detectados y cómo se resolvieron:
 - **CRUD de 2 entidades relacionadas:** se añadieron las **acciones rápidas**: `grupo` 1:N `accion_rapida` 1:N `ejecucion`, con CRUD completo de grupos y acciones. Refuerzo con `regla_alerta` 1:N `notificacion` y con `nota` (espacio compartido).
-- **BD de 3–4 tablas:** el diseño tiene 11 tablas (10 desde la fase 6), con `schema.sql` y repositorios.
+- **BD de 3–4 tablas:** el diseño tiene 11 tablas, con `schema.sql` y repositorios.
 - **Diseño de BD, casos de uso, pruebas y capturas en la memoria:** incluidos en la documentación y en el plan.
 - **Elemento diferenciador:** cubierto de sobra (cámara/QR, servicio en segundo plano con notificaciones, P2P, terminal remota).
 - **Flutter:** la normativa cita "Android Studio, Kotlin, Java" y Flutter no aparece, pero **el tutor lo aceptó (26/09/2026)**. Riesgo cerrado.
@@ -105,7 +106,6 @@ Con su fecha límite para resolverlas. Cuando una se cierre, se pasa a la secci�
 
 | Decisión | Estado | Cuándo resolverla |
 |---|---|---|
-| Imágenes en el espacio compartido | **Aún pensándolo** (fuera del alcance confirmado) | Antes de la fase 7 |
 | Fecha exacta del hito de febrero y fecha oficial de entrega de la memoria | **Pendiente de revisión** | Cuando se conozcan |
 | ¿La red del centro deja salir el tráfico de iroh hacia los relés? (forma prevista de probarlo: abajo) | **Pendiente de revisión** (14/11/2026) | Antes de la defensa |
 | Nombre «Sysmote» y marcas: comprobación preliminar en TMview (EUIPO, noviembre de 2026, solo marcas activas): ningún resultado idéntico. Existen un producto de Priente Software (`sysmote.com`) y el proyecto `freol35241/sysmote` en GitHub (Apache-2.0, 2021-2022). TMview no es una fuente oficial ni asesoría legal | **Pendiente de decidir** si hace falta una consulta legal o cambiar de nombre | Antes de publicar la primera versión |

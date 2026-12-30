@@ -268,7 +268,7 @@ La app usa la lista para elegir entre el repositorio real y el *placeholder* de 
 ## 8. Fuera de esta fase
 
 - WebSocket: el token viaja en la cabecera `Authorization` del *handshake*. El de la terminal está en [`../terminal/02-implementacion.md`](../terminal/02-implementacion.md) §2; el de eventos, en [`notificaciones.md`](notificaciones.md).
-- Todo el CRUD (acciones, notas, reglas, notificaciones): sus rutas están en `01` §3 y se protegen con este mismo mecanismo. El historial de notificaciones y las reglas, en [`notificaciones.md`](notificaciones.md).
+- Todo el CRUD (acciones, notas, reglas, notificaciones): sus rutas están en `01` §3 y se protegen con este mismo mecanismo. El historial de notificaciones y las reglas, en [`notificaciones.md`](notificaciones.md); las notas, en [`notas.md`](notas.md).
 
 ## Decisiones y puntos abiertos
 
