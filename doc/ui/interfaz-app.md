@@ -1,11 +1,11 @@
 # Diseño final de la interfaz
 
-> **Estado: definitivo.** Refleja el código real de `App-movil/lib/`, verificado leyendo cada pantalla el 20/10/2026; Métricas y la conexión de Ajustes, revisadas de nuevo el 14/11/2026; login y huella del certificado, el 18/11/2026; Inicio, el 23/12/2026. Sustituye a [`historico/ui-v1/design.md`](historico/ui-v1/design.md) y [`historico/ui-v2/design.md`](historico/ui-v2/design.md) como referencia de diseño; esos dos documentos se conservan como **historial** de cómo se llegó hasta aquí (el prototipo inicial y la primera especificación de Notas).
+> **Estado: definitivo.** Refleja el código real de `App-movil/lib/`, verificado leyendo cada pantalla el 20/10/2026; Métricas y la conexión de Ajustes, revisadas de nuevo el 14/11/2026; login y huella del certificado, el 18/11/2026; Inicio, el 23/12/2026; Notas, el 30/12/2026. Sustituye a [`historico/ui-v1/design.md`](historico/ui-v1/design.md) y [`historico/ui-v2/design.md`](historico/ui-v2/design.md) como referencia de diseño; esos dos documentos se conservan como **historial** de cómo se llegó hasta aquí (el prototipo inicial y la primera especificación de Notas).
 
 ## 0. Cómo leer este documento
 
 - Cada pantalla se describe tal como está implementada hoy, no como se planeó. Donde el código y un diseño anterior discrepaban, gana el código, y se anota el porqué.
-- **Qué es simulado y qué no:** Notas sigue con un repositorio `Fake...` en memoria (sección 8), porque esa parte del agente aún no existe. **Inicio, Métricas, Terminal, el login y Ajustes ya hablan con implementaciones reales:** por HTTPS (con la huella del certificado fijada) o por un túnel iroh, según el modo de Ajustes (ver secciones 3, 4, 7 bis y 8), y `SharedPreferencesSettingsRepository` guarda los ajustes en el móvil.
+- **Ya no hay nada simulado** (30/12/2026): toda la app habla con implementaciones reales, por HTTPS (con la huella del certificado fijada) o por un túnel iroh, según el modo de Ajustes (ver secciones 3, 4, 7 bis y 8), y `SharedPreferencesSettingsRepository` guarda los ajustes en el móvil.
 - **Login (fase 3):** sin sesión, la app solo muestra `LoginView` (sección 7 bis); `ShellView` y todas las secciones solo aparecen con una sesión abierta.
 - Las sesiones de terminal son del agente (tmux): su diseño y su API están en [`../terminal/`](../terminal/README.md). La sección 5 describe lo que hace la app con ellas.
 
@@ -141,12 +141,15 @@ Lista con scroll (`ListView`, padding 16/16/16/32+margen inferior del sistema) c
 
 ## 6. Notas
 
-Implementación ya verificada contra el código y corregida el 15/10/2026; el detalle completo está en [`historico/ui-v2/design.md`](historico/ui-v2/design.md), que sigue siendo preciso. Resumen:
+Las guarda el agente ([`../agente/notas.md`](../agente/notas.md)). Se piden al entrar en la sección, al deslizar hacia abajo (también con la lista vacía) y tras cada cambio. El diseño original está en [`historico/ui-v2/design.md`](historico/ui-v2/design.md).
 
-- Lista con búsqueda (debounce 300 ms), recarga al deslizar y tarjetas de texto **seleccionable** (`SelectableText.rich`, 13 sp) con los enlaces detectados en cualquier parte del contenido, pulsables y subrayados en color de acento.
+- Lista con búsqueda (debounce 300 ms) y tarjetas de texto **seleccionable** (`SelectableText.rich`, 13 sp) con los enlaces detectados en cualquier parte del contenido, pulsables y subrayados en color de acento.
 - El tipo de nota (texto/enlace) lo calcula el agente, no la app; el modelo `Note` del cliente ni siquiera tiene ese campo.
 - Pie de cada tarjeta: origen + fecha relativa, y dos iconos (copiar, siempre con el aviso «Copiado»; editar).
-- Formulario de un único campo (`surface`, 16 sp, mínimo 6 líneas), sin selector de tipo; «Eliminar» solo al editar, con confirmación.
+- Formulario de un único campo (`surface`, 16 sp, mínimo 6 líneas), sin selector de tipo y con un máximo de 10 000 caracteres; «Eliminar» solo al editar, con confirmación.
+- Si no se pueden cargar, el motivo y «Reintentar», no «Aún no hay notas». Si falla el guardado, el formulario sigue abierto con lo escrito y el motivo.
+- Si la sesión ya no vale, se vuelve a la bienvenida, también con el formulario abierto; en ese caso lo escrito se pierde.
+- Si el PC guarda la nota pero su respuesta no llega a tiempo, al reintentar queda duplicada.
 
 ## 6 bis. Avisos
 
@@ -254,15 +257,11 @@ La comprobación empieza por el token guardado: si el agente lo acepta, la app e
 
 **Sesión no válida:** si el agente responde `401 no_autenticado` a una petición con token (se revocó desde la TUI, se cerró la sesión en el PC o el token ya no vale), la app borra el token y muestra la bienvenida con el popup «Tu sesión ya no es válida. Inicia sesión de nuevo.». Lo comprueba sola cada 10 segundos con la app abierta y al volver a ella; sin conexión no cierra la sesión, solo cambia el indicador del menú a «Desconectado». Cada popup sale una sola vez, tanto al arrancar con el token guardado como en mitad de la sesión. No sale sin token guardado, con `desemparejado` (que olvida el equipo y vuelve al estado inicial) ni con un login fallido (`credenciales_invalidas` es otro error, y se muestra en el formulario).
 
-## 8. Qué es simulado
+## 8. Repositorios reales
 
-| Repositorio | Implementación `Fake...` |
-|---|---|
-| `NotesRepository` | 3 notas de ejemplo en memoria |
+Ninguna pantalla usa ya datos simulados. Las implementaciones `Fake...` viven en `test/fakes/` y solo las usan los tests.
 
-Se registra en `main.dart`; para conectar el agente real basta con escribir la implementación nueva y cambiarla ahí. `FakeMetricsRepository` (CPU/RAM aleatorias, temperatura derivada de la CPU, 3 particiones de ejemplo) ya no está en `lib/`: vive en `test/fakes/` y solo lo usan los tests.
-
-**Repositorios ya no simulados:**
+- `NotesRepository`: `AgentNotesRepository`, sobre el mismo `AgentApi`. Probado en el emulador contra un agente aislado, por HTTPS y por iroh (30/12/2026). Falta probarlo en un móvil.
 - `RuleRepository`: `AgentRuleRepository`, sobre el mismo `AgentApi`. Probado contra el agente real en el emulador y en un Xiaomi Redmi 13C, por iroh con datos móviles (30/12/2026).
 - `NoticeRepository`: `AgentNoticeRepository`, sobre el mismo `AgentApi`. Probado contra el agente real en el emulador y en un Xiaomi Redmi 13C, por iroh con datos móviles (30/12/2026).
 - `MacroRepository`: `AgentMacroRepository`, sobre el mismo `AgentApi` que la terminal. Probado contra el agente real en un Xiaomi Redmi 13C, por red local y por iroh con datos móviles (24/12/2026).

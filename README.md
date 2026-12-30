@@ -40,7 +40,7 @@ Es un proyecto de fin de grado de Desarrollo de Aplicaciones Multiplataforma (DA
 
 </div>
 
-La pantalla de Notas muestra hoy datos de ejemplo: todavía no está conectada al agente. Las de Inicio, Métricas y Terminal sí funcionan con el agente real, tras iniciar sesión.
+Todas las pantallas funcionan con el agente real, tras iniciar sesión.
 
 ### TUI del PC (`sysmote`)
 
@@ -72,7 +72,7 @@ Todo se ve en una sola pantalla y cada acción tiene una tecla. Las capturas usa
 | Terminal remota con la shell real del usuario (sesiones persistentes con tmux) | Disponible; probada en un móvil físico por red local y por iroh |
 | Acciones rápidas (comandos guardados, con historial) | Disponible; probada en un móvil físico por red local y por iroh |
 | Notificaciones del PC: `sysmote notify`, fin de una acción rápida y reglas de alerta (CPU, RAM, temperatura y disco) | Disponible; probadas en un móvil físico por iroh, con el móvil bloqueado |
-| Espacio compartido de notas y enlaces entre móvil y PC | Hecho en el PC, falta conectar la app |
+| Espacio compartido de notas y enlaces entre móvil y PC | Hecho |
 
 ## Estado actual
 
@@ -92,7 +92,7 @@ Diciembre de 2026. La app y el agente ya tienen login: se crea la cuenta con un 
 - [x] Acciones rápidas
 - [x] Notificaciones y reglas de alerta
 - [ ] Procesos
-- [ ] Notas compartidas entre móvil y PC
+- [x] Notas compartidas entre móvil y PC
 - [ ] Escáner de QR en la app y descubrimiento automático en red local (la TUI ya muestra el QR)
 
 ## Limitaciones conocidas

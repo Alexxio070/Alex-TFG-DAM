@@ -43,12 +43,12 @@ lib/
     agent_macro_repository.dart  macros, carpetas, ejecución e historial, sobre AgentApi
     agent_notice_repository.dart  avisos del PC (WebSocket de eventos e historial), sobre AgentApi
     agent_rule_repository.dart   reglas de alerta, sobre AgentApi
+    agent_notes_repository.dart  notas, sobre AgentApi
     connection_mode_metrics_repository.dart  elige entre HTTP e iroh según el modo de conexión de Ajustes
     connection_mode_auth_repository.dart     lo mismo para la autenticación
     http/                        implementación real contra el agente por HTTPS con la huella fijada (HttpAuthRepository, HttpMetricsRepository, HttpAgentApi; pinned_http_client.dart: cliente de huella fijada y envío común con timeout y errores)
     iroh/                        implementación real contra el agente por un túnel iroh (IrohConnection compartida, IrohAuthRepository, IrohMetricsRepository, IrohAgentApi; iroh_socket.dart: un stream de iroh con forma de Socket)
     local/                       implementación real con shared_preferences (ajustes) y flutter_secure_storage (token de sesión), y el servicio de Android que recibe avisos (AndroidNoticeService)
-    fake/                        placeholder: notas de ejemplo mientras el agente no tenga esa parte
   features/                      una carpeta por sección
     shell/                       AppBar, drawer, estado de sesión, navegación
     home/                        cuadrícula de macros, carpetas y arrastre; ejecutar una macro (run_macro), ficha (macro_detail_view) e historial (run_history_view y su ViewModel)
@@ -76,7 +76,7 @@ Todo lo relacionado con los datos.
 - `models/`: clases simples que solo guardan datos. `note_links.dart` contiene la detección de enlaces; `settings.dart` tiene los enums de ajustes (`TempUnit`, `StorageUnit`, `ConnectionMode`) y sus conversiones; el valor `SettingsData`, con todos los ajustes tal como se guardan (incluida la marca de emparejada), está con su interfaz en `repositories/settings_repository.dart`; `auth.dart` tiene los tipos del login (`AgentStatus`, `LoginOutcome`, `LoginRequestStatus`, `SessionInfo`), según el contrato de la fase 3.
 - `repositories/`: interfaces que dicen qué se puede hacer, sin decir cómo. `agent_exceptions.dart` reúne los errores que comparten métricas y autenticación: `AgentUnavailableException`, con su causa (`AgentUnavailableCause`: sin respuesta a tiempo, sin conexión, huella, identificador iroh no válido o respuesta inesperada) para que la bienvenida diga por qué no responde el PC, y los tres 401 de sesión (`no_autenticado`, `sesion_caducada` y `desemparejado`, con `throwIfSessionError`).
 - `http/`, `iroh/` y `local/`: implementaciones reales (agente por HTTPS, agente por iroh, ajustes con `shared_preferences`, token de sesión con `flutter_secure_storage`). Métricas y autenticación tienen una parte común (`agent_metrics_repository.dart`, `agent_auth_repository.dart`) y cada transporte solo implementa cómo enviar la petición; los `connection_mode_*` eligen uno u otro según el ajuste. La terminal y las macros tienen un único repositorio cada una, que recibe el `AgentApi` del transporte elegido (`HttpAgentApi` o `IrohAgentApi`, lo decide `main.dart`). En HTTPS, el cliente no trae ninguna CA y solo acepta el certificado cuya huella (SHA-256 del DER) coincide con la guardada en Ajustes; por iroh no hay TLS propio y Métricas, Autenticación, Terminal y Macros comparten una única `IrohConnection`.
-- `fake/`: **placeholder** de las notas, con datos de ejemplo que se usan de verdad en la app mientras no existe esa parte del agente. No es código muerto: se sustituirá por la implementación real en `main.dart`. Los dobles de pruebas viven en `test/fakes/`, no en `lib/`.
+- Los dobles de pruebas viven en `test/fakes/`, no en `lib/`.
 
 ### features/
 Cada sección sigue el mismo patrón:
@@ -101,18 +101,18 @@ Una clase cuyo único trabajo es dar acceso a unos datos. Las pantallas piden lo
 ```dart
 abstract class NotesRepository { ... }                         // qué se puede hacer
 
-class FakeNotesRepository implements NotesRepository { ... }   // datos de ejemplo
-class AgentNotesRepository implements NotesRepository { ... }  // agente Python (futuro)
+class FakeNotesRepository implements NotesRepository { ... }   // en memoria, para los tests
+class AgentNotesRepository implements NotesRepository { ... }  // agente Python
 ```
 
-Para conectar el agente real basta con escribir la implementación nueva y cambiarla en `main.dart`. Ninguna pantalla se modifica. Ya ha pasado con todos menos las notas (ver más abajo).
+`main.dart` decide qué implementación se usa. La app empezó con datos simulados y, desde el 30/12/2026, todos los repositorios son reales.
 
 | Repositorio | Entrega | Implementación en `main.dart` |
 |---|---|---|
 | `MacroRepository` | cargar la cuadrícula, crear, editar, ordenar y borrar macros y carpetas, ejecutar una macro y consultar o borrar el historial | `AgentMacroRepository`, sobre `HttpAgentApi` o `IrohAgentApi` según el modo |
 | `MetricsRepository` | datos de la máquina (RAM total, particiones), historial de 60 s y flujo de muestras, con el token de sesión; lanza `AgentUnavailableException` si el agente no responde y la excepción de sesión si da 401 | `ConnectionModeMetricsRepository`, que usa `HttpMetricsRepository` (modo local) o `IrohMetricsRepository` (modo iroh) |
 | `TerminalRepository` | crear, listar y cerrar sesiones del agente, y engancharse a una (`attach`), que devuelve un `TerminalLink` con la salida, las teclas y el tamaño; una sola instancia para todas las pestañas | `AgentTerminalRepository`, sobre `HttpAgentApi` o `IrohAgentApi` según el modo |
-| `NotesRepository` | listar (con búsqueda), crear, editar y borrar notas | `FakeNotesRepository` |
+| `NotesRepository` | listar (con búsqueda), crear, editar y borrar notas | `AgentNotesRepository`, sobre `HttpAgentApi` o `IrohAgentApi` según el modo |
 | `AuthRepository` | estado del agente (`/estado`), registro, login, consultar y cancelar una solicitud de login pendiente, comprobar la sesión, cerrar sesión y desemparejar | `ConnectionModeAuthRepository`, que usa `HttpAuthRepository` (modo local) o `IrohAuthRepository` (modo iroh) |
 | `NoticeRepository` | escuchar los avisos del PC a partir de un id; listar el historial con filtros, marcar, borrar y vaciar | `AgentNoticeRepository`, sobre `HttpAgentApi` o `IrohAgentApi` según el modo |
 | `RuleRepository` | listar, crear, editar y borrar las reglas de alerta | `AgentRuleRepository`, sobre `HttpAgentApi` o `IrohAgentApi` según el modo |
@@ -125,7 +125,7 @@ Los ajustes ya no son solo del móvil: se guardan con `SettingsRepository`, pero
 ## Flujo de datos
 
 ```
-View  ->  ViewModel  ->  Repository (interfaz)  ->  Http / Iroh / SharedPreferences / Fake
+View  ->  ViewModel  ->  Repository (interfaz)  ->  Http / Iroh / SharedPreferences
 View  <-  ViewModel  <-  Repository
         (notifyListeners)
 ```
@@ -168,4 +168,4 @@ Ejemplo con un repositorio ya real, Métricas:
 5. Notas
 6. Ajustes
 
-Las seis secciones están implementadas y, salvo Notas, hablan con implementaciones reales (agente por HTTPS o iroh, `shared_preferences` y `flutter_secure_storage`). Notas sigue con datos simulados hasta que exista esa parte del agente.
+Las seis secciones están implementadas y hablan con implementaciones reales (agente por HTTPS o iroh, `shared_preferences` y `flutter_secure_storage`).

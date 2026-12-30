@@ -42,7 +42,7 @@ The app interface is currently in Spanish.
 
 </div>
 
-The Notes screen currently shows sample data: it is not connected to the agent yet. The Home, Metrics and Terminal screens do work with the real agent, after logging in.
+All screens work with the real agent, after logging in.
 
 ### PC TUI (`sysmote`)
 
@@ -74,7 +74,7 @@ Everything is on one screen and each action has a key. The screenshots use sampl
 | Remote terminal with the user's real shell (persistent tmux sessions) | Available; tested on a physical phone over the local network and over iroh |
 | Quick actions (saved commands, with history) | Available; tested on a physical phone over the local network and over iroh |
 | PC notifications: `sysmote notify`, quick action finished and alert rules (CPU, RAM, temperature and disk) | Available; tested on a physical phone over iroh, with the phone locked |
-| Shared space for notes and links between phone and PC | Done on the PC, the app is not connected yet |
+| Shared space for notes and links between phone and PC | Done |
 
 ## Current status
 
@@ -94,7 +94,7 @@ December 2026. The app and the agent now have a login: the account is created wi
 - [x] Quick actions
 - [x] Notifications and alert rules
 - [ ] Processes
-- [ ] Shared notes between phone and PC
+- [x] Shared notes between phone and PC
 - [ ] QR scanner in the app and automatic discovery on the local network (the TUI already shows the QR)
 
 ## Known limitations
