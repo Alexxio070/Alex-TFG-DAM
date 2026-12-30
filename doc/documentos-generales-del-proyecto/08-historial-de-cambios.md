@@ -114,6 +114,7 @@ Este documento recoge, por orden cronológico, las cosas que **originalmente era
 | 30/12/2026 | Plan | Se intercambian las fases 7 y 8 | Aplicado en la documentación |
 | 30/12/2026 | Agente | Notas del espacio compartido, sin imágenes | Aplicado |
 | 30/12/2026 | TUI | Ventana «Notas», solo para ver y añadir | Aplicado |
+| 30/12/2026 | Agente | Los WebSocket esperan a las consultas en marcha antes de cerrarse | Aplicado |
 
 ---
 
@@ -1080,4 +1081,13 @@ Correcciones aplicadas tras revisar todos los documentos frente al código:
 - **Pie del panel:** «Cerrar sesión» pasa a «Sesión», para que las teclas quepan en 80 columnas.
 - **Caracteres de control:** la TUI ya no los muestra, tampoco en los comandos ni en «Base de datos». El texto llega del móvil y una secuencia de escape daría órdenes a la terminal del PC.
 - **Afecta a:** `01`, `04`, `07`, `doc/agente/`, los README y esta entrada. Código: `agent/`.
+- **Estado:** aplicado y comprobado con las pruebas automáticas.
+
+### 30/12/2026 — Los WebSocket esperan a las consultas en marcha antes de cerrarse
+
+- **Qué era:** al terminar un WebSocket, `hasta_que_una_termine` paraba las demás tareas con `Task.cancel()`. Eso cancela la espera, pero no la consulta que sigue en su hilo: la conexión a SQLite se cerraba mientras ese hilo la usaba, y Python se caía a veces (*segmentation fault*).
+- **Qué es ahora:** usa un grupo de tareas de AnyIO, que espera a que acabe la consulta antes de volver. Vale para `WS /ws/events` y `WS /ws/terminal/{id}`.
+- **Por qué:** se corrige en un solo sitio. Proteger cada consulta por separado era más código y fácil de olvidar en la siguiente.
+- **Dependencia:** `anyio` ya se instalaba con FastAPI; ahora se declara porque el agente lo importa directamente.
+- **Afecta a:** `doc/agente/tests.md` y esta entrada. Código: `agent/`.
 - **Estado:** aplicado y comprobado con las pruebas automáticas.

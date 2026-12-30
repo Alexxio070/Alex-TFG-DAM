@@ -1,6 +1,6 @@
 # Tests del agente
 
-Documentación de los tests de [`agent/tests/`](../../agent/tests/): qué prueba cada archivo y para qué sirve. Hay 390 tests (377 del agente y 13 del túnel iroh), todos automáticos; ninguno requiere pasos manuales.
+Documentación de los tests de [`agent/tests/`](../../agent/tests/): qué prueba cada archivo y para qué sirve. Hay 391 tests (378 del agente y 13 del túnel iroh), todos automáticos; ninguno requiere pasos manuales.
 
 ```bash
 cd agent && .venv/bin/pytest -q
@@ -41,7 +41,7 @@ cd agent && .venv/bin/pytest -q
 | [`test_reglas.py`](../../agent/tests/test_reglas.py) | 14 | Las rutas de las reglas de alerta | Integración |
 | [`test_notas.py`](../../agent/tests/test_notas.py) | 27 | Las notas del espacio compartido y sus rutas | Integración |
 | [`test_vigilancia_service.py`](../../agent/tests/test_vigilancia_service.py) | 16 | Cuándo avisa una regla de alerta, con métricas y reloj simulados | Unitario (SQLite) |
-| [`test_eventos.py`](../../agent/tests/test_eventos.py) | 10 | El envío de avisos al móvil por `WS /ws/events` | Integración |
+| [`test_eventos.py`](../../agent/tests/test_eventos.py) | 11 | El envío de avisos al móvil por `WS /ws/events` | Integración |
 | [`test_exportacion.py`](../../agent/tests/test_exportacion.py) | 5 | Exportar los datos y la estructura de la base de datos | Unitario (SQLite) |
 | [`test_tui_historial.py`](../../agent/tests/test_tui_historial.py) | 10 | Las últimas acciones y la base de datos en la TUI | Interfaz (arnés de Textual) |
 | [`test_tui_notas.py`](../../agent/tests/test_tui_notas.py) | 8 | La ventana «Notas» de la TUI | Interfaz (arnés de Textual) |
@@ -358,6 +358,7 @@ Usa un tmux real, como `test_terminal.py`, y espera a que cada comando termine d
 | Otra base de datos | Un id que el agente no ha usado recibe todo | No volver a avisar tras reinstalar el agente |
 | Sesión | Sin ella, `401`; si se cierra, se desempareja o caduca con el WebSocket abierto, se corta con su motivo (3 casos) | Un móvil que sigue recibiendo avisos, o que no sabe por qué dejó de hacerlo |
 | Mensajes de la app | Se descartan sin cortar la conexión | Un corte por un mensaje inesperado |
+| Desconexión | Espera a que termine la consulta en marcha antes de cerrar la conexión a SQLite | Que el agente se caiga al desconectarse el móvil |
 
 ## `test_exportacion.py`: exportaciones
 

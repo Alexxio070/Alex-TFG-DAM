@@ -37,8 +37,9 @@ async def _enviar_novedades(
 
 async def _esperar_desconexion(websocket: WebSocket) -> None:
     """Descarta lo que envíe la app, que aquí solo escucha."""
-    while (await websocket.receive())["type"] != "websocket.disconnect":
+    while (mensaje := await websocket.receive())["type"] != "websocket.disconnect":
         pass
+    raise WebSocketDisconnect(mensaje["code"])
 
 
 @router.websocket("/ws/events")
