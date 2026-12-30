@@ -15,6 +15,7 @@ import '../auth/widgets/info_dialog.dart';
 import '../notices/notice_help_view.dart';
 import '../notices/notice_receiver.dart';
 import '../notices/notice_status_viewmodel.dart';
+import '../pairing/scan_and_pair.dart';
 import 'settings_viewmodel.dart';
 import 'widgets/accent_sheet.dart';
 import 'widgets/connection_fields.dart';
@@ -162,6 +163,7 @@ class SettingsView extends StatelessWidget {
                 spacing: 12,
                 children: [
                   const ConnectionFields(),
+                  AppButton(label: 'Escanear QR', onPressed: () => _scan(context, auth)),
                   Divider(height: 1, color: t.border),
                   Text(
                     auth.stage == AuthStage.loggedIn
@@ -193,6 +195,13 @@ class SettingsView extends StatelessWidget {
       context,
       'Para recibir avisos, permite las notificaciones de Sysmote en los ajustes de Android.',
     );
+  }
+
+  Future<void> _scan(BuildContext context, AuthViewModel auth) async {
+    final paired = await scanAndPair(context);
+    if (paired && context.mounted && auth.unreachableCause != null) {
+      await showInfoDialog(context, 'La conexión se ha guardado, pero el PC no responde.');
+    }
   }
 
   Future<void> _confirmUnpair(BuildContext context, AuthViewModel auth) {

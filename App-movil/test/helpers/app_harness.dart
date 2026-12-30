@@ -11,6 +11,7 @@ import 'package:sysmote/data/repositories/macro_repository.dart';
 import 'package:sysmote/data/repositories/metrics_repository.dart';
 import 'package:sysmote/data/repositories/notes_repository.dart';
 import 'package:sysmote/data/repositories/terminal_repository.dart';
+import 'package:sysmote/data/repositories/token_storage.dart';
 
 import '../fakes/fake_auth_repository.dart';
 import '../fakes/fake_macro_repository.dart';
@@ -30,6 +31,7 @@ Widget app({
   MetricsRepository? metricsRepository,
   NotesRepository? notesRepository,
   AuthRepository? authRepository,
+  TokenStorage? tokenStorage,
   MacroRepository? macroRepository,
   TerminalRepository? terminalRepository,
   FakeNoticeService? noticeService,
@@ -38,9 +40,11 @@ Widget app({
 }) => MultiProvider(
   providers: buildProviders(
     authRepositoryBuilder: (_) => authRepository ?? FakeAuthRepository.loggedIn(),
-    tokenStorage: authRepository == null
-        ? (InMemoryTokenStorage()..write('token-fake'))
-        : InMemoryTokenStorage(),
+    tokenStorage:
+        tokenStorage ??
+        (authRepository == null
+            ? (InMemoryTokenStorage()..write('token-fake'))
+            : InMemoryTokenStorage()),
     macroRepositoryBuilder: (_) => macroRepository ?? FakeMacroRepository(),
     notesRepositoryBuilder: (_) => notesRepository ?? FakeNotesRepository(),
     terminalRepositoryBuilder: (_) => terminalRepository ?? FakeTerminalRepository(),

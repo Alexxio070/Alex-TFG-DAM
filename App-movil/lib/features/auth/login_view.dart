@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 
 import '../../core/theme/app_tokens.dart';
 import '../../data/device_name.dart';
+import '../pairing/scan_and_pair.dart';
 import '../settings/widgets/connection_sheet.dart';
 import 'auth_viewmodel.dart';
 import 'widgets/info_dialog.dart';
@@ -89,6 +90,7 @@ class _LoginViewState extends State<LoginView> {
             AuthStage.loading => const Center(child: CircularProgressIndicator()),
             AuthStage.welcome => WelcomeView(
               vm: vm,
+              onScan: () => scanAndPair(context),
               onConnect: () => _connect(vm),
               onLogin: () => _open(vm.openLogin),
               onRegister: () => _open(vm.openRegistration),
