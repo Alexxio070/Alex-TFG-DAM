@@ -37,7 +37,7 @@ Un modo adicional de la app, pensado para cuando estás en la misma habitación 
 
 ## 2. Archivos y ampliaciones del espacio compartido
 
-*(El espacio compartido de notas de texto y enlaces entre el móvil y el PC sí forma parte del TFG, fase 8, desde el 12/10/2026. Aquí queda lo que se dejó fuera.)*
+*(El espacio compartido de notas de texto y enlaces entre el móvil y el PC sí forma parte del TFG, fase 7, desde el 12/10/2026. Aquí queda lo que se dejó fuera.)*
 
 ### Explorador y transferencia de archivos 🟡
 - Navegar por el sistema de archivos del PC desde el móvil, descargar archivos al móvil y subirlos al PC (por ejemplo, a la carpeta de descargas del usuario).
@@ -48,7 +48,7 @@ Un modo adicional de la app, pensado para cuando estás en la misma habitación 
 ### Imágenes en el espacio compartido 🟡 *(aún pensándolo)*
 - Subir imágenes desde el móvil y verlas en el PC (y al revés), con un tamaño máximo.
 - **Retos:** almacenamiento en el agente, previsualización y límites de tamaño.
-- Si se decide incluirlas en el TFG, irían en la fase 8 junto al resto del espacio compartido.
+- Si se decide incluirlas en el TFG, irían en la fase 7 junto al resto del espacio compartido.
 
 ### Otras ampliaciones del espacio compartido 🟢🟡
 - Opción "Compartir con…" de Android para enviar texto o enlaces al espacio compartido desde otras apps.

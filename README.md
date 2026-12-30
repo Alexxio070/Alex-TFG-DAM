@@ -59,7 +59,7 @@ La pantalla de Notas muestra hoy datos de ejemplo: todavía no está conectada a
 
 </div>
 
-Todo se ve en una sola pantalla y cada acción tiene una tecla. Faltan las notas, que llegan con la fase 8. Las capturas usan datos de ejemplo.
+Todo se ve en una sola pantalla y cada acción tiene una tecla. Faltan las notas, que llegan con la fase 7. Las capturas usan datos de ejemplo.
 
 ## Funciones
 

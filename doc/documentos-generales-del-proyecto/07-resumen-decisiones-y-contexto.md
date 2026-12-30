@@ -25,7 +25,7 @@ Este documento complementa a los archivos 01–06, 08 y 09. Aquellos describen *
 - En el móvil, **solo descargar la app**; nada de instalar VPNs ni otras apps.
 - En el PC se aceptan dependencias.
 - **Nunca configurar el router.**
-- Flujo deseado: instalar agente → abrir la TUI y hacer la configuración inicial → instalar app → escanear el QR → crear la cuenta → conectar desde cualquier parte. Hasta la fase 8 la app no escanea el QR: la dirección, la huella y el identificador de iroh se escriben a mano, y la cuenta se crea desde la app con el código de registro que muestra la TUI. La TUI no crea la cuenta.
+- Flujo deseado: instalar agente → abrir la TUI y hacer la configuración inicial → instalar app → escanear el QR → crear la cuenta → conectar desde cualquier parte. Hasta la fase 7 la app no escanea el QR: la dirección, la huella y el identificador de iroh se escriben a mano, y la cuenta se crea desde la app con el código de registro que muestra la TUI. La TUI no crea la cuenta.
 
 **Filosofía de desarrollo:** la primera versión (beta) debe tener **pocas funciones, pero todas funcionando**: una base sólida sobre la que ampliar. La beta es mínima: la interfaz definitiva con *placeholders*, las métricas y la conexión por iroh, sin login.
 
@@ -50,8 +50,8 @@ Este documento complementa a los archivos 01–06, 08 y 09. Aquellos describen *
 | Arquitectura app | MVVM con provider + repositorios simulados | Capas claras (requisito); permite trabajar sin el agente | BLoC (demasiado para quien empieza) |
 
 ### 3.2 Seguridad
-- **Registro por QR (12/10/2026):** la TUI muestra un QR con un código de registro de un solo uso (desde la fase 3); la app lo escanea y crea la cuenta (el escáner llega en la fase 8; hasta entonces el código se escribe a mano en la app). La TUI no crea la cuenta. Detalle en `01-memoria-tecnica.md` §5.1.
-- **TLS autofirmado con certificate pinning.** La huella llega en el QR (hasta la fase 8, que añade el escáner, se escribe a mano comparándola con la que muestra la TUI). Solo en red local (USB/LAN): por iroh no hay TLS propio, porque iroh ya cifra y autentica al agente con su identificador (decisión del 17/11/2026, ver `08`).
+- **Registro por QR (12/10/2026):** la TUI muestra un QR con un código de registro de un solo uso (desde la fase 3); la app lo escanea y crea la cuenta (el escáner llega en la fase 7; hasta entonces el código se escribe a mano en la app). La TUI no crea la cuenta. Detalle en `01-memoria-tecnica.md` §5.1.
+- **TLS autofirmado con certificate pinning.** La huella llega en el QR (hasta la fase 7, que añade el escáner, se escribe a mano comparándola con la que muestra la TUI). Solo en red local (USB/LAN): por iroh no hay TLS propio, porque iroh ya cifra y autentica al agente con su identificador (decisión del 17/11/2026, ver `08`).
 - **2FA descartado** porque choca con la configuración mínima. Se compensa con contraseña robusta, límite de intentos y revocación.
 - **Un solo dispositivo.**
 - **Caducidad de la sesión (19/11/2026):** 7 días desde el inicio de sesión, sin renovarse con el uso (antes, 30 días sin uso). Se prefiere la caducidad absoluta porque limita lo que dura un token robado y obliga a una confirmación periódica de la contraseña; el coste, un login semanal, se asume con una sola persona usuaria.
@@ -80,7 +80,7 @@ Este documento complementa a los archivos 01–06, 08 y 09. Aquellos describen *
 
 ### 3.5 Espacio compartido (dentro del TFG, decidido el 12/10/2026)
 - **Sustituye al explorador y la transferencia de archivos**, que pasan a `06-ideas-de-futuro.md`.
-- Notas de texto y enlaces entre el móvil y el PC, en la fase 8, reutilizando el patrón del CRUD de la fase 5. Sin actualización al momento (es una app para usar lejos del PC); si los dos lados editan la misma nota, gana el último cambio. Detalle en `01` §3 (Módulo F).
+- Notas de texto y enlaces entre el móvil y el PC, en la fase 7, reutilizando el patrón del CRUD de la fase 5. Sin actualización al momento (es una app para usar lejos del PC); si los dos lados editan la misma nota, gana el último cambio. Detalle en `01` §3 (Módulo F).
 - **Imágenes: aún pensándolo** (§3.8).
 - **Pantalla de Notas:** lista de tarjetas con búsqueda y formulario aparte, en lugar del campo de texto único del prototipo v1. Detalle en `../ui/historico/ui-v2/design.md`.
 
@@ -105,7 +105,7 @@ Con su fecha límite para resolverlas. Cuando una se cierre, se pasa a la secci�
 
 | Decisión | Estado | Cuándo resolverla |
 |---|---|---|
-| Imágenes en el espacio compartido | **Aún pensándolo** (fuera del alcance confirmado) | Antes de la fase 8 |
+| Imágenes en el espacio compartido | **Aún pensándolo** (fuera del alcance confirmado) | Antes de la fase 7 |
 | Fecha exacta del hito de febrero y fecha oficial de entrega de la memoria | **Pendiente de revisión** | Cuando se conozcan |
 | ¿La red del centro deja salir el tráfico de iroh hacia los relés? (forma prevista de probarlo: abajo) | **Pendiente de revisión** (14/11/2026) | Antes de la defensa |
 | Nombre «Sysmote» y marcas: comprobación preliminar en TMview (EUIPO, noviembre de 2026, solo marcas activas): ningún resultado idéntico. Existen un producto de Priente Software (`sysmote.com`) y el proyecto `freol35241/sysmote` en GitHub (Apache-2.0, 2021-2022). TMview no es una fuente oficial ni asesoría legal | **Pendiente de decidir** si hace falta una consulta legal o cambiar de nombre | Antes de publicar la primera versión |
@@ -122,7 +122,7 @@ Con su fecha límite para resolverlas. Cuando una se cierre, se pasa a la secci�
 
 ### 3.10 Plan de fases: terminal y acciones rápidas, y la energía fuera (27/11/2026)
 
-- **Fases en orden de ejecución.** Se renumeran de modo que el número de fase es el orden en que se hacen: 4 Instalación y servicio, 5 Terminal y acciones rápidas, 6 Notificaciones, 7 Procesos, 8 Descubrimiento, emparejamiento y espacio compartido, 9 Pulido. Detalle y fechas: `04`.
+- **Fases en orden de ejecución.** Se renumeran de modo que el número de fase es el orden en que se hacen: 4 Instalación y servicio, 5 Terminal y acciones rápidas, 6 Notificaciones, 7 Descubrimiento, emparejamiento y espacio compartido, 8 Procesos, 9 Pulido (la 7 y la 8 se intercambiaron el 30/12/2026). Detalle y fechas: `04`.
 - **Terminal y acciones rápidas, en una sola fase.** Ejecutar una acción rápida es abrir una sesión de terminal con su comando, así que no hay un motor de ejecución aparte (ni `os.killpg` propio). Cómo ha quedado: §3.12.
 - **Historial de acciones (tabla `ejecucion`).** Sin tasa de éxito ni duración media. Qué guarda: §3.12.
 - **Notificar al terminar.** Es una opción global de Ajustes, no una casilla por acción. Se guarda desde la fase 5 y funciona desde la fase 6 (30/12/2026).

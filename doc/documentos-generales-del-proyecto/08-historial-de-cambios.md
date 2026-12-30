@@ -111,6 +111,7 @@ Este documento recoge, por orden cronológico, las cosas que **originalmente era
 | 30/12/2026 | App | Pantallas de las reglas de alerta y retirada de «Alerta de temperatura» | Aplicado |
 | 30/12/2026 | App | «Notificar al terminar» funciona; fase 6 implementada | Aplicado |
 | 30/12/2026 | Plan / Documentación | La fase 6 se da por cerrada | Aplicado en la documentación |
+| 30/12/2026 | Plan | Se intercambian las fases 7 y 8 | Aplicado en la documentación |
 
 ---
 
@@ -1049,4 +1050,13 @@ Correcciones aplicadas tras revisar todos los documentos frente al código:
 - **Por qué:** se cumple su «Terminada cuando»; lo que queda no impide empezar la fase 7.
 - **Límite conocido:** el móvil estaba cargando y llevaba bloqueado alrededor de un minuto. Falta saber si Xiaomi corta los avisos tras una hora o más; está en los pendientes de `04`.
 - **Afecta a:** `04`, `README.md`, `README.en.md`, `doc/agente/notificaciones.md`, `doc/ui/segundo-plano.md`, `doc/ui/interfaz-app.md` y esta entrada.
+- **Estado:** aplicado en la documentación.
+
+### 30/12/2026 — Se intercambian las fases 7 y 8
+
+- **Qué era:** la fase 7 era Procesos y la 8, Descubrimiento, emparejamiento y espacio compartido (mDNS, escáner de QR y notas).
+- **Qué es ahora:** la fase 7 es Descubrimiento, emparejamiento y espacio compartido, con las notas incluidas, y la 8 es Procesos. El contenido de cada una no cambia.
+- **Por qué:** ninguna depende de la otra. La que tiene más riesgo (cámara, permisos de Android y mDNS) se hace antes, con más margen, y retira los últimos datos simulados de la app. Procesos es corta y de poco riesgo.
+- **Numeración:** las entradas anteriores de este historial conservan los números que tenían las fases en su fecha.
+- **Afecta a:** `01`, `04`, `05`, `06`, `07`, `09`, `README.md`, `README.en.md`, `doc/agente/`, `doc/ui/interfaz-app.md` y esta entrada.
 - **Estado:** aplicado en la documentación.

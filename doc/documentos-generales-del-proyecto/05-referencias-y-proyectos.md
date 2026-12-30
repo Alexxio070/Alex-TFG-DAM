@@ -88,7 +88,7 @@ Proyectos existentes que resuelven partes del problema. Para cada uno se indica 
 
 ### psutil
 - **Qué es:** la librería de métricas que usarás directamente.
-- **Te aporta:** su documentación tiene ejemplos listos para CPU, memoria, discos, sensores y procesos (fases 1 y 7).
+- **Te aporta:** su documentación tiene ejemplos listos para CPU, memoria, discos, sensores y procesos (fases 1 y 8).
 - **Uso:** dependencia directa.
 - **Licencia:** BSD-3-Clause.
 - **Repositorio:** github.com/giampaolo/psutil
@@ -162,8 +162,8 @@ Proyectos existentes que resuelven partes del problema. Para cada uno se indica 
 | 4 (Instalación y servicio) | Documentación de pipx y systemd |
 | 5 (Terminal y acciones rápidas) | xterm.dart, documentación de tmux, pyxtermjs, terminado, ConnectBot; documentación de sqlite3 |
 | 6 (Notificaciones, reglas de alerta y servicio en primer plano) | iroh-ssh-android (servicio en primer plano), KDE Connect |
-| 7 (Procesos) | psutil, Cockpit |
-| 8 (mDNS, QR, registro y espacio compartido) | LocalSend (idea del descubrimiento en red local, aunque no usa mDNS), KDE Connect (emparejamiento) |
+| 7 (mDNS, QR, registro y espacio compartido) | LocalSend (idea del descubrimiento en red local, aunque no usa mDNS), KDE Connect (emparejamiento) |
+| 8 (Procesos) | psutil, Cockpit |
 | 9 (Pulido) | LocalSend (organización de un proyecto Flutter grande) |
 | Memoria | KDE Connect, Cockpit, RustDesk, clientes SSH |
 

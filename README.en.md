@@ -61,7 +61,7 @@ The Notes screen currently shows sample data: it is not connected to the agent y
 
 </div>
 
-Everything is on one screen and each action has a key. Notes are still missing: they arrive in phase 8. The screenshots use sample data.
+Everything is on one screen and each action has a key. Notes are still missing: they arrive in phase 7. The screenshots use sample data.
 
 ## Features
 

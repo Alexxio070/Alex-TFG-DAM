@@ -249,7 +249,7 @@ sysmote://emparejar?v=1&dir=192.168.1.20:8443&huella=<64 hex>&iroh=<id>&codigo=K
 - `codigo`: código de registro de **un solo uso**, 16 caracteres en base32 (unos 80 bits), con **caducidad de 10 minutos**. Solo aparece en el QR de registro.
 - El QR para volver a emparejar un móvil (reinstalación) no lleva `codigo`: tras escanearlo, la app fija la huella y pide el login.
 
-### Hasta que haya escáner de QR (fase 8)
+### Hasta que haya escáner de QR (fase 7)
 
 El mismo contenido se introduce a mano: dirección, huella y, si procede, código. La huella se compara a ojo con la de la TUI (`01` §5.1).
 

@@ -30,8 +30,8 @@ Las fases van numeradas en el orden en que se hacen.
 | 5 | Terminal y acciones rápidas (v0.2) | 🔴 | Dic (cerrada el 24/12/2026, con pruebas pendientes) |
 | **Hito** | iroh + terminal + gráficas | | **Febrero** |
 | 6 | Notificaciones, reglas de alerta y servicio en primer plano | 🟡🔴 | Dic (cerrada el 30/12/2026) |
-| 7 | Procesos | 🟢 | Mediados – finales de mar (segunda evaluación en la segunda semana) |
-| 8 | mDNS, escáner de QR en la app y espacio compartido | 🟡 | Abr – principios de may |
+| 7 | mDNS, escáner de QR en la app y espacio compartido | 🟡 | Mediados de mar – principios de abr |
+| 8 | Procesos | 🟢 | Mediados – finales de abr |
 | 9 | Pulido | 🟢 | May (cierre funcional el 14/05) |
 | Memoria | Redacción final | | May – jun |
 | **Defensa** | | | **Primera o segunda semana de junio** |
@@ -135,7 +135,7 @@ La beta **no** necesita cumplir los requisitos mínimos del proyecto (qué fase 
 **Por qué va aquí:** la terminal (fase 5) da acceso a tu shell, así que no puede exponerse por iroh sin login.
 
 **Objetivos:**
-- Activar dentro de «Emparejamiento» (TUI ya construida en la fase 1): configuración inicial (certificado TLS y modo registro con el QR y el código de un solo uso; la cuenta la crea la app con `POST /registro`), cambiar contraseña, cerrar todas las sesiones, reiniciar los intentos de login y QR de emparejamiento en «Dispositivo». Hasta que haya escáner (fase 8), la dirección, la huella y el código se escriben a mano en la app.
+- Activar dentro de «Emparejamiento» (TUI ya construida en la fase 1): configuración inicial (certificado TLS y modo registro con el QR y el código de un solo uso; la cuenta la crea la app con `POST /registro`), cambiar contraseña, cerrar todas las sesiones, reiniciar los intentos de login y QR de emparejamiento en «Dispositivo». Hasta que haya escáner (fase 7), la dirección, la huella y el código se escriben a mano en la app.
 - Base de datos: primeras tablas (`usuario`, `sesion`, `intento_login`).
 - Agente: HTTPS, login con token de sesión, todas las rutas protegidas, límite de intentos.
 - App: pantalla de login (se diseña en esta fase), certificate pinning, token seguro y botón «Desemparejar» en Ajustes.
@@ -239,21 +239,8 @@ Detalle técnico: `01` §3 (Módulo G) y `02` §4.1 (servicio en primer plano) y
 
 ---
 
-### Fase 7 — Procesos 🟢
-**Duración:** ~2 semanas (mediados – finales de marzo; fase ligera, coincide con la segunda evaluación)
-
-**Objetivos:**
-- Agente: lista de procesos con consumo (CPU y memoria), búsqueda por nombre o PID, finalizar (SIGTERM → SIGKILL) y congelar.
-- App: sección «Procesos» en el menú lateral, con confirmación al finalizar o congelar.
-
-Detalle técnico: `01` §3 (Módulo D). El control de energía (apagar, reiniciar, suspender, hibernar, bloquear) queda fuera del proyecto (`07` §3.2 y §3.10); solo se avisa al crear acciones rápidas que apaguen o reinicien el PC.
-
-**Terminada cuando:** puedes ver qué procesos consumen más, buscar uno, congelarlo y finalizarlo desde el móvil.
-
----
-
-### Fase 8 — Descubrimiento, emparejamiento y espacio compartido 🟡
-**Duración:** ~3 semanas (abril – principios de mayo)
+### Fase 7 — Descubrimiento, emparejamiento y espacio compartido 🟡
+**Duración:** ~3 semanas (mediados de marzo – principios de abril)
 
 **Objetivos:**
 - mDNS: el agente se anuncia y la app lo encuentra sin escribir la dirección.
@@ -263,6 +250,19 @@ Detalle técnico: `01` §3 (Módulo D). El control de energía (apagar, reinicia
 Detalle técnico: `01` §3 (Módulo F) y §5.1 (registro por QR). Decisión abierta sobre imágenes en el espacio compartido: `07` §3.8.
 
 **Terminada cuando:** una instalación nueva se empareja y crea la cuenta escaneando un QR, y una nota guardada desde el móvil aparece en el PC al consultarla (y al revés).
+
+---
+
+### Fase 8 — Procesos 🟢
+**Duración:** ~2 semanas (mediados – finales de abril)
+
+**Objetivos:**
+- Agente: lista de procesos con consumo (CPU y memoria), búsqueda por nombre o PID, finalizar (SIGTERM → SIGKILL) y congelar.
+- App: sección «Procesos» en el menú lateral, con confirmación al finalizar o congelar.
+
+Detalle técnico: `01` §3 (Módulo D). El control de energía (apagar, reiniciar, suspender, hibernar, bloquear) queda fuera del proyecto (`07` §3.2 y §3.10); solo se avisa al crear acciones rápidas que apaguen o reinicien el PC.
+
+**Terminada cuando:** puedes ver qué procesos consumen más, buscar uno, congelarlo y finalizarlo desde el móvil.
 
 ---
 
@@ -288,8 +288,8 @@ Recortar en este orden (lo primero es lo que menos se pierde):
 
 1. **Reglas de alerta con CRUD** (fase 6): mantener solo `sysmote notify`.
 2. **Resumen de la salida en el historial** (fase 5): dejar solo el comando y la fecha.
-3. **mDNS** (fase 8): el QR ya evita escribir la dirección.
-4. **Escáner de QR** (fase 8): mantener la introducción a mano de la dirección, la huella y el código.
+3. **mDNS** (fase 7): el QR ya evita escribir la dirección.
+4. **Escáner de QR** (fase 7): mantener la introducción a mano de la dirección, la huella y el código.
 
 **Nunca se recortan:** conexión por iroh (o su plan B documentado), terminal (función estrella), CRUD de acciones rápidas (requisito mínimo), login y TLS, y pulido mínimo de errores.
 
@@ -367,14 +367,14 @@ Si la red lo permite, hacerlo todo desde datos móviles contra el PC de casa a t
 |---|---|
 | App Android | Todo el proyecto (Flutter, aceptado por el tutor) |
 | Capas, Git, manual de instalación | Tareas transversales (abajo) · Fase 4 |
-| Interfaz, navegación, validaciones | Interfaz definitiva (ya hecha) · fase 3 (login) · formularios de las fases 5, 6 y 8 |
-| Registro / login | Registro con código y login: fase 3 (el QR lo muestra la TUI) · Escáner de QR en la app: fase 8 |
-| CRUD de 2 entidades relacionadas | **Fase 5** (grupo y acción rápida) · refuerzo en la fase 6 (regla de alerta) y la fase 8 (nota) |
-| Lógica de negocio | Búsqueda de procesos (fase 7), historial de acciones (fase 5), umbrales (fase 6) |
+| Interfaz, navegación, validaciones | Interfaz definitiva (ya hecha) · fase 3 (login) · formularios de las fases 5, 6 y 7 |
+| Registro / login | Registro con código y login: fase 3 (el QR lo muestra la TUI) · Escáner de QR en la app: fase 7 |
+| CRUD de 2 entidades relacionadas | **Fase 5** (grupo y acción rápida) · refuerzo en la fase 6 (regla de alerta) y la fase 7 (nota) |
+| Lógica de negocio | Búsqueda de procesos (fase 8), historial de acciones (fase 5), umbrales (fase 6) |
 | Gestión de errores | Todas las fases · revisión en la fase 9 |
-| BD de 3–4 tablas con relaciones, `schema.sql`, repositorios | Fase 3 (5 tablas) · fase 5 (8 tablas) · fase 6 (10 tablas) · fase 8 (11 tablas) |
+| BD de 3–4 tablas con relaciones, `schema.sql`, repositorios | Fase 3 (5 tablas) · fase 5 (8 tablas) · fase 6 (10 tablas) · fase 7 (11 tablas) |
 | Documentación completa | Material por fase · redacción final |
-| Elemento diferenciador | P2P con iroh (fase 2), terminal remota (fase 5), servicios en segundo plano y notificaciones (fase 6), cámara/QR (fase 8) |
+| Elemento diferenciador | P2P con iroh (fase 2), terminal remota (fase 5), servicios en segundo plano y notificaciones (fase 6), cámara/QR (fase 7) |
 
 ---
 
