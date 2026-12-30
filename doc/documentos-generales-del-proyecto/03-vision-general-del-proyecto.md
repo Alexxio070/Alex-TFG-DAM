@@ -94,7 +94,7 @@ Según los requisitos mínimos del proyecto final de DAM (apartados generales y 
 | CRUD de al menos dos entidades relacionadas | Grupos y acciones rápidas (fase 5); reforzado con reglas de alerta/notificaciones y notas |
 | Lógica de negocio (búsquedas, cálculos, filtrado) | Reglas y validaciones de la cuadrícula (orden, nombres únicos, límites), estados e historial de las ejecuciones, reglas de alerta por umbral |
 | Gestión de errores y feedback al usuario | Avisos de conexión con reintento, confirmaciones antes de acciones destructivas, mensajes de error claros |
-| Base de datos con mínimo 3-4 tablas y relaciones | 10 tablas en `schema.sql`, 11 al terminar (`04`) |
+| Base de datos con mínimo 3-4 tablas y relaciones | 11 tablas en `schema.sql` |
 | Acceso a datos mediante clases o funciones estructuradas | Patrón repository, una clase por tabla, sin ORM |
 | Script de creación o exportación de la base de datos | `schema.sql`, más exportación de datos y estructura desde la TUI |
 | Documentación completa (introducción, planificación, tecnologías, BD, pruebas, manual, estado del arte) | `doc/documentos-generales-del-proyecto/` (01-09) |

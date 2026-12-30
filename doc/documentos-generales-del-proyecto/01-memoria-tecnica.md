@@ -103,7 +103,8 @@ En la app se llaman **macros** y aparecen como una **cuadrícula de botones** en
 - **En el PC:** desde la TUI (`sysmote`), en una ventana con su propia tecla para añadir y ver notas.
 - La app pide las notas al agente al abrir la pantalla del espacio compartido y al deslizar hacia abajo para recargar; no hace falta actualización al momento, porque es una app pensada para usarla lejos del PC.
 - Si los dos lados editan la misma nota a la vez, se guarda el último cambio.
-- *Imágenes en el espacio compartido: **aún pensándolo**.* No forman parte del alcance confirmado.
+- **Longitud máxima:** 10 000 caracteres por nota.
+- Las imágenes quedan fuera del alcance (ver `06`).
 - El explorador y la transferencia de archivos quedan fuera del alcance (ver `06`).
 
 Rutas de la API: ver «API REST (resumen)» al final de esta sección.
@@ -137,7 +138,7 @@ La app se organiza con un **menú lateral (drawer)** con seis secciones: **Inici
 - **Aún sin ubicación decidida:** el escaneo del QR (Módulo H y §5). *Ubicación pendiente de revisión.*
 
 ### API REST (resumen)
-Rutas de los módulos con CRUD completo. Las de grupos, acciones y ejecuciones están implementadas (detalle en [`../terminal/05-acciones-rapidas.md`](../terminal/05-acciones-rapidas.md)); las de reglas, las del historial de notificaciones y `/ws/events`, también (detalle en [`../agente/notificaciones.md`](../agente/notificaciones.md)); las de notas son diseño. El resto de módulos aún no tiene rutas concretas documentadas.
+Rutas de los módulos con CRUD completo. Las de grupos, acciones y ejecuciones están implementadas (detalle en [`../terminal/05-acciones-rapidas.md`](../terminal/05-acciones-rapidas.md)); las de reglas, las del historial de notificaciones y `/ws/events`, igual (detalle en [`../agente/notificaciones.md`](../agente/notificaciones.md)); las de notas, también (detalle en [`../agente/notas.md`](../agente/notas.md)). El resto de módulos aún no tiene rutas concretas documentadas.
 
 ```
 GET    /grupos                         POST   /grupos
@@ -298,7 +299,7 @@ Los comandos escritos en la terminal remota no se guardan, ni en esta base de da
 | **ejecucion** | id, accion_id, terminal_id (único), comando (el que se ejecutó, aunque la acción se edite después), inicio, fin, estado, codigo_salida, salida (los últimos 2000 caracteres), notificar | N:1 accion_rapida (borrado en cascada) |
 | **regla_alerta** | id, usuario_id, nombre, metrica, particion (nulo; solo en las de disco), operador, umbral, duracion_seg, cooldown_seg, activa, creado_en | N:1 usuario · 1:N notificacion |
 | **notificacion** | id, usuario_id, origen (manual / regla / acción), regla_id (nulo), ejecucion_id (nulo), titulo, mensaje, fecha, leida | N:1 usuario · N:1 regla_alerta · N:1 ejecucion |
-| **nota** | id, usuario_id, tipo (texto / enlace), contenido, origen (móvil / PC), creado_en, actualizado_en | N:1 usuario |
+| **nota** | id, usuario_id, tipo (texto / enlace), contenido, origen (móvil / PC; no cambia al editarla), creado_en, actualizado_en | N:1 usuario |
 
 **Entidades con CRUD completo desde la app:** grupo, accion_rapida, regla_alerta y nota.
 

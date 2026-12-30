@@ -112,6 +112,7 @@ Este documento recoge, por orden cronológico, las cosas que **originalmente era
 | 30/12/2026 | App | «Notificar al terminar» funciona; fase 6 implementada | Aplicado |
 | 30/12/2026 | Plan / Documentación | La fase 6 se da por cerrada | Aplicado en la documentación |
 | 30/12/2026 | Plan | Se intercambian las fases 7 y 8 | Aplicado en la documentación |
+| 30/12/2026 | Agente | Notas del espacio compartido, sin imágenes | Aplicado |
 
 ---
 
@@ -1060,3 +1061,12 @@ Correcciones aplicadas tras revisar todos los documentos frente al código:
 - **Numeración:** las entradas anteriores de este historial conservan los números que tenían las fases en su fecha.
 - **Afecta a:** `01`, `04`, `05`, `06`, `07`, `09`, `README.md`, `README.en.md`, `doc/agente/`, `doc/ui/interfaz-app.md` y esta entrada.
 - **Estado:** aplicado en la documentación.
+
+### 30/12/2026 — Notas del espacio compartido en el agente, sin imágenes
+
+- **Qué era:** las notas eran solo diseño, y admitir imágenes era una decisión abierta.
+- **Qué es ahora:** el agente guarda las notas en la tabla `nota` y tiene sus rutas (`/notas`). Las imágenes quedan fuera del proyecto, como idea futura.
+- **Decisiones:** 10 000 caracteres como máximo; el origen es dónde se creó la nota y no cambia al editarla; una nota que ya no existe da `nota_desconocida`, porque la app interpreta `no_encontrado` como un agente antiguo; las notas se incluyen en la exportación de datos.
+- **Detección de enlaces:** la expresión de la app no se podía copiar tal cual, porque Python cuenta la `ñ` y las tildes como letras y Dart no. El prefijo se busca en modo ASCII para que den lo mismo.
+- **Afecta a:** `01`, `02`, `03`, `04`, `06`, `07`, `09`, `doc/agente/` y esta entrada. Código: `agent/`.
+- **Estado:** aplicado. Comprobado con las pruebas automáticas y con un agente aislado, por HTTPS y por el puerto interno. Falta usarlo desde la TUI y la app.

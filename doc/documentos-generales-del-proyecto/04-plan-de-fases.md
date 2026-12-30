@@ -46,7 +46,7 @@ Las fases van numeradas en el orden en que se hacen.
 - **Agente:** caducidad de la sesión a 7 días y error `sesion_caducada`, fusionados (PR 25).
 - **Fase 5:** la terminal remota y las acciones rápidas funcionan en un móvil físico, por red local y por iroh con datos móviles.
 - **Fase 6:** los avisos del PC llegan a un móvil físico bloqueado, por iroh con datos móviles.
-- **Siguiente:** la fase 7.
+- **En curso:** la fase 7; hechas las notas en el agente.
 - **Sin probar de punta a punta:** el aviso de `sesion_caducada` con el agente real; el cliente HTTPS tras dejar la app parada más de 5 s; qué camino usa iroh (directo o relé) y el cambio de Wi-Fi a datos con la app abierta.
 
 ---
@@ -247,7 +247,9 @@ Detalle técnico: `01` §3 (Módulo G) y `02` §4.1 (servicio en primer plano) y
 - Escáner de QR en la app (la TUI ya muestra el QR desde la fase 3): la app lo escanea, guarda la huella y crea la cuenta sin escribir a mano la dirección, la huella ni el código. *Cubre el elemento diferenciador "uso de sensores/cámara".*
 - Espacio compartido: BD y CRUD de notas, vista «Notas» de la TUI, con su propia tecla, y pantalla de notas de la app conectada al agente (la interfaz ya existe con datos simulados).
 
-Detalle técnico: `01` §3 (Módulo F) y §5.1 (registro por QR). Decisión abierta sobre imágenes en el espacio compartido: `07` §3.8.
+Detalle técnico: `01` §3 (Módulo F) y §5.1 (registro por QR).
+
+**Estado (30/12/2026):** en curso. Hechas las notas en el agente (tabla y rutas). Faltan las notas en la TUI y en la app, el escáner de QR y mDNS.
 
 **Terminada cuando:** una instalación nueva se empareja y crea la cuenta escaneando un QR, y una nota guardada desde el móvil aparece en el PC al consultarla (y al revés).
 

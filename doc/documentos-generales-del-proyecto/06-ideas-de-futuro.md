@@ -45,7 +45,7 @@ Un modo adicional de la app, pensado para cuando estás en la misma habitación 
 - Hay que normalizar y validar cada ruta para evitar accesos fuera de lo permitido.
 - Referencia: LocalSend (transferencia de archivos en Flutter).
 
-### Imágenes en el espacio compartido 🟡 *(aún pensándolo)*
+### Imágenes en el espacio compartido 🟡
 - Subir imágenes desde el móvil y verlas en el PC (y al revés), con un tamaño máximo.
 - **Retos:** almacenamiento en el agente, previsualización y límites de tamaño.
 - Si se decide incluirlas en el TFG, irían en la fase 7 junto al resto del espacio compartido.

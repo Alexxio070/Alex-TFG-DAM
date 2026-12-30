@@ -209,7 +209,7 @@ Cada bloque sigue el mismo esquema:
 ## 6. Persistencia
 
 ### 6.1 Base de datos
-- **Necesidad:** guardar de forma persistente y relacionada los usuarios, sesiones, intentos y solicitudes de login, códigos de registro, grupos, acciones rápidas, ejecuciones, reglas de alerta, notificaciones y notas (11 tablas al terminar, 10 desde la fase 6; diseño en `01` §6).
+- **Necesidad:** guardar de forma persistente y relacionada los usuarios, sesiones, intentos y solicitudes de login, códigos de registro, grupos, acciones rápidas, ejecuciones, reglas de alerta, notificaciones y notas (11 tablas; diseño en `01` §6).
 - **Tipo de tecnología:** base de datos relacional embebida.
 - **Elección:** **SQLite** con el módulo estándar `sqlite3`, en `~/.local/share/sysmote/sysmote.db`, creada con el script `agent/sysmote/schema.sql`. Sin servidor que instalar ni mantener, con transacciones, claves foráneas y borrado en cascada. SQLite trae las claves foráneas desactivadas por defecto, así que el agente ejecuta `PRAGMA foreign_keys = ON` en cada conexión; sin eso no se aplican ni las claves foráneas ni el `ON DELETE CASCADE`.
 - **Alternativas descartadas:**

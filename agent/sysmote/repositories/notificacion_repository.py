@@ -4,6 +4,7 @@ import sqlite3
 from datetime import UTC, datetime
 
 from sysmote.models.notificacion import FiltroNotificaciones, Notificacion, Origen
+from sysmote.repositories.busqueda import patron
 
 MAXIMO_LISTADO = 200
 
@@ -26,15 +27,6 @@ def _to_notificacion(row: tuple) -> Notificacion:
 def _en_utc(fecha: datetime | None) -> str | None:
     # Las fechas se guardan en UTC y se comparan como texto.
     return fecha.astimezone(UTC).isoformat() if fecha else None
-
-
-def _patron(busqueda: str | None) -> str | None:
-    """Convierte la búsqueda en un patrón de LIKE que toma `%` y `_` como texto normal."""
-    if busqueda is None:
-        return None
-    for caracter in ("\\", "%", "_"):
-        busqueda = busqueda.replace(caracter, f"\\{caracter}")
-    return f"%{busqueda}%"
 
 
 def crear(
@@ -77,7 +69,7 @@ def listar(connection: sqlite3.Connection, filtro: FiltroNotificaciones) -> list
         {
             "origen": filtro.origen,
             "leida": filtro.leida,
-            "patron": _patron(filtro.q),
+            "patron": patron(filtro.q),
             "desde": _en_utc(filtro.desde),
             "hasta": _en_utc(filtro.hasta),
             "maximo": MAXIMO_LISTADO,
