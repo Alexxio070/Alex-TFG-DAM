@@ -19,6 +19,7 @@ import 'features/home/home_viewmodel.dart';
 import 'features/metrics/metrics_viewmodel.dart';
 import 'features/notes/notes_viewmodel.dart';
 import 'features/notices/notice_receiver.dart';
+import 'features/notices/notice_status_viewmodel.dart';
 import 'features/settings/settings_viewmodel.dart';
 import 'features/shell/shell_viewmodel.dart';
 import 'features/terminal/terminal_tabs_viewmodel.dart';
@@ -75,6 +76,7 @@ List<SingleChildWidget> buildProviders({
     Provider<TerminalRepository>(create: terminalRepositoryBuilder),
     Provider<MacroRepository>(create: macroRepositoryBuilder),
     Provider<NoticeRepository>(create: noticeRepositoryBuilder),
+    Provider<NoticeService>(create: (_) => noticeService),
     Provider(
       // Sin esperar a una pantalla: con la app cerrada no se dibuja ninguna.
       lazy: false,
@@ -85,6 +87,13 @@ List<SingleChildWidget> buildProviders({
         noticeService,
       ),
       dispose: (_, receiver) => receiver.dispose(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => NoticeStatusViewModel(
+        context.read<SettingsViewModel>(),
+        context.read<NoticeReceiver>(),
+        noticeService,
+      ),
     ),
     ChangeNotifierProvider(create: (context) => ShellViewModel(context.read<AuthViewModel>())),
     ChangeNotifierProvider(

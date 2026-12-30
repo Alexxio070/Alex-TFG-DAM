@@ -9,6 +9,25 @@ class Notice {
   final String message;
 }
 
+/// Rato en que la app dejó de recibir avisos porque la cerraron sin que el usuario lo pidiera.
+class NoticeCut {
+  const NoticeCut({required this.from, required this.to});
+
+  final DateTime from;
+  final DateTime to;
+}
+
+/// Lo que el usuario ha permitido y hace falta para recibir avisos en segundo plano.
+class NoticePermissions {
+  const NoticePermissions({required this.notifications, required this.battery});
+
+  /// Mostrar notificaciones.
+  final bool notifications;
+
+  /// No limitar la app para ahorrar batería.
+  final bool battery;
+}
+
 /// Avisos que llegan juntos, del más antiguo al más reciente. [lastId] es el último que ha dado el
 /// agente y sirve para pedir solo los posteriores en la siguiente conexión.
 class NoticeBatch {
