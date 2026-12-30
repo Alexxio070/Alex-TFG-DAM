@@ -21,6 +21,7 @@ classifiers = [
 ]
 dependencies = [
     "fastapi>=0.146",
+    "anyio>=4.16",
     "uvicorn>=0.54",
     "websockets>=17.0",
     "psutil>=7.2",

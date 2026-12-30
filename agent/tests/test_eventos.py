@@ -1,5 +1,8 @@
 """El WebSocket de avisos, `WS /ws/events`."""
 
+import threading
+import time
+
 import pytest
 from fastapi.testclient import TestClient
 from starlette.testclient import WebSocketDenialResponse
@@ -127,6 +130,27 @@ def test_lo_que_envia_la_app_se_descarta(client, connection):
 
         _avisar(connection, "sigue")
         assert _recibir(ws) == (1, ["sigue"])
+
+
+def test_al_desconectar_se_espera_a_la_consulta_en_marcha(client, monkeypatch):
+    novedades = notificacion_service.novedades
+    en_marcha = threading.Event()
+    terminadas = []
+
+    def consulta_lenta(connection, desde):
+        en_marcha.set()
+        time.sleep(0.2)
+        # Falla si la conexión ya se ha cerrado.
+        resultado = novedades(connection, desde)
+        terminadas.append(resultado)
+        return resultado
+
+    monkeypatch.setattr(notificacion_service, "novedades", consulta_lenta)
+    with client.websocket_connect("/ws/events") as ws:
+        _recibir(ws)
+        assert en_marcha.wait(5)
+
+    assert terminadas
 
 
 def test_sin_sesion_da_401():
