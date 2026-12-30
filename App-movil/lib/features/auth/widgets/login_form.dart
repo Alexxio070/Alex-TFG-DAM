@@ -9,15 +9,14 @@ import '../../../core/widgets/field_label.dart';
 import '../auth_viewmodel.dart';
 import 'auth_banner.dart';
 
-/// Usuario, contraseña y nombre del dispositivo; avisa si hay otra sesión activa, muestra la
-/// cuenta atrás si el agente bloquea por intentos y deja volver a la bienvenida.
+/// Usuario y contraseña; avisa si hay otra sesión activa, muestra la cuenta atrás si el agente
+/// bloquea por intentos y deja volver a la bienvenida.
 class LoginForm extends StatelessWidget {
   const LoginForm({
     super.key,
     required this.vm,
     required this.usuario,
     required this.contrasena,
-    required this.dispositivo,
     required this.aviso,
     required this.onSubmit,
   });
@@ -25,7 +24,6 @@ class LoginForm extends StatelessWidget {
   final AuthViewModel vm;
   final TextEditingController usuario;
   final TextEditingController contrasena;
-  final TextEditingController dispositivo;
   final String? aviso;
   final VoidCallback onSubmit;
 
@@ -58,10 +56,6 @@ class LoginForm extends StatelessWidget {
           FieldLabel(
             label: 'Contraseña',
             child: AppTextField(controller: contrasena, focusColor: t.accent, obscureText: true),
-          ),
-          FieldLabel(
-            label: 'Nombre de este dispositivo (opcional)',
-            child: AppTextField(controller: dispositivo, focusColor: t.accent, hint: 'Pixel 8'),
           ),
           if (blocked)
             AuthBanner(text: 'Demasiados intentos. Espera ${vm.blockedSecondsLeft} s.', color: kRed)
