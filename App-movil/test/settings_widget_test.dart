@@ -1,4 +1,4 @@
-// Tests de la pantalla de Ajustes: unidades, límites, tema, acento, conexión y desemparejar.
+// Tests de la pantalla de Ajustes: unidades, avisos, tema, acento, conexión y desemparejar.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -37,14 +37,7 @@ void main() {
   testWidgets('muestra todos los grupos', (tester) async {
     await openSettings(tester);
 
-    for (final title in [
-      'Unidades',
-      'Métricas',
-      'Terminal',
-      'Avisos',
-      'Apariencia',
-      'Dispositivo',
-    ]) {
+    for (final title in ['Unidades', 'Terminal', 'Avisos', 'Apariencia', 'Dispositivo']) {
       expect(find.text(title), findsWidgets);
     }
     expect(find.text('Este móvil tiene una sesión abierta con el PC.'), findsOneWidget);
@@ -83,31 +76,6 @@ void main() {
 
     expect(settings.tempUnit, TempUnit.fahrenheit);
     expect(settings.storageUnit, StorageUnit.gib);
-    expect(find.text('185 °F'), findsOneWidget);
-  });
-
-  testWidgets('la alerta oculta y muestra el límite y lo cambia de 5 en 5', (tester) async {
-    await openSettings(tester);
-    expect(find.text('85 °C'), findsOneWidget);
-
-    await tester.tap(find.bySemanticsLabel('Subir límite'));
-    await tester.pump();
-    expect(settings.tempLimit, 90);
-
-    await tester.tap(find.bySemanticsLabel('Alerta de temperatura').first);
-    await tester.pump();
-    expect(settings.tempAlert, isFalse);
-    expect(find.text('Límite'), findsNothing);
-  });
-
-  testWidgets('el límite no sale de 60–95', (tester) async {
-    await openSettings(tester);
-
-    for (var i = 0; i < 10; i++) {
-      await tester.tap(find.bySemanticsLabel('Subir límite'));
-    }
-    await tester.pump();
-    expect(settings.tempLimit, 95);
   });
 
   testWidgets('la ventana en el PC empieza desactivada y se puede activar', (tester) async {

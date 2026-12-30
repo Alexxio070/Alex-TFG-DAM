@@ -1,9 +1,8 @@
-// Pantalla de Ajustes: unidades, métricas, terminal, apariencia y dispositivo.
+// Pantalla de Ajustes: unidades, terminal, avisos, apariencia y dispositivo.
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../core/format.dart';
 import '../../core/theme/app_tokens.dart';
 import '../../core/widgets/app_button.dart';
 import '../../core/widgets/app_icon.dart';
@@ -32,10 +31,6 @@ class SettingsView extends StatelessWidget {
     final auth = context.watch<AuthViewModel>();
     final notices = context.watch<NoticeStatusViewModel>();
     final t = context.tokens;
-    final fahrenheit = s.tempUnit == TempUnit.fahrenheit;
-    final limit = fahrenheit
-        ? '${formatNumber(s.tempUnit.fromCelsius(s.tempLimit.toDouble()), 0)} °F'
-        : '${s.tempLimit} °C';
     final accentIndex = kAccentColors.indexOf(s.accent);
 
     return ListView(
@@ -63,32 +58,6 @@ class SettingsView extends StatelessWidget {
                 options: const [(StorageUnit.gb, 'GB'), (StorageUnit.gib, 'GiB')],
               ),
             ),
-          ],
-        ),
-        SettingsGroup(
-          title: 'Métricas',
-          children: [
-            SettingsRow(
-              label: 'Alerta de temperatura',
-              sublabel: 'Resalta la temperatura si pasa del límite',
-              trailing: AppSwitch(
-                label: 'Alerta de temperatura',
-                value: s.tempAlert,
-                onChanged: s.setTempAlert,
-              ),
-            ),
-            if (s.tempAlert)
-              SettingsRow(
-                label: 'Límite',
-                trailing: AppStepper(
-                  valueLabel: limit,
-                  valueMinWidth: 64,
-                  decreaseLabel: 'Bajar límite',
-                  increaseLabel: 'Subir límite',
-                  onDecrease: () => s.setTempLimit(s.tempLimit - 5),
-                  onIncrease: () => s.setTempLimit(s.tempLimit + 5),
-                ),
-              ),
           ],
         ),
         SettingsGroup(

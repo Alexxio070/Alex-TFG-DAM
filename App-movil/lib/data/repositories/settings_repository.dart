@@ -11,8 +11,6 @@ class SettingsData {
     required this.accent,
     required this.tempUnit,
     required this.storageUnit,
-    required this.tempAlert,
-    required this.tempLimit,
     required this.termFont,
     required this.termWindow,
     required this.notifyOnFinish,
@@ -29,8 +27,6 @@ class SettingsData {
   final Color accent;
   final TempUnit tempUnit;
   final StorageUnit storageUnit;
-  final bool tempAlert;
-  final int tempLimit;
   final int termFont;
 
   /// Las terminales nuevas abren también una ventana en el PC.
