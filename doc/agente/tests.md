@@ -1,6 +1,6 @@
 # Tests del agente
 
-Documentación de los tests de [`agent/tests/`](../../agent/tests/): qué prueba cada archivo y para qué sirve. Hay 399 tests (386 del agente y 13 del túnel iroh), todos automáticos; ninguno requiere pasos manuales.
+Documentación de los tests de [`agent/tests/`](../../agent/tests/): qué prueba cada archivo y para qué sirve. Hay 402 tests (389 del agente y 13 del túnel iroh), todos automáticos; ninguno requiere pasos manuales.
 
 ```bash
 cd agent && .venv/bin/pytest -q
@@ -30,9 +30,9 @@ cd agent && .venv/bin/pytest -q
 | [`test_api_auth.py`](../../agent/tests/test_api_auth.py) | 23 | Las rutas de autenticación y la protección de `/metrics` | Integración |
 | [`test_server.py`](../../agent/tests/test_server.py) | 13 | Los servidores reales (HTTPS, HTTP interno, iroh) y su ciclo de vida | Integración |
 | [`test_anuncio_lan.py`](../../agent/tests/test_anuncio_lan.py) | 6 | El anuncio en la red local: qué publica, cambio de IP, sin red, fallo de mDNS y desactivarlo | Unitario (mDNS simulado) |
-| [`test_tui_security.py`](../../agent/tests/test_tui_security.py) | 24 | El emparejamiento y las acciones de seguridad de la TUI | Interfaz (arnés de Textual) |
+| [`test_tui_security.py`](../../agent/tests/test_tui_security.py) | 26 | El emparejamiento y las acciones de seguridad de la TUI | Interfaz (arnés de Textual) |
 | [`test_cli.py`](../../agent/tests/test_cli.py) | 4 | El comando `sysmote` y `sysmote serve` | Integración |
-| [`test_servicio_service.py`](../../agent/tests/test_servicio_service.py) | 13 | El servicio systemd de usuario, con `systemctl` y `loginctl` simulados | Unitario |
+| [`test_servicio_service.py`](../../agent/tests/test_servicio_service.py) | 14 | El servicio systemd de usuario, con `systemctl` y `loginctl` simulados | Unitario |
 | [`test_tui_servicio.py`](../../agent/tests/test_tui_servicio.py) | 12 | La ventana Servicio y el arranque de la TUI con otro agente en marcha | Interfaz (arnés de Textual) |
 | [`test_terminal.py`](../../agent/tests/test_terminal.py) | 23 | La terminal remota: rutas, WebSocket y ventana del PC | Integración (tmux real) |
 | [`test_acciones.py`](../../agent/tests/test_acciones.py) | 16 | Grupos, acciones y orden de la cuadrícula | Integración |
@@ -228,7 +228,7 @@ Usa el arnés de Textual con la base de datos real de la carpeta temporal.
 | Intentos | Ponerlos a cero levanta el bloqueo | Una tecla que no hace su efecto |
 | Cambiar contraseña | Solo con el teclado; contraseña débil muestra los motivos; confirmación distinta da error; correcto cierra la sesión; cancelar no cambia nada | Cambios de contraseña sin validar |
 | Solicitud de login | Avisa en el panel y con cualquier ventana abierta (5 casos), una sola vez; `Intro` la rechaza; aprobarla cierra la sesión anterior cuando entra la nueva; si caduca o la app la cancela, el aviso se quita | Echar a un dispositivo sin confirmación, o no enterarse de la solicitud |
-| Servidores | El panel distingue cuál falla; un error se avisa con una notificación | Un servidor caído sin que se vea |
+| Servidores | El panel distingue cuál falla, cuál está arrancando y cuál funciona (3 casos); un error se avisa con una notificación | Un servidor caído sin que se vea |
 
 ## `test_anuncio_lan.py`: anuncio en la red local
 
@@ -261,7 +261,7 @@ Ningún test instala el servicio: que systemd acepte la unidad y que el agente s
 | Quitar | Para el servicio y borra la unidad; si no se puede parar, la unidad se conserva | Un servicio en marcha que ya no se puede quitar |
 | Estado y *linger* | Se lee lo que dice systemd; el *linger* se cambia solo para el propio usuario y sin pedir contraseña | Mostrar un estado inventado o pedir permisos de administrador |
 | Otro agente | Se detecta con un puerto real que escucha y otro que no | Dos agentes sobre los mismos puertos |
-| Dependencias | Avisa si falta `tmux` o cualquier terminal gráfica (3 casos); sin systemd el error lo explica | Descubrir que falta algo al usar la terminal |
+| Dependencias | Avisa si falta `tmux` o una terminal gráfica que el agente sepa abrir (4 casos); sin systemd el error lo explica | Descubrir que falta algo al usar la terminal |
 
 ### `test_tui_servicio.py`: ventana Servicio
 

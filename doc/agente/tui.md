@@ -86,7 +86,7 @@ cambió, si se creó en el móvil o en el PC, y el texto entero. Se leen al entr
 
 ### Servicio
 - Situación del servicio, si arranca solo, si el agente responde y qué dependencias faltan (`tmux` o
-  una terminal gráfica; no impide instalar).
+  una de las terminales gráficas que el agente sabe abrir; no impide instalar).
 - **Instalar servicio** y **Quitar servicio**: gestionan el servicio systemd de usuario
   (`~/.config/systemd/user/sysmote.service`, sin root ni sudo) que ejecuta `sysmote serve`.
 - Instalar para antes los servidores de la propia TUI, porque los puertos son fijos; mientras tanto la
