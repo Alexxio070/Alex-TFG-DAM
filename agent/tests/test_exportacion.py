@@ -17,6 +17,7 @@ EXPORTADAS = {
     "ejecucion",
     "regla_alerta",
     "notificacion",
+    "nota",
 }
 
 

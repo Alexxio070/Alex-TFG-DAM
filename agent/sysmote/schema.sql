@@ -134,3 +134,15 @@ CREATE TABLE IF NOT EXISTS notificacion (
     fecha TEXT NOT NULL,
     leida INTEGER NOT NULL DEFAULT 0
 );
+
+-- `tipo` (texto o enlace) lo calcula el agente al guardar. `origen` es dónde se creó la nota y no
+-- cambia al editarla.
+CREATE TABLE IF NOT EXISTS nota (
+    id INTEGER PRIMARY KEY,
+    usuario_id INTEGER NOT NULL REFERENCES usuario(id),
+    tipo TEXT NOT NULL,
+    contenido TEXT NOT NULL,
+    origen TEXT NOT NULL,
+    creado_en TEXT NOT NULL,
+    actualizado_en TEXT NOT NULL
+);
