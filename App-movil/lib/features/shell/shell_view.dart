@@ -9,11 +9,15 @@ import 'package:provider/provider.dart';
 import '../../core/theme/app_tokens.dart';
 import '../../core/widgets/app_icon.dart';
 import '../../core/widgets/confirm_card.dart';
+import '../../data/repositories/notes_repository.dart';
 import '../auth/auth_viewmodel.dart';
 import '../home/home_view.dart';
 import '../home/run_history_view.dart';
 import '../metrics/metrics_view.dart';
+import '../notes/note_form_view.dart';
 import '../notes/notes_view.dart';
+import '../notes/notes_viewmodel.dart';
+import '../notes/shared_text_viewmodel.dart';
 import '../notices/notice_help_view.dart';
 import '../notices/notice_status_viewmodel.dart';
 import '../notices/notices_view.dart';
@@ -30,6 +34,7 @@ const _sessionCheckInterval = Duration(seconds: 10);
 
 /// Muestra la sección de [ShellViewModel] y gestiona el menú: botón, arrastre desde el borde y
 /// cierre. Con la app en primer plano comprueba cada pocos segundos que la sesión sigue abierta.
+/// Abre una nota nueva con cada texto compartido desde otra app.
 class ShellView extends StatefulWidget {
   const ShellView({super.key});
 
@@ -58,6 +63,9 @@ class _ShellViewState extends State<ShellView> with SingleTickerProviderStateMix
   late final AuthViewModel _auth = context.read<AuthViewModel>();
   late final AppLifecycleListener _lifecycle;
   late final NoticeStatusViewModel _notices = context.read<NoticeStatusViewModel>();
+  late final SharedTextViewModel _shared = context.read<SharedTextViewModel>();
+  final _openShared = <String>{};
+  int _notesVersion = 0;
   Timer? _sessionTimer;
 
   @override
@@ -66,6 +74,8 @@ class _ShellViewState extends State<ShellView> with SingleTickerProviderStateMix
     _startSessionChecks();
     _notices.addListener(_showNoticeWarning);
     _showNoticeWarning();
+    _shared.addListener(_showShared);
+    _showShared();
     _lifecycle = AppLifecycleListener(
       onResume: () {
         _auth.checkSession();
@@ -92,6 +102,34 @@ class _ShellViewState extends State<ShellView> with SingleTickerProviderStateMix
     });
   }
 
+  void _showShared() {
+    for (final text in _shared.pending) {
+      if (!_openShared.add(text)) continue;
+      WidgetsBinding.instance.addPostFrameCallback((_) => _openSharedNote(text));
+    }
+  }
+
+  // Se abre encima de lo que hubiera, para no perder otro formulario a medias. Si se pierde la
+  // sesión, la ruta no termina y el texto sigue pendiente para la siguiente.
+  Future<void> _openSharedNote(String text) async {
+    if (!mounted) return;
+    final saved = await Navigator.of(context).push(
+      MaterialPageRoute<bool>(
+        builder: (_) => ChangeNotifierProvider(
+          create: (context) => NotesViewModel(context.read<NotesRepository>(), _auth),
+          child: Consumer<NotesViewModel>(
+            builder: (_, vm, _) => NoteFormView(vm: vm, initialText: text),
+          ),
+        ),
+      ),
+    );
+    _shared.remove(text);
+    _openShared.remove(text);
+    if (saved != true || !mounted) return;
+    setState(() => _notesVersion++);
+    if (ModalRoute.of(context)!.isCurrent) context.read<ShellViewModel>().select(Section.notes);
+  }
+
   void _startSessionChecks() {
     _sessionTimer?.cancel();
     _sessionTimer = Timer.periodic(_sessionCheckInterval, (_) => _auth.checkSession());
@@ -101,6 +139,7 @@ class _ShellViewState extends State<ShellView> with SingleTickerProviderStateMix
   void dispose() {
     _sessionTimer?.cancel();
     _notices.removeListener(_showNoticeWarning);
+    _shared.removeListener(_showShared);
     _lifecycle.dispose();
     _controller.dispose();
     super.dispose();
@@ -177,7 +216,7 @@ class _ShellViewState extends State<ShellView> with SingleTickerProviderStateMix
                     child: switch (vm.active) {
                       Section.home => const HomeView(),
                       Section.metrics => const MetricsView(),
-                      Section.notes => const NotesView(),
+                      Section.notes => NotesView(key: ValueKey(_notesVersion)),
                       Section.notices => const NoticesView(),
                       Section.terminal => const TerminalView(),
                       Section.settings => const SettingsView(),

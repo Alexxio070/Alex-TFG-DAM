@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_tokens.dart';
+import '../../data/models/pairing_data.dart';
 import '../../data/models/settings.dart';
 import '../../data/repositories/settings_repository.dart';
 
@@ -101,6 +102,42 @@ class SettingsViewModel extends ChangeNotifier {
     if (value != _irohId) _paired = false;
     _irohId = value;
   });
+
+  /// Si [data] es del PC guardado: solo puede cambiar su dirección. El identificador iroh también
+  /// cuenta, porque por iroh no se comprueba la huella.
+  bool isCurrentAgent(PairingData data) =>
+      data.fingerprint == _fingerprint.toLowerCase() &&
+      (data.irohId ?? '') == _irohId.toLowerCase();
+
+  /// Guarda de una vez la conexión de un QR. Si es de otro PC, deja de estar emparejada y olvida el
+  /// último aviso recibido.
+  Future<void> setAgent(PairingData data, ConnectionMode mode) => _update(() {
+    if (!isCurrentAgent(data)) {
+      _paired = false;
+      _lastNoticeId = null;
+    }
+    _connectionMode = mode;
+    _agentAddress = data.address;
+    _fingerprint = data.fingerprint;
+    _irohId = data.irohId ?? '';
+  });
+
+  /// Cambia solo la dirección del PC emparejado, que sigue siendo el mismo. No hace nada si, mientras
+  /// se buscaba, ha cambiado la conexión que había.
+  Future<bool> moveAgent({
+    required String from,
+    required String fingerprint,
+    required String to,
+  }) async {
+    if (!_paired ||
+        _connectionMode != ConnectionMode.local ||
+        _agentAddress != from ||
+        _fingerprint != fingerprint) {
+      return false;
+    }
+    await _update(() => _agentAddress = to);
+    return true;
+  }
 
   Future<void> _update(VoidCallback change) async {
     change();

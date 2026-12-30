@@ -4,6 +4,27 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sysmote/data/models/note_links.dart';
 
 void main() {
+  // Los mismos casos que agent/tests/test_notas.py: el agente y la app deben coincidir.
+  for (final (text, hasLinks) in [
+    ('https://flutter.dev/docs', true),
+    ('mira http://a.com/x y también www.dart.dev para más', true),
+    ('Visita https://ejemplo.com/a, (o https://b.org/c).', true),
+    ('ver https://x.es ya', true),
+    ('solo https:// o www. nada más', false),
+    ('Llamar al técnico para el router', false),
+    ('awww.nada.com', false),
+    ('HTTPS://X.ES', true),
+    ('ñwww.a.com', true),
+    ('_www.a.com', false),
+    ('httpſ://a.com', false),
+    ('https://...', false),
+    ('www.,https://a.com', true),
+  ]) {
+    test('«$text» ${hasLinks ? 'tiene' : 'no tiene'} enlaces', () {
+      expect(findLinks(text).isNotEmpty, hasLinks);
+    });
+  }
+
   test('detecta una dirección sola', () {
     final links = findLinks('https://flutter.dev/docs');
 

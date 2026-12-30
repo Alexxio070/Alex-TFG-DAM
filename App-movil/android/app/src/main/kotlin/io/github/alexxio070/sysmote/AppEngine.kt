@@ -17,12 +17,14 @@ object AppEngine {
         engine ?: FlutterEngine(context.applicationContext).also {
             engine = it
             NoticeChannel.register(context.applicationContext, it)
+            ShareChannel.register(it)
             it.dartExecutor.executeDartEntrypoint(DartExecutor.DartEntrypoint.createDefault())
         }
 
     fun releaseIfUnused() {
         if (activity != null || NoticeService.running) return
         engine?.destroy()
+        ShareChannel.onCancel(null)
         engine = null
     }
 }

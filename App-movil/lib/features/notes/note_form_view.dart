@@ -1,7 +1,6 @@
 // Formulario para crear o editar una nota.
 
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 
 import '../../core/theme/app_tokens.dart';
 import '../../core/widgets/app_button.dart';
@@ -10,26 +9,35 @@ import '../../core/widgets/app_text_field.dart';
 import '../../core/widgets/confirm_card.dart';
 import '../../core/widgets/field_label.dart';
 import '../../data/models/note.dart';
+import '../../data/repositories/auth_repository.dart';
 import '../../core/widgets/app_top_bar.dart';
 import 'notes_viewmodel.dart';
 
-/// Crea una nota nueva o, con [note], la edita y permite borrarla.
-class NoteFormView extends StatefulWidget {
-  const NoteFormView({super.key, this.note});
+// El límite que admite el agente.
+const _maxLength = 10000;
 
+/// Crea una nota nueva, vacía o con [initialText], o edita [note] y permite borrarla. Al guardar, la
+/// ruta devuelve `true`.
+class NoteFormView extends StatefulWidget {
+  const NoteFormView({super.key, required this.vm, this.note, this.initialText = ''});
+
+  final NotesViewModel vm;
   final Note? note;
+  final String initialText;
 
   @override
   State<NoteFormView> createState() => _NoteFormViewState();
 }
 
 class _NoteFormViewState extends State<NoteFormView> {
-  late final _content = TextEditingController(text: widget.note?.content ?? '');
+  late final _content = TextEditingController(text: widget.note?.content ?? widget.initialText);
   bool _saving = false;
   String? _error;
 
   bool get _editing => widget.note != null;
-  bool get _valid => _content.text.trim().isNotEmpty;
+  String get _text => _content.text.trim();
+  bool get _tooLong => _text.runes.length > _maxLength;
+  bool get _valid => _text.isNotEmpty && !_tooLong;
 
   @override
   void dispose() {
@@ -38,27 +46,25 @@ class _NoteFormViewState extends State<NoteFormView> {
   }
 
   Future<void> _save() async {
-    final vm = context.read<NotesViewModel>();
     final navigator = Navigator.of(context);
     setState(() {
       _saving = true;
       _error = null;
     });
     try {
-      await vm.save(id: widget.note?.id, content: _content.text);
-      navigator.pop();
-    } catch (_) {
+      await widget.vm.save(id: widget.note?.id, content: _text);
+      if (mounted) navigator.pop(true);
+    } catch (error) {
       if (mounted) {
         setState(() {
           _saving = false;
-          _error = 'No se pudo guardar la nota';
+          _error = agentErrorText(error);
         });
       }
     }
   }
 
   Future<void> _confirmDelete() {
-    final vm = context.read<NotesViewModel>();
     final navigator = Navigator.of(context);
     final id = widget.note!.id;
     return showConfirmCard(
@@ -69,10 +75,10 @@ class _NoteFormViewState extends State<NoteFormView> {
       semanticsLabel: 'Eliminar nota',
       onConfirm: () async {
         try {
-          await vm.delete(id);
-          navigator.pop();
-        } catch (_) {
-          if (mounted) setState(() => _error = 'No se pudo eliminar la nota');
+          await widget.vm.delete(id);
+          if (mounted) navigator.pop();
+        } catch (error) {
+          if (mounted) setState(() => _error = agentErrorText(error));
         }
       },
     );
@@ -108,13 +114,8 @@ class _NoteFormViewState extends State<NoteFormView> {
                       onChanged: (_) => setState(() {}),
                     ),
                   ),
-                  if (_editing)
-                    Text(
-                      'Si también la editas en el PC, se conserva el último cambio guardado.',
-                      style: TextStyle(fontSize: 11, color: t.muted),
-                    ),
-                  if (_error != null)
-                    Text(_error!, style: const TextStyle(fontSize: 12, color: kRed)),
+                  if (_tooLong ? 'Máximo $_maxLength caracteres' : _error case final error?)
+                    Text(error, style: const TextStyle(fontSize: 12, color: kRed)),
                   const SizedBox(height: 4),
                   Row(
                     spacing: 12,

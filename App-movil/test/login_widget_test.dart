@@ -258,7 +258,6 @@ void main() {
     await tester.enterText(find.byType(TextField).at(0), 'K7QX-M2PD-9WTR-4HNB');
     await tester.enterText(find.byType(TextField).at(1), 'alex');
     await tester.enterText(find.byType(TextField).at(2), contrasena);
-    await tester.enterText(find.byType(TextField).at(3), 'Pixel 8');
     await tester.tap(find.text('Crear cuenta'));
     await tester.pump();
   }
@@ -268,6 +267,7 @@ void main() {
 
     expect(find.text('Crear la cuenta'), findsOneWidget);
     expect(find.text('Código de registro'), findsOneWidget);
+    expect(find.byType(TextField), findsNWidgets(3));
     expect(find.text('Conexión con el PC'), findsNothing);
     expect(find.text('Entrar'), findsNothing);
   });
@@ -339,7 +339,7 @@ void main() {
 
     expect(find.text('Usuario'), findsOneWidget);
     expect(find.text('Contraseña'), findsOneWidget);
-    expect(find.text('Nombre de este dispositivo (opcional)'), findsOneWidget);
+    expect(find.byType(TextField), findsNWidgets(2));
     expect(find.textContaining('sesión activa en otro dispositivo'), findsNothing);
   });
 
@@ -357,7 +357,6 @@ void main() {
 
     await tester.enterText(find.byType(TextField).at(0), 'alex');
     await tester.enterText(find.byType(TextField).at(1), 'contraseña-valida');
-    await tester.enterText(find.byType(TextField).at(2), 'Pixel 8');
     await tester.tap(find.text('Entrar'));
     await tester.pump();
 
@@ -370,7 +369,6 @@ void main() {
 
     await tester.enterText(find.byType(TextField).at(0), 'alex');
     await tester.enterText(find.byType(TextField).at(1), 'mala');
-    await tester.enterText(find.byType(TextField).at(2), 'Pixel 8');
     await tester.tap(find.text('Entrar'));
     await tester.pump();
 
@@ -389,7 +387,9 @@ void main() {
     expect(vm.stage, isNot(AuthStage.loggedIn));
   });
 
-  testWidgets('sin nombre de dispositivo entra con el nombre por defecto', (tester) async {
+  testWidgets('si no se puede leer el nombre del móvil, entra con el nombre por defecto', (
+    tester,
+  ) async {
     final repo = FakeAuthRepository();
     final vm = _vm(repo);
     await _abrir(tester, vm, 'Iniciar sesión');
@@ -421,7 +421,6 @@ void main() {
 
     await tester.enterText(find.byType(TextField).at(0), 'alex');
     await tester.enterText(find.byType(TextField).at(1), 'contraseña-valida');
-    await tester.enterText(find.byType(TextField).at(2), 'Pixel 8');
     await tester.tap(find.text('Entrar'));
     await tester.pump();
 
@@ -441,7 +440,6 @@ void main() {
 
     await tester.enterText(find.byType(TextField).at(0), 'alex');
     await tester.enterText(find.byType(TextField).at(1), 'contraseña-valida');
-    await tester.enterText(find.byType(TextField).at(2), 'Pixel 8');
     await tester.tap(find.text('Entrar'));
     await tester.pump();
 

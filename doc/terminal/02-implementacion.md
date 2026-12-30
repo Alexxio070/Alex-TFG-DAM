@@ -53,7 +53,7 @@ Todas las rutas exigen el token de sesión. Los errores siguen el formato del [c
 
 | Ruta | Petición | Respuesta |
 |---|---|---|
-| `POST /terminales` | `{"ventana": false}`, opcional | `201 {"id": "3f9a1c02", "ventana": false}`; `ventana` dice si se ha lanzado la ventana en el PC |
+| `POST /terminales` | `{"ventana": false}`; el cuerpo es obligatorio y `ventana`, opcional | `201 {"id": "3f9a1c02", "ventana": false}`; `ventana` dice si se ha lanzado la ventana en el PC |
 | `GET /terminales` | — | `200 {"terminales": [{"id": "...", "creada": "2026-12-23T20:00:39+01:00"}]}`, de la más antigua a la más nueva |
 | `DELETE /terminales/{id}` | — | `204`; cierra la sesión, lo que se ejecute en ella y su ventana |
 | `WS /ws/terminal/{id}` | Token en la cabecera `Authorization` del *handshake* | Engancha: envía la pantalla con su historial y sigue en vivo |
@@ -88,7 +88,7 @@ El agente revisa cada 5 s la sesión de usuario. Uvicorn envía un *ping* cada 2
 |---|---|
 | `data/repositories/terminal_repository.dart` | La interfaz: `create`, `list`, `close` y `attach`, que devuelve un `TerminalLink` |
 | `data/agent_terminal_repository.dart` | La implementación: rutas y WebSocket |
-| `data/agent_api.dart` | Peticiones al agente y sus errores, común a la terminal y las macros. `main.dart` elige una de las dos siguientes según el modo de Ajustes |
+| `data/agent_api.dart` | Peticiones al agente y sus errores, común a la terminal, las macros, los avisos, las reglas y las notas. `main.dart` elige una de las dos siguientes según el modo de Ajustes |
 | `data/http/http_agent_api.dart` | Red local: HTTPS con la huella fijada; espera hasta 3 s |
 | `data/iroh/iroh_agent_api.dart` | iroh: el mismo protocolo sobre un *stream*; espera hasta 8 s |
 | `data/iroh/iroh_socket.dart` | Da a un *stream* de iroh la forma de un `Socket` |

@@ -5,6 +5,8 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 import '../../data/models/auth.dart';
+import '../../data/models/pairing_data.dart';
+import '../../data/models/settings.dart';
 import '../../data/repositories/auth_repository.dart';
 import '../../data/repositories/agent_exceptions.dart';
 import '../../data/repositories/token_storage.dart';
@@ -15,6 +17,7 @@ const kSessionInvalidPopup = 'Tu sesión ya no es válida. Inicia sesión de nue
 const kAccountExistsPopup = 'Este agente ya tiene una cuenta. Inicia sesión.';
 const kNoAccountPopup = 'El agente aún no tiene cuenta. Regístrala.';
 const kRegistrationClosedPopup = 'El registro está cerrado. Ábrelo desde la TUI del PC.';
+const _kScanAgain = 'Genera otro en la TUI del PC, vuelve atrás y escanéalo.';
 
 /// Motivo de [AuthViewModel.onSessionLost] al desemparejar desde el PC, que no tiene popup.
 const kUnpairedReason = 'El PC ha desemparejado este móvil.';
@@ -43,6 +46,9 @@ class AuthViewModel extends ChangeNotifier {
     this.onSessionLost,
     this.isPaired,
     this.markPaired,
+    this.isCurrentAgent,
+    this.saveAgent,
+    this.relocate,
   }) {
     start();
   }
@@ -62,6 +68,13 @@ class AuthViewModel extends ChangeNotifier {
   final bool Function()? isPaired;
   final Future<void> Function()? markPaired;
 
+  /// Dice si un QR es del PC guardado y guarda su conexión en los ajustes.
+  final bool Function(PairingData data)? isCurrentAgent;
+  final Future<void> Function(PairingData data, ConnectionMode mode)? saveAgent;
+
+  /// Busca el PC en la red local por si ha cambiado de dirección; devuelve si la ha actualizado.
+  final Future<bool> Function()? relocate;
+
   String? _token;
   bool _hasSavedToken = false;
   AuthStage _stage = AuthStage.loading;
@@ -69,6 +82,7 @@ class AuthViewModel extends ChangeNotifier {
   bool _checking = false;
   String? _sessionNotice;
   AgentUnavailableCause? _unreachableCause;
+  String? _registrationCode;
   String? _error;
   String? _pendingSolicitudId;
   bool _polling = false;
@@ -102,6 +116,16 @@ class AuthViewModel extends ChangeNotifier {
 
   bool get hasSessionNotice => _sessionNotice != null;
 
+  /// Devuelve el código de registro del último QR escaneado, una sola vez. No se guarda en el móvil.
+  String? takeRegistrationCode() {
+    final code = _registrationCode;
+    _registrationCode = null;
+    return code;
+  }
+
+  /// Hay un PC emparejado o una sesión que se perdería al cambiar de PC.
+  bool get hasAgent => paired || _hasSavedToken;
+
   /// Por qué no responde el PC; `null` si respondió o no hay nada que avisar.
   AgentUnavailableCause? get unreachableCause => _unreachableCause;
   String? get error => _error;
@@ -117,7 +141,13 @@ class AuthViewModel extends ChangeNotifier {
     await _check();
     if (_stage == AuthStage.loggedIn) return;
     if (!paired) _unreachableCause = null;
+    if (_unreachableCause == null) return _toWelcome();
+    // La búsqueda tarda unos segundos: se espera en la bienvenida, no en la pantalla de carga.
+    _checking = true;
     _toWelcome();
+    if (await _relocated(_unreachableCause)) await _check();
+    _checking = false;
+    notifyListeners();
   }
 
   /// Comprueba el agente tras guardar la hoja de conexión; si responde, queda emparejada.
@@ -140,11 +170,64 @@ class AuthViewModel extends ChangeNotifier {
     if (status == null) return null;
     final popup = login ? _loginPopup(status) : _registrationPopup(status);
     if (popup != null) return popup;
+    _showForm(status, login: login);
+    return null;
+  }
+
+  void _showForm(AgentStatus status, {required bool login}) {
     _error = null;
     _sesionActivaAviso = status.sesionActiva;
     _stage = login ? AuthStage.needsLogin : AuthStage.needsRegistration;
     notifyListeners();
+  }
+
+  /// Usa la conexión de un QR: prueba la red local y, si no responde, iroh. Si es de otro PC, antes
+  /// cierra la sesión que hubiera. Después entra, o abre el login o el registro según el agente.
+  Future<void> pair(PairingData data) async {
+    _checking = true;
+    if (!(isCurrentAgent?.call(data) ?? false)) await _leaveAgent();
+    _registrationCode = data.code;
+    final status = await _findAgent(data);
+    _checking = false;
+    if (status == null) {
+      if (_token == null) return _toWelcome();
+      return _setConnected(_unreachableCause == null);
+    }
+    _sessionNotice = null;
+    if (status.configurado) _registrationCode = null;
+    if (status.configurado || status.registroAbierto) {
+      return _showForm(status, login: status.configurado);
+    }
+    _sessionNotice = kRegistrationClosedPopup;
+    _toWelcome();
+  }
+
+  Future<void> _leaveAgent() async {
+    _token = null;
+    _toWelcome();
+    if (_hasSavedToken) await _tryRevoking(_repository.logout);
+    await _forgetSession();
+    notifyListeners();
+  }
+
+  Future<AgentStatus?> _findAgent(PairingData data) async {
+    final status = await _tryAgent(data, ConnectionMode.local);
+    final localCause = _unreachableCause;
+    if (localCause == null || data.irohId == null) return status;
+    final irohStatus = await _tryAgent(data, ConnectionMode.iroh);
+    if (_unreachableCause == null) return irohStatus;
+    await saveAgent?.call(data, ConnectionMode.local);
+    _unreachableCause = localCause;
     return null;
+  }
+
+  Future<AgentStatus?> _tryAgent(PairingData data, ConnectionMode mode) async {
+    await saveAgent?.call(data, mode);
+    final status = await _check();
+    if (isCurrentAgent?.call(data) ?? true) return status;
+    // El PC había desemparejado este móvil y eso borra la conexión: se guarda otra vez, ya sin token.
+    await saveAgent?.call(data, mode);
+    return _check();
   }
 
   String? _loginPopup(AgentStatus status) => status.configurado
@@ -174,11 +257,20 @@ class AuthViewModel extends ChangeNotifier {
   Future<AgentStatus?> _checkFromWelcome() async {
     _checking = true;
     notifyListeners();
-    final status = await _check();
+    var status = await _check();
+    if (await _relocated(_unreachableCause)) status = await _check();
     _checking = false;
     notifyListeners();
     return status;
   }
+
+  // Con otra causa el PC ha respondido, así que no ha cambiado de dirección.
+  Future<bool> _relocated(AgentUnavailableCause? cause) async => switch (cause) {
+    AgentUnavailableCause.timeout ||
+    AgentUnavailableCause.unreachable ||
+    AgentUnavailableCause.fingerprint => await relocate?.call() ?? false,
+    _ => false,
+  };
 
   // Entra si el token guardado sigue valiendo; si no, consulta /estado. Devuelve el estado, o
   // `null` si ya ha entrado o el agente no responde. Un fallo de red no borra el token.
@@ -230,12 +322,14 @@ class AuthViewModel extends ChangeNotifier {
   }
 
   /// Crea la cuenta con el código de registro de la TUI y entra en sesión. Si otro móvil se ha
-  /// adelantado (`registro_cerrado`), vuelve a la bienvenida y devuelve el popup que toca.
+  /// adelantado (`registro_cerrado`), vuelve a la bienvenida y devuelve el popup que toca. Con el
+  /// código [escaneado] del QR, los errores del código piden escanear otro.
   Future<String?> register({
     required String codigo,
     required String usuario,
     required String contrasena,
     required String dispositivo,
+    bool escaneado = false,
   }) async {
     _stage = AuthStage.registering;
     _error = null;
@@ -253,11 +347,14 @@ class AuthViewModel extends ChangeNotifier {
       _toWelcome();
       return kAccountExistsPopup;
     } on CodeExpiredException {
-      _error =
-          'El código de registro ha caducado. '
-          'Pulsa N en la ventana del QR de la TUI para generar otro.';
+      _error = escaneado
+          ? 'El QR ha caducado. $_kScanAgain'
+          : 'El código de registro ha caducado. '
+                'Pulsa N en la ventana del QR de la TUI para generar otro.';
     } on InvalidCodeException {
-      _error = 'El código de registro no es válido';
+      _error = escaneado
+          ? 'El QR ya no es válido. $_kScanAgain'
+          : 'El código de registro no es válido';
     } on WeakPasswordException catch (e) {
       _error = 'Contraseña débil: ${e.motivos.join(', ')}';
     } on AgentUnavailableException catch (e) {
@@ -439,21 +536,24 @@ class AuthViewModel extends ChangeNotifier {
   }
 
   /// Comprueba con el agente que la sesión sigue abierta; si se ha cerrado, vuelve a la bienvenida
-  /// con su popup. Sin conexión solo cambia [connected].
+  /// con su popup. Sin conexión cambia [connected] y busca el PC por si ha cambiado de dirección.
   Future<void> checkSession() async {
     if (_stage != AuthStage.loggedIn || _checkingSession) return;
     final token = _token;
+    var relocated = false;
     _checkingSession = true;
     try {
       await _repository.session();
       if (token == _token) _setConnected(true);
     } on Exception catch (e) {
-      if (token == _token && !handleSessionError(e)) {
-        _setConnected(e is! AgentUnavailableException);
-      }
+      if (token != _token || handleSessionError(e)) return;
+      final cause = e is AgentUnavailableException ? e.cause : null;
+      _setConnected(cause == null);
+      relocated = await _relocated(cause);
     } finally {
       _checkingSession = false;
     }
+    if (relocated) await checkSession();
   }
 
   void _setConnected(bool value) {

@@ -5,6 +5,14 @@ import '../../core/format.dart';
 /// Dirección del agente por defecto (por USB con `adb reverse`).
 const kDefaultAgentAddress = '127.0.0.1:8443';
 
+final _addressFormat = RegExp(r'^[\w.-]+:(\d{1,5})$');
+
+/// Una dirección válida es `host:puerto`, con el puerto entre 1 y 65535.
+bool isValidAgentAddress(String value) {
+  final port = int.tryParse(_addressFormat.firstMatch(value)?.group(1) ?? '') ?? 0;
+  return port >= 1 && port <= 65535;
+}
+
 final _hex64Format = RegExp(r'^[0-9a-fA-F]{64}$');
 
 /// Un identificador iroh válido son 64 caracteres hexadecimales.

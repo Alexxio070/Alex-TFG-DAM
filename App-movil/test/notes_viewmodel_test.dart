@@ -18,19 +18,17 @@ class _SlowNotesRepository implements NotesRepository {
   Future<List<Note>> list({String query = ''}) async {
     await Future<void>.delayed(delays[query] ?? Duration.zero);
     final now = DateTime.now();
-    return [
-      Note(id: query, content: query, origin: NoteOrigin.mobile, createdAt: now, updatedAt: now),
-    ];
+    return [Note(id: 1, content: query, origin: NoteOrigin.mobile, createdAt: now, updatedAt: now)];
   }
 
   @override
   Future<void> create(String content) async {}
 
   @override
-  Future<void> update(String id, String content) async {}
+  Future<void> update(int id, String content) async {}
 
   @override
-  Future<void> delete(String id) async {}
+  Future<void> delete(int id) async {}
 }
 
 void main() {
@@ -54,10 +52,10 @@ void main() {
     vm.search('rapida');
     await Future<void>.delayed(const Duration(milliseconds: 310)); // dispara "rapida"
 
-    expect(vm.items.single.id, 'rapida');
+    expect(vm.notes!.single.content, 'rapida');
 
     await Future<void>.delayed(const Duration(milliseconds: 300)); // llega "lenta", se descarta
 
-    expect(vm.items.single.id, 'rapida');
+    expect(vm.notes!.single.content, 'rapida');
   });
 }

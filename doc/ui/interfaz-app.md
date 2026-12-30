@@ -1,11 +1,11 @@
 # Diseño final de la interfaz
 
-> **Estado: definitivo.** Refleja el código real de `App-movil/lib/`, verificado leyendo cada pantalla el 20/10/2026; Métricas y la conexión de Ajustes, revisadas de nuevo el 14/11/2026; login y huella del certificado, el 18/11/2026; Inicio, el 23/12/2026. Sustituye a [`historico/ui-v1/design.md`](historico/ui-v1/design.md) y [`historico/ui-v2/design.md`](historico/ui-v2/design.md) como referencia de diseño; esos dos documentos se conservan como **historial** de cómo se llegó hasta aquí (el prototipo inicial y la primera especificación de Notas).
+> **Estado: definitivo.** Refleja el código real de `App-movil/lib/`, verificado leyendo cada pantalla el 20/10/2026; Métricas y la conexión de Ajustes, revisadas de nuevo el 14/11/2026; login y huella del certificado, el 18/11/2026; Inicio, el 23/12/2026; Notas y el escáner de QR, el 30/12/2026. Sustituye a [`historico/ui-v1/design.md`](historico/ui-v1/design.md) y [`historico/ui-v2/design.md`](historico/ui-v2/design.md) como referencia de diseño; esos dos documentos se conservan como **historial** de cómo se llegó hasta aquí (el prototipo inicial y la primera especificación de Notas).
 
 ## 0. Cómo leer este documento
 
 - Cada pantalla se describe tal como está implementada hoy, no como se planeó. Donde el código y un diseño anterior discrepaban, gana el código, y se anota el porqué.
-- **Qué es simulado y qué no:** Notas sigue con un repositorio `Fake...` en memoria (sección 8), porque esa parte del agente aún no existe. **Inicio, Métricas, Terminal, el login y Ajustes ya hablan con implementaciones reales:** por HTTPS (con la huella del certificado fijada) o por un túnel iroh, según el modo de Ajustes (ver secciones 3, 4, 7 bis y 8), y `SharedPreferencesSettingsRepository` guarda los ajustes en el móvil.
+- **Ya no hay nada simulado** (30/12/2026): toda la app habla con implementaciones reales, por HTTPS (con la huella del certificado fijada) o por un túnel iroh, según el modo de Ajustes (ver secciones 3, 4, 7 bis y 8), y `SharedPreferencesSettingsRepository` guarda los ajustes en el móvil.
 - **Login (fase 3):** sin sesión, la app solo muestra `LoginView` (sección 7 bis); `ShellView` y todas las secciones solo aparecen con una sesión abierta.
 - Las sesiones de terminal son del agente (tmux): su diseño y su API están en [`../terminal/`](../terminal/README.md). La sección 5 describe lo que hace la app con ellas.
 
@@ -102,7 +102,7 @@ Lista con scroll (`ListView`, padding 16/16/16/32+margen inferior del sistema) c
 3. **Uso de RAM** — «usado / total», en GB o GiB según el ajuste.
 4. **Uso de disco** (`DiskCard`): barra de progreso, usado/libre y %, con chip de partición (mantener pulsado el chip o la tarjeta 1 s —la tarjeta se encoge a 0,97 con borde de acento— abre el menú de particiones, superpuesto con `OverlayPortal`).
 
-**Tarjeta** (`MetricSurface`): radio 20, borde 1 dp `border`, padding 16. El gráfico de área (`AreaChart`) lo dibuja un `CustomPainter` propio: 110 dp de alto, 3 líneas guía al 25/50/75 % y una línea base, sin librería de gráficos. Pie con «Hace 60 s · escala · Ahora». Actualización cada 1 s (`MetricsViewModel.watch()`).
+**Tarjeta** (`MetricSurface`): radio 20, borde 1 dp `border`, padding 16. El gráfico de área (`AreaChart`) lo dibuja un `CustomPainter` propio: 110 dp de alto, 3 líneas guía al 25/50/75 % y una línea base, sin librería de gráficos. Pie con «Hace 60 s · escala · Ahora». Actualización cada 1 s. El agente no guarda historial: al entrar, la gráfica empieza plana, con la primera muestra repetida, y se va llenando.
 
 **Datos:** en modo local, `HttpMetricsRepository` pide `GET https://<dirección>/metrics` al agente, con la huella del certificado fijada y el token de sesión como `Bearer`; en modo iroh, `IrohMetricsRepository` envía la misma petición, también con el token, por un túnel iroh (ver `doc/iroh/`). Un `401` del agente no se muestra como fallo de conexión: sin sesión (`no_autenticado`) o con la sesión caducada (`sesion_caducada`) vuelve a la bienvenida, cada caso con su popup y, si el agente avisa de que ya no está emparejado (`desemparejado`), se olvida además la dirección, la huella y el identificador iroh. `ConnectionModeMetricsRepository` elige uno u otro según el modo de conexión de Ajustes, y lo reevalúa en cada llamada (ver sección 8). Las particiones (`DiskCard`) se leen al entrar en Métricas (`loadInfo()`), no en cada segundo junto con las gráficas: si cambian con la pantalla abierta, no se reflejan hasta volver a entrar (simplificación asumida, no un error).
 
@@ -141,12 +141,25 @@ Lista con scroll (`ListView`, padding 16/16/16/32+margen inferior del sistema) c
 
 ## 6. Notas
 
-Implementación ya verificada contra el código y corregida el 15/10/2026; el detalle completo está en [`historico/ui-v2/design.md`](historico/ui-v2/design.md), que sigue siendo preciso. Resumen:
+Las guarda el agente ([`../agente/notas.md`](../agente/notas.md)). Se piden al entrar en la sección, al deslizar hacia abajo (también con la lista vacía) y tras cada cambio. El diseño original está en [`historico/ui-v2/design.md`](historico/ui-v2/design.md).
 
-- Lista con búsqueda (debounce 300 ms), recarga al deslizar y tarjetas de texto **seleccionable** (`SelectableText.rich`, 13 sp) con los enlaces detectados en cualquier parte del contenido, pulsables y subrayados en color de acento.
+- Lista con búsqueda (debounce 300 ms) y tarjetas de texto **seleccionable** (`SelectableText.rich`, 13 sp) con los enlaces detectados en cualquier parte del contenido, pulsables y subrayados en color de acento.
 - El tipo de nota (texto/enlace) lo calcula el agente, no la app; el modelo `Note` del cliente ni siquiera tiene ese campo.
 - Pie de cada tarjeta: origen + fecha relativa, y dos iconos (copiar, siempre con el aviso «Copiado»; editar).
-- Formulario de un único campo (`surface`, 16 sp, mínimo 6 líneas), sin selector de tipo; «Eliminar» solo al editar, con confirmación.
+- Formulario de un único campo (`surface`, 16 sp, mínimo 6 líneas), sin selector de tipo y con un máximo de 10 000 caracteres; «Eliminar» solo al editar, con confirmación.
+- Si no se pueden cargar, el motivo y «Reintentar», no «Aún no hay notas». Si falla el guardado, el formulario sigue abierto con lo escrito y el motivo.
+- Si la sesión ya no vale, se vuelve a la bienvenida, también con el formulario abierto; en ese caso lo escrito se pierde.
+- Si el PC guarda la nota pero su respuesta no llega a tiempo, al reintentar queda duplicada.
+
+### Compartir desde otra app
+
+Sysmote aparece en el menú «Compartir» de Android para textos y enlaces. Abre «Nueva nota» con el texto puesto, encima de lo que hubiera en la app.
+
+- **Guardar** es siempre a mano. Después se ve la sección Notas, salvo que hubiera otra pantalla abierta: entonces se vuelve a ella, para no perder lo que se estuviera escribiendo.
+- **Cerrar sin guardar** descarta el texto.
+- **Sin sesión**, o si se pierde al guardar, la nota se abre tras el login con el texto que se compartió. Solo se conserva en memoria.
+- **Más de 10 000 caracteres:** lo avisa y no deja guardar; no recorta el texto.
+- **Sin texto** (una imagen o un archivo): si alguna app lo ofrece igualmente, avisa con «Sysmote solo admite texto y enlaces».
 
 ## 6 bis. Avisos
 
@@ -193,7 +206,7 @@ Lista de grupos (`SettingsGroup`, radio 20, cabecera 13 sp `muted`), cada fila c
 
 Controles compartidos: `AppSwitch` (pista 50×30 en área táctil 56×44), `AppSegmented`, `AppStepper` (botones 44×44).
 
-**Conexión con el PC** (`ConnectionFields`, grupo Dispositivo, encima de Cerrar sesión/Desemparejar): selector Local/iroh con `AppSegmented` (no un desplegable nativo, para no introducir un componente que no se usa en ningún otro sitio). En Local, dos campos: la dirección `host:puerto` (por defecto `127.0.0.1:8443`) y la huella del certificado (64 caracteres hexadecimales, que hasta que haya escáner de QR se compara a ojo con la que muestra la TUI); en iroh, un único campo con el identificador del agente, que usa `IrohMetricsRepository` para conectar (ver `doc/iroh/`). Un «Guardar» por modo valida y guarda sus campos a la vez en `SettingsRepository`, junto con el modo activo. Cambiar la dirección, la huella, el identificador o el modo se aplica en caliente: los repositorios de métricas los leen en cada petición, sin reiniciar la app (si el identificador cambia con una conexión iroh abierta, el repositorio la cierra y abre otra).
+**Conexión con el PC** (`ConnectionFields`, grupo Dispositivo, encima de Cerrar sesión/Desemparejar): selector Local/iroh con `AppSegmented` (no un desplegable nativo, para no introducir un componente que no se usa en ningún otro sitio). En Local, dos campos: la dirección `host:puerto` (por defecto `127.0.0.1:8443`) y la huella del certificado (64 caracteres hexadecimales, que si se escribe a mano se compara a ojo con la que muestra la TUI); en iroh, un único campo con el identificador del agente (ver `doc/iroh/`). «Buscar en la red», solo en Local, busca durante 4 segundos los PC que se anuncian y rellena la dirección; si hay varios, deja elegir, y si no hay ninguno lo dice. No guarda nada ni toca la huella. Un «Guardar» por modo valida y guarda sus campos a la vez en `SettingsRepository`, junto con el modo activo. Cambiar la dirección, la huella, el identificador o el modo se aplica en caliente: los repositorios los leen en cada petición, sin reiniciar la app (si el identificador cambia con una conexión iroh abierta, el repositorio la cierra y abre otra).
 
 **Persistencia:** los ajustes se guardan localmente (`shared_preferences`) y se recuperan al reabrir la app. Mientras se cargan, la app muestra una pantalla de carga: `CircularProgressIndicator` (color de acento) y el texto «Sysmote» (`t.muted2`), centrados sobre `t.bg` — sin logo, porque el proyecto no tiene ningún asset de imagen declarado.
 
@@ -201,13 +214,35 @@ Controles compartidos: `AppSwitch` (pista 50×30 en área táctil 56×44), `AppS
 
 `LoginView` (`features/auth/`), guiada por el estado de `AuthViewModel` (`AuthStage`). Sin sesión se ve la bienvenida (§7 bis.1) y desde ella se abren los formularios y pantallas siguientes:
 
-- **Bienvenida** (§7 bis.1): «Sysmote» y los botones para conectar con el agente, iniciar sesión o registrar la cuenta; también avisa, sin botón de reintentar, de por qué no responde el PC.
-- **Registro** (sin cuenta y registro abierto; se abre con «Registrar cuenta»): formulario «Crear la cuenta» con código de registro (sin guiones o con ellos, en mayúsculas o minúsculas), usuario, contraseña y nombre del dispositivo (opcional). Si falta el código, el usuario o la contraseña, avisa de lo que falta. Cada error del contrato tiene su mensaje: código no válido, código caducado («Pulsa N en la ventana del QR de la TUI para generar otro») y contraseña débil con sus motivos (mínimo 5 caracteres, un número y una mayúscula). Hasta que haya escáner de QR (fase 8), el código se escribe a mano. Si el agente responde `registro_cerrado` al enviarlo (otro móvil se adelantó), vuelve a la bienvenida con el popup de «ya tiene una cuenta».
-- **Login** (con cuenta; se abre con «Iniciar sesión»): formulario con usuario, contraseña (oculta) y el nombre de este dispositivo (opcional: se propone el fabricante y el modelo del móvil, `Móvil Android` si se deja vacío, y solo sirve para el historial de la TUI; sin guardar en Ajustes). Si falta el usuario o la contraseña, avisa de lo que falta en lugar de no hacer nada. Si `sesion_activa` es `true`, un aviso encima del formulario explica que hará falta confirmar en la TUI.
+- **Bienvenida** (§7 bis.1): «Sysmote» y los botones para escanear el QR, conectar con el agente, iniciar sesión o registrar la cuenta; también avisa, sin botón de reintentar, de por qué no responde el PC.
+- **Registro** (sin cuenta y registro abierto; se abre con «Registrar cuenta»): formulario «Crear la cuenta» con código de registro (sin guiones o con ellos, en mayúsculas o minúsculas), usuario y contraseña. Si falta el código, el usuario o la contraseña, avisa de lo que falta. Cada error del contrato tiene su mensaje: código no válido, código caducado («Pulsa N en la ventana del QR de la TUI para generar otro») y contraseña débil con sus motivos (mínimo 5 caracteres, un número y una mayúscula). Si se llega escaneando el QR, solo pide usuario y contraseña: el código va por dentro y no se muestra. Si ese código ha caducado o ya se usó, pide generar otro QR y volver a escanearlo. Si el agente responde `registro_cerrado` al enviarlo (otro móvil se adelantó), vuelve a la bienvenida con el popup de «ya tiene una cuenta».
+- **Login** (con cuenta; se abre con «Iniciar sesión»): formulario con usuario y contraseña (oculta). Si falta el usuario o la contraseña, avisa de lo que falta en lugar de no hacer nada. Si `sesion_activa` es `true`, un aviso encima del formulario explica que hará falta confirmar en la TUI.
+- **Nombre del dispositivo:** no se pide. En el registro y en el login, la app envía el fabricante y el modelo del móvil (`Móvil Android` si no puede leerlos), que la TUI usa para decir qué móvil está conectado o quiere entrar.
 - **Bloqueado** (`429 demasiados_intentos`): aviso con la cuenta atrás en segundos (`espera_s`) devuelta por el agente; el botón «Entrar» se deshabilita hasta que llega a cero.
 - **Esperando confirmación** (`202` del login, ya había una sesión activa): mensaje con el dispositivo que la tiene abierta, cuenta atrás de 5 minutos y botón «Cancelar»; sondea `GET /login/solicitud/{id}` cada 2 s hasta que se aprueba, se rechaza o caduca. «Cancelar» y volver atrás retiran también la pregunta de la TUI.
 - Con sesión, la vista no se muestra: `app.dart` pasa a `ShellView`, y vuelve a la bienvenida si se pierde la sesión.
 - **«Conectar con el agente»** (solo sin emparejar): abre en una hoja inferior los mismos campos de dirección, huella e identificador iroh de Ajustes, porque Ajustes queda dentro de la app y sin esta salida no se podría emparejar. Al cerrarla se vuelve a comprobar el agente.
+
+### Si el PC cambia de dirección
+
+En modo local y con un PC emparejado, si la conexión falla (sin respuesta, sin conexión o con otra huella), la app busca el PC en la red local. Guarda la dirección nueva solo si allí responde el certificado de la huella guardada; la sesión sigue abierta.
+
+- **Cuándo:** al abrir la app, en la bienvenida y con la comprobación de la sesión de cada 10 segundos. Como mucho una búsqueda cada 30 segundos.
+- **Qué se ve:** en la bienvenida, el indicador de comprobación; con la sesión abierta, «Desconectado» hasta que lo encuentra.
+- **Si no lo encuentra:** no cambia nada y se muestra el aviso de siempre.
+
+### Escanear el QR
+
+«Escanear QR» está siempre en la bienvenida, y en Ajustes debajo de «Conexión con el PC». Abre `ScanView` (`features/pairing/`), con la cámara y un texto de ayuda.
+
+- **Cámara:** el permiso se pide al abrir el escáner. La cámara se suelta al cerrarlo y con la app en segundo plano. Sin permiso o sin cámara, lo explica y se pueden escribir los datos a mano.
+- **Qué acepta:** solo el QR de la TUI, con todos sus datos bien formados ([contrato §6](../agente/contrato-api-fase3.md)). Con cualquier otro avisa y sigue leyendo.
+- **Después:** guarda toda la conexión a la vez, prueba la red local y, si no responde, iroh. Según el agente, abre el registro, sin pedir el código, o el login. Si no responde por ningún lado, queda en modo local y dice por qué.
+- **Si ya hay un PC emparejado o una sesión**, pide confirmación antes de tocar nada:
+  - **Mismo PC** (coinciden la huella y el identificador iroh): «¿Actualizar la conexión?». Conserva la sesión.
+  - **Otro PC:** «¿Cambiar de PC?». Cierra la sesión en el anterior y borra el token y el último aviso recibido antes de guardar la conexión nueva, para no mandar el token a otro equipo.
+- **Código de registro:** solo está en memoria; no se guarda en el móvil.
+- **Límite:** el modo solo se elige al escanear. Si se emparejó por red local, fuera de casa hay que cambiar a iroh en Ajustes (automático en la fase 9).
 
 Construida con el mismo sistema visual que el resto de la app (`AppTextField`, con un `obscureText` nuevo para la contraseña; `AppButton`; tokens). El token se guarda con `TokenStorage` (Android Keystore vía `flutter_secure_storage`), se mantiene en memoria para las peticiones y se borra al cerrar sesión, desemparejar o si el agente devuelve `401`, y nunca por un fallo de red. Cerrar sesión y desemparejar también olvidan lo local aunque el PC esté apagado o ya no reconozca el token.
 
@@ -219,10 +254,10 @@ Un solo diseño, con el nombre «Sysmote» centrado arriba (sin logo por ahora) 
 
 | Estado | Botones |
 |---|---|
-| **Sin emparejar** (primer inicio) | «Conectar con el agente», que abre la hoja de conexión (dirección, huella e identificador iroh). Sin mensajes de error al arrancar: el aviso de abajo solo sale tras guardar la hoja de conexión |
-| **Emparejada** | «Iniciar sesión» y «Registrar cuenta», siempre los dos |
+| **Sin emparejar** (primer inicio) | «Escanear QR», el principal, y «Conectar con el agente», que abre la hoja de conexión (dirección, huella e identificador iroh). Sin mensajes de error al arrancar: el aviso de abajo solo sale tras escanear o guardar la hoja de conexión |
+| **Emparejada** | «Iniciar sesión», «Registrar cuenta» y «Escanear QR», siempre los tres |
 
-**Cuándo está emparejada:** la app guarda una marca la primera vez que el agente responde bien. La marca se borra si se cambia la dirección, la huella o el identificador iroh, o al desemparejar. Tras guardar la hoja de conexión, la app comprueba el agente; si responde, marca y muestra los dos botones; si no, sigue en «Conectar con el agente» con el aviso de abajo.
+**Cuándo está emparejada:** la app guarda una marca la primera vez que el agente responde bien. La marca se borra si se cambia la dirección, la huella o el identificador iroh, o al desemparejar. Tras guardar la hoja de conexión, la app comprueba el agente; si responde, marca y muestra «Iniciar sesión» y «Registrar cuenta»; si no, sigue en «Conectar con el agente» con el aviso de abajo.
 
 **Qué hace cada botón.** La app consulta antes el estado del agente (`/estado`):
 
@@ -254,22 +289,18 @@ La comprobación empieza por el token guardado: si el agente lo acepta, la app e
 
 **Sesión no válida:** si el agente responde `401 no_autenticado` a una petición con token (se revocó desde la TUI, se cerró la sesión en el PC o el token ya no vale), la app borra el token y muestra la bienvenida con el popup «Tu sesión ya no es válida. Inicia sesión de nuevo.». Lo comprueba sola cada 10 segundos con la app abierta y al volver a ella; sin conexión no cierra la sesión, solo cambia el indicador del menú a «Desconectado». Cada popup sale una sola vez, tanto al arrancar con el token guardado como en mitad de la sesión. No sale sin token guardado, con `desemparejado` (que olvida el equipo y vuelve al estado inicial) ni con un login fallido (`credenciales_invalidas` es otro error, y se muestra en el formulario).
 
-## 8. Qué es simulado
+## 8. Repositorios reales
 
-| Repositorio | Implementación `Fake...` |
-|---|---|
-| `NotesRepository` | 3 notas de ejemplo en memoria |
+Ninguna pantalla usa ya datos simulados. Las implementaciones `Fake...` viven en `test/fakes/` y solo las usan los tests.
 
-Se registra en `main.dart`; para conectar el agente real basta con escribir la implementación nueva y cambiarla ahí. `FakeMetricsRepository` (CPU/RAM aleatorias, temperatura derivada de la CPU, 3 particiones de ejemplo) ya no está en `lib/`: vive en `test/fakes/` y solo lo usan los tests.
-
-**Repositorios ya no simulados:**
+- `NotesRepository`: `AgentNotesRepository`, sobre el mismo `AgentApi`. Probado en el emulador contra un agente aislado, por HTTPS y por iroh, y en un Xiaomi Redmi 13C, por iroh y en modo Local por USB (30/12/2026).
 - `RuleRepository`: `AgentRuleRepository`, sobre el mismo `AgentApi`. Probado contra el agente real en el emulador y en un Xiaomi Redmi 13C, por iroh con datos móviles (30/12/2026).
 - `NoticeRepository`: `AgentNoticeRepository`, sobre el mismo `AgentApi`. Probado contra el agente real en el emulador y en un Xiaomi Redmi 13C, por iroh con datos móviles (30/12/2026).
 - `MacroRepository`: `AgentMacroRepository`, sobre el mismo `AgentApi` que la terminal. Probado contra el agente real en un Xiaomi Redmi 13C, por red local y por iroh con datos móviles (24/12/2026).
 - `TerminalRepository`: `AgentTerminalRepository`, sobre un `AgentApi` (`HttpAgentApi` o `IrohAgentApi`, según el modo de Ajustes). Los dos usan el cliente HTTP y el WebSocket de Dart; por iroh, sobre un *stream* de la conexión compartida. Probado el 23/12/2026 contra el agente real en un Xiaomi Redmi 13C, por red local y por iroh con datos móviles: `vim`, un comando largo que sigue tras cerrar la app, el corte de red y la ventana en el PC.
-- `AuthRepository`: `HttpAuthRepository` (HTTPS con la huella del certificado fijada: el cliente no trae ninguna CA y solo acepta el certificado cuyo SHA-256 coincide con la huella guardada) e `IrohAuthRepository` (HTTP crudo por el túnel, sin TLS propio, con el identificador iroh como garantía), elegidos por `ConnectionModeAuthRepository` según el modo de Ajustes; Autenticación, Métricas, Terminal y Macros comparten una única conexión iroh. Probados contra un cliente HTTP simulado y una conexión iroh falsa, y por HTTPS contra el agente real de `feature/agent` (registro, login con sesión activa y su aprobación, `401`, desemparejar y bloqueo por intentos), y en el móvil por red local y por iroh con datos móviles (19/11/2026). `FakeAuthRepository` queda para los tests.
+- `AuthRepository`: `HttpAuthRepository` (HTTPS con la huella del certificado fijada: el cliente no trae ninguna CA y solo acepta el certificado cuyo SHA-256 coincide con la huella guardada) e `IrohAuthRepository` (HTTP crudo por el túnel, sin TLS propio, con el identificador iroh como garantía), elegidos por `ConnectionModeAuthRepository` según el modo de Ajustes; todos los repositorios comparten una única conexión iroh. Probados contra un cliente HTTP simulado y una conexión iroh falsa, y por HTTPS contra el agente real de `feature/agent` (registro, login con sesión activa y su aprobación, `401`, desemparejar y bloqueo por intentos), y en el móvil por red local y por iroh con datos móviles (19/11/2026). `FakeAuthRepository` queda para los tests.
 - `SettingsRepository`: `SharedPreferencesSettingsRepository` (persistencia local con `shared_preferences`), además de `InMemorySettingsRepository` para los tests.
-- `MetricsRepository`: `HttpMetricsRepository` (nuevo) pide `GET https://<dirección>/metrics` (ahora con huella fijada y token) al agente real (`feature/agent`, commit `8cf02c2`) y traduce su JSON (`cpu_percent`, `cpu_temp_c`, `ram_used_gb`, `ram_total_gb`, `partitions`) a los modelos de la app. `main.dart` lo envuelve, junto con `IrohMetricsRepository`, en `ConnectionModeMetricsRepository`, que usa uno u otro según el modo de Ajustes. Probado contra un cliente HTTP simulado (`http/testing.dart`) y, ya cerrada la fase 1, por USB con `adb reverse` contra el agente real y con el APK release.
+- `MetricsRepository`: `HttpMetricsRepository` pide `GET https://<dirección>/metrics` al agente, con la huella fijada y el token, y traduce su JSON (`cpu_percent`, `cpu_temp_c`, `ram_used_gb`, `ram_total_gb`, `partitions`) a los modelos de la app. `main.dart` lo envuelve, junto con `IrohMetricsRepository`, en `ConnectionModeMetricsRepository`, que usa uno u otro según el modo de Ajustes. Probado contra un cliente HTTP simulado (`http/testing.dart`) y, ya cerrada la fase 1, por USB con `adb reverse` contra el agente real y con el APK release.
 
 ## 9. Pendientes conocidos
 

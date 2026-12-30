@@ -1,59 +1,52 @@
-// ViewModel de Notas: lista, búsqueda y guardado de notas.
+// ViewModel de Notas: lista, búsqueda y cambios.
 
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
 import '../../data/models/note.dart';
+import '../../data/repositories/auth_repository.dart';
 import '../../data/repositories/notes_repository.dart';
 import '../auth/auth_viewmodel.dart';
 
-/// Carga las notas cuando hay sesión, filtra por búsqueda y muestra avisos breves.
+/// Carga las notas guardadas en el PC, las filtra por búsqueda y vuelve a pedirlas tras cada cambio.
 class NotesViewModel extends ChangeNotifier {
-  NotesViewModel(this._notes, this._auth) {
-    _auth.addListener(load);
+  NotesViewModel(this._repository, this._auth) {
     load();
   }
 
-  final NotesRepository _notes;
+  final NotesRepository _repository;
   final AuthViewModel _auth;
-  List<Note> _items = const [];
+
+  List<Note>? _notes;
   String _query = '';
-  bool _loading = false;
+  String? _error;
   String? _message;
+  int _requests = 0;
   Timer? _searchTimer;
   Timer? _messageTimer;
+  bool _disposed = false;
 
-  List<Note> get items => _items;
+  /// `null` hasta que se reciben.
+  List<Note>? get notes => _notes;
   String get query => _query;
-  bool get loading => _loading;
-  bool get isPaired => _auth.stage == AuthStage.loggedIn;
+  String? get error => _error;
   String? get message => _message;
 
   /// Vuelve a pedir las notas de la búsqueda actual.
   Future<void> load() async {
-    if (!isPaired) {
-      _items = const [];
-      notifyListeners();
-      return;
-    }
-    final requestedQuery = _query;
-    _loading = true;
-    notifyListeners();
-    List<Note>? items;
-    String? error;
+    final request = ++_requests;
     try {
-      items = await _notes.list(query: requestedQuery);
-    } catch (_) {
-      error = 'No se pudieron cargar las notas';
+      final notes = await _repository.list(query: _query);
+      // Mientras llegaba se ha pedido otra lista: esta se descarta.
+      if (request != _requests) return;
+      _notes = notes;
+      _error = null;
+    } catch (error) {
+      if (_auth.handleSessionError(error) || request != _requests) return;
+      _error = agentErrorText(error);
     }
-    // Ha salido una búsqueda más reciente mientras esperábamos: se
-    // descarta esta respuesta para no pisar un resultado más nuevo.
-    if (requestedQuery != _query) return;
-    if (items != null) _items = items;
-    if (error != null) showMessage(error);
-    _loading = false;
-    notifyListeners();
+    if (!_disposed) notifyListeners();
   }
 
   /// Filtra por [query], esperando 300 ms a que se deje de escribir.
@@ -63,25 +56,26 @@ class NotesViewModel extends ChangeNotifier {
     _searchTimer = Timer(const Duration(milliseconds: 300), load);
   }
 
-  /// Crea una nota (sin [id]) o edita la nota [id], y recarga la lista.
-  Future<void> save({String? id, required String content}) async {
-    final text = content.trim();
-    if (id == null) {
-      await _notes.create(text);
-    } else {
-      await _notes.update(id, text);
-    }
-    await load();
-  }
+  /// Crea una nota (sin [id]) o edita la nota [id]. Lanza el error si el agente no la guarda.
+  Future<void> save({int? id, required String content}) =>
+      _change(() => id == null ? _repository.create(content) : _repository.update(id, content));
 
-  /// Borra la nota [id] y recarga la lista.
-  Future<void> delete(String id) async {
-    await _notes.delete(id);
+  /// Borra la nota [id]. Lanza el error si no se puede.
+  Future<void> delete(int id) => _change(() => _repository.delete(id));
+
+  Future<void> _change(Future<void> Function() change) async {
+    try {
+      await change();
+    } catch (error) {
+      _auth.handleSessionError(error);
+      rethrow;
+    }
     await load();
   }
 
   /// Muestra [text] como aviso durante 2,2 s.
   void showMessage(String text) {
+    if (_disposed) return;
     _messageTimer?.cancel();
     _message = text;
     _messageTimer = Timer(const Duration(milliseconds: 2200), () {
@@ -93,7 +87,7 @@ class NotesViewModel extends ChangeNotifier {
 
   @override
   void dispose() {
-    _auth.removeListener(load);
+    _disposed = true;
     _searchTimer?.cancel();
     _messageTimer?.cancel();
     super.dispose();

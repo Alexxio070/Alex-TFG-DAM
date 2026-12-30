@@ -9,20 +9,22 @@ import '../../../data/repositories/agent_exceptions.dart';
 import '../auth_viewmodel.dart';
 import 'info_dialog.dart';
 
-/// «Sysmote» arriba y los botones abajo: sin emparejar, «Conectar con el agente»; emparejada,
-/// «Iniciar sesión» y «Registrar cuenta». Debajo, en gris, por qué no responde el PC. Si la sesión
+/// «Sysmote» arriba y los botones abajo: sin emparejar, «Escanear QR» y «Conectar con el agente»;
+/// emparejada, «Iniciar sesión», «Registrar cuenta» y «Escanear QR». Debajo, en gris, por qué no responde el PC. Si la sesión
 /// ha caducado o ya no es válida, lo dice un popup. Vuelve a comprobar el agente cada vez que la
 /// app vuelve a primer plano.
 class WelcomeView extends StatefulWidget {
   const WelcomeView({
     super.key,
     required this.vm,
+    required this.onScan,
     required this.onConnect,
     required this.onLogin,
     required this.onRegister,
   });
 
   final AuthViewModel vm;
+  final VoidCallback onScan;
   final VoidCallback onConnect;
   final VoidCallback onLogin;
   final VoidCallback onRegister;
@@ -78,12 +80,11 @@ class _WelcomeViewState extends State<WelcomeView> {
               onPressed: busy ? null : widget.onLogin,
             ),
             AppButton(label: 'Registrar cuenta', onPressed: busy ? null : widget.onRegister),
-          ] else
-            AppButton(
-              label: 'Conectar con el agente',
-              fill: t.accent,
-              onPressed: busy ? null : widget.onConnect,
-            ),
+            AppButton(label: 'Escanear QR', onPressed: busy ? null : widget.onScan),
+          ] else ...[
+            AppButton(label: 'Escanear QR', fill: t.accent, onPressed: busy ? null : widget.onScan),
+            AppButton(label: 'Conectar con el agente', onPressed: busy ? null : widget.onConnect),
+          ],
           SizedBox(
             height: 48,
             child: busy

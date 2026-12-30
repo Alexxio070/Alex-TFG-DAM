@@ -16,7 +16,6 @@ Future<void> _entrar(WidgetTester tester, FakeAuthRepository repo) async {
 
   await tester.enterText(find.byType(TextField).at(0), 'alex');
   await tester.enterText(find.byType(TextField).at(1), 'contraseña-valida');
-  await tester.enterText(find.byType(TextField).at(2), 'Pixel 8');
   await tester.tap(find.text('Entrar'));
   await tester.pump();
   await tester.pump();

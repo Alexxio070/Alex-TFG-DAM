@@ -6,19 +6,23 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:sysmote/app.dart';
 import 'package:sysmote/app_providers.dart';
-import 'package:sysmote/data/fake/fake_notes_repository.dart';
+import 'package:sysmote/data/repositories/agent_finder.dart';
 import 'package:sysmote/data/repositories/auth_repository.dart';
 import 'package:sysmote/data/repositories/macro_repository.dart';
 import 'package:sysmote/data/repositories/metrics_repository.dart';
 import 'package:sysmote/data/repositories/notes_repository.dart';
 import 'package:sysmote/data/repositories/terminal_repository.dart';
+import 'package:sysmote/data/repositories/token_storage.dart';
 
+import '../fakes/fake_agent_finder.dart';
 import '../fakes/fake_auth_repository.dart';
 import '../fakes/fake_macro_repository.dart';
 import '../fakes/fake_metrics_repository.dart';
+import '../fakes/fake_notes_repository.dart';
 import '../fakes/fake_notice_repository.dart';
 import '../fakes/fake_notice_service.dart';
 import '../fakes/fake_rule_repository.dart';
+import '../fakes/fake_shared_text_source.dart';
 import '../fakes/fake_terminal_repository.dart';
 import '../fakes/in_memory_settings_repository.dart';
 import '../fakes/in_memory_token_storage.dart';
@@ -30,25 +34,32 @@ Widget app({
   MetricsRepository? metricsRepository,
   NotesRepository? notesRepository,
   AuthRepository? authRepository,
+  TokenStorage? tokenStorage,
   MacroRepository? macroRepository,
   TerminalRepository? terminalRepository,
   FakeNoticeService? noticeService,
   FakeNoticeRepository? noticeRepository,
   FakeRuleRepository? ruleRepository,
+  AgentFinder? agentFinder,
+  FakeSharedTextSource? sharedTextSource,
 }) => MultiProvider(
   providers: buildProviders(
     authRepositoryBuilder: (_) => authRepository ?? FakeAuthRepository.loggedIn(),
-    tokenStorage: authRepository == null
-        ? (InMemoryTokenStorage()..write('token-fake'))
-        : InMemoryTokenStorage(),
+    tokenStorage:
+        tokenStorage ??
+        (authRepository == null
+            ? (InMemoryTokenStorage()..write('token-fake'))
+            : InMemoryTokenStorage()),
     macroRepositoryBuilder: (_) => macroRepository ?? FakeMacroRepository(),
-    notesRepository: notesRepository ?? FakeNotesRepository(),
+    notesRepositoryBuilder: (_) => notesRepository ?? FakeNotesRepository(),
     terminalRepositoryBuilder: (_) => terminalRepository ?? FakeTerminalRepository(),
     settingsRepository: InMemorySettingsRepository(),
     metricsRepositoryBuilder: (_) => metricsRepository ?? FakeMetricsRepository(),
     noticeRepositoryBuilder: (_) => noticeRepository ?? FakeNoticeRepository(),
     noticeService: noticeService ?? FakeNoticeService(),
     ruleRepositoryBuilder: (_) => ruleRepository ?? FakeRuleRepository(),
+    agentFinder: agentFinder ?? FakeAgentFinder(),
+    sharedTextSource: sharedTextSource ?? FakeSharedTextSource(),
   ),
   child: const SysmoteApp(),
 );

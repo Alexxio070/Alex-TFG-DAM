@@ -6,17 +6,32 @@ import 'package:provider/provider.dart';
 
 import '../../core/open_link.dart';
 import '../../core/theme/app_tokens.dart';
+import '../../core/widgets/app_button.dart';
 import '../../core/widgets/app_fab.dart';
 import '../../core/widgets/app_search_field.dart';
 import '../../core/widgets/app_toast.dart';
 import '../../data/models/note.dart';
+import '../../data/repositories/notes_repository.dart';
+import '../auth/auth_viewmodel.dart';
 import 'note_form_view.dart';
 import 'notes_viewmodel.dart';
 import 'widgets/note_card.dart';
 
-/// Lista de notas con búsqueda; tocar editar o «+» abre [NoteFormView].
+/// Lista de notas con búsqueda; tocar editar o «+» abre [NoteFormView]. Se pide cada vez que se
+/// entra en la sección.
 class NotesView extends StatelessWidget {
   const NotesView({super.key});
+
+  @override
+  Widget build(BuildContext context) => ChangeNotifierProvider(
+    create: (context) =>
+        NotesViewModel(context.read<NotesRepository>(), context.read<AuthViewModel>()),
+    child: const _NotesBody(),
+  );
+}
+
+class _NotesBody extends StatelessWidget {
+  const _NotesBody();
 
   Future<void> _copy(NotesViewModel vm, Note note) async {
     await Clipboard.setData(ClipboardData(text: note.content));
@@ -27,9 +42,12 @@ class NotesView extends StatelessWidget {
     if (!await openLink(url)) vm.showMessage('No se pudo abrir el enlace');
   }
 
-  void _openForm(BuildContext context, [Note? note]) {
-    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => NoteFormView(note: note)));
-  }
+  void _openForm(BuildContext context, NotesViewModel vm, [Note? note]) => Navigator.of(context)
+      .push(
+        MaterialPageRoute<void>(
+          builder: (_) => NoteFormView(vm: vm, note: note),
+        ),
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -44,6 +62,18 @@ class NotesView extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(12, 12, 12, 4),
               child: AppSearchField(hint: 'Buscar notas', onChanged: vm.search),
             ),
+            if (vm.error case final error?)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: 12,
+                  children: [
+                    Text(error, style: const TextStyle(fontSize: 13, color: kRed)),
+                    AppButton(label: 'Reintentar', onPressed: vm.load),
+                  ],
+                ),
+              ),
             Expanded(
               child: _NotesList(vm: vm, onOpen: _open, onCopy: _copy, onEdit: _openForm),
             ),
@@ -52,7 +82,7 @@ class NotesView extends StatelessWidget {
         Positioned(
           right: 20,
           bottom: 28 + bottomInset,
-          child: AppFab(label: 'Nueva nota', onTap: () => _openForm(context)),
+          child: AppFab(label: 'Nueva nota', onTap: () => _openForm(context, vm)),
         ),
         if (message != null)
           Positioned(
@@ -77,36 +107,50 @@ class _NotesList extends StatelessWidget {
   final NotesViewModel vm;
   final Future<void> Function(NotesViewModel vm, String url) onOpen;
   final Future<void> Function(NotesViewModel vm, Note note) onCopy;
-  final void Function(BuildContext context, Note note) onEdit;
+  final void Function(BuildContext context, NotesViewModel vm, Note note) onEdit;
 
   @override
   Widget build(BuildContext context) {
-    if (vm.loading && vm.items.isEmpty) {
-      return const Center(child: CircularProgressIndicator());
+    final notes = vm.notes;
+    if (notes == null) {
+      return vm.error == null
+          ? const Center(child: CircularProgressIndicator())
+          : const SizedBox.shrink();
     }
-    if (vm.items.isEmpty) {
-      return vm.query.isEmpty
-          ? const _Placeholder(
-              title: 'Aún no hay notas',
-              body: 'Crea una nota para dejarla también en tu PC.',
-            )
-          : _Placeholder(title: 'Sin resultados para «${vm.query}»', body: '');
+    if (notes.isEmpty) {
+      return RefreshIndicator(
+        onRefresh: vm.load,
+        child: CustomScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          slivers: [
+            SliverFillRemaining(
+              hasScrollBody: false,
+              child: vm.query.isEmpty
+                  ? const _Placeholder(
+                      title: 'Aún no hay notas',
+                      body: 'Crea una nota para dejarla también en tu PC.',
+                    )
+                  : _Placeholder(title: 'Sin resultados para «${vm.query}»', body: ''),
+            ),
+          ],
+        ),
+      );
     }
     return RefreshIndicator(
       onRefresh: vm.load,
       child: ListView.separated(
         physics: const AlwaysScrollableScrollPhysics(),
         padding: EdgeInsets.fromLTRB(12, 8, 12, 100 + MediaQuery.paddingOf(context).bottom),
-        itemCount: vm.items.length,
+        itemCount: notes.length,
         separatorBuilder: (_, _) => const SizedBox(height: 8),
         itemBuilder: (context, index) {
-          final note = vm.items[index];
+          final note = notes[index];
           return NoteCard(
             key: ValueKey(note.id),
             note: note,
             onOpenLink: (url) => onOpen(vm, url),
             onCopy: () => onCopy(vm, note),
-            onEdit: () => onEdit(context, note),
+            onEdit: () => onEdit(context, vm, note),
           );
         },
       ),

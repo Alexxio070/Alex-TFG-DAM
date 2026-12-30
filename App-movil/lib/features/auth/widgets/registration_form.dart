@@ -10,8 +10,8 @@ import '../../../data/device_name.dart';
 import '../auth_viewmodel.dart';
 import 'auth_banner.dart';
 
-/// Código de registro de la TUI, usuario, contraseña y nombre del dispositivo, y «Volver» a la
-/// bienvenida.
+/// Usuario y contraseña, y «Volver» a la bienvenida. Pide el código de registro de la TUI solo si
+/// no ha llegado con el QR.
 class RegistrationForm extends StatefulWidget {
   const RegistrationForm({super.key, required this.vm, required this.onPopup});
 
@@ -25,18 +25,17 @@ class RegistrationForm extends StatefulWidget {
 }
 
 class _RegistrationFormState extends State<RegistrationForm> {
+  late final _codigoQr = widget.vm.takeRegistrationCode();
   final _codigo = TextEditingController();
   final _usuario = TextEditingController();
   final _contrasena = TextEditingController();
-  final _dispositivo = TextEditingController();
+  var _dispositivo = kDefaultDeviceName;
   String? _aviso;
 
   @override
   void initState() {
     super.initState();
-    readDeviceName().then((name) {
-      if (mounted && name != null && _dispositivo.text.isEmpty) _dispositivo.text = name;
-    });
+    readDeviceName().then((name) => _dispositivo = name);
   }
 
   @override
@@ -44,22 +43,27 @@ class _RegistrationFormState extends State<RegistrationForm> {
     _codigo.dispose();
     _usuario.dispose();
     _contrasena.dispose();
-    _dispositivo.dispose();
     super.dispose();
   }
 
   void _submit() {
-    if (_codigo.text.trim().isEmpty || _usuario.text.trim().isEmpty || _contrasena.text.isEmpty) {
-      setState(() => _aviso = 'Escribe el código, el usuario y la contraseña.');
+    final codigo = _codigoQr ?? _codigo.text.trim();
+    if (codigo.isEmpty || _usuario.text.trim().isEmpty || _contrasena.text.isEmpty) {
+      setState(
+        () => _aviso = _codigoQr == null
+            ? 'Escribe el código, el usuario y la contraseña.'
+            : 'Escribe el usuario y la contraseña.',
+      );
       return;
     }
     setState(() => _aviso = null);
     widget.vm
         .register(
-          codigo: _codigo.text.trim(),
+          codigo: codigo,
+          escaneado: _codigoQr != null,
           usuario: _usuario.text.trim(),
           contrasena: _contrasena.text,
-          dispositivo: deviceNameOrDefault(_dispositivo.text),
+          dispositivo: _dispositivo,
         )
         .then((popup) {
           if (popup != null) widget.onPopup(popup);
@@ -81,31 +85,33 @@ class _RegistrationFormState extends State<RegistrationForm> {
             'Crear la cuenta',
             style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: t.ink),
           ),
-          AuthBanner(
-            text: 'Pulsa E en la TUI del PC para ver el código de registro.',
-            color: t.muted2,
-          ),
-          FieldLabel(
-            label: 'Código de registro',
-            child: AppTextField(
-              controller: _codigo,
-              focusColor: t.accent,
-              mono: true,
-              autofocus: true,
-              hint: 'K7QX-M2PD-9WTR-4HNB',
+          if (_codigoQr == null) ...[
+            AuthBanner(
+              text: 'Pulsa E en la TUI del PC para ver el código de registro.',
+              color: t.muted2,
             ),
-          ),
+            FieldLabel(
+              label: 'Código de registro',
+              child: AppTextField(
+                controller: _codigo,
+                focusColor: t.accent,
+                mono: true,
+                autofocus: true,
+                hint: 'K7QX-M2PD-9WTR-4HNB',
+              ),
+            ),
+          ],
           FieldLabel(
             label: 'Usuario',
-            child: AppTextField(controller: _usuario, focusColor: t.accent),
+            child: AppTextField(
+              controller: _usuario,
+              focusColor: t.accent,
+              autofocus: _codigoQr != null,
+            ),
           ),
           FieldLabel(
             label: 'Contraseña',
             child: AppTextField(controller: _contrasena, focusColor: t.accent, obscureText: true),
-          ),
-          FieldLabel(
-            label: 'Nombre de este dispositivo (opcional)',
-            child: AppTextField(controller: _dispositivo, focusColor: t.accent, hint: 'Pixel 8'),
           ),
           if (_aviso ?? vm.error case final message?)
             Text(message, style: const TextStyle(fontSize: 13, color: kRed)),
