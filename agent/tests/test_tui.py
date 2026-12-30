@@ -47,7 +47,7 @@ async def test_con_movil_se_ve_todo_en_el_panel_sin_pulsar_nada(connection):
         assert "Equipo   ● Pixel 8" in _texto(app, "movil")
         assert "Cuenta   alex" in _texto(app, "seguridad")
         assert "Fallos   ninguno" in _texto(app, "seguridad")
-        assert _teclas(app) == "edcxsbq"
+        assert _teclas(app) == "edcxnsbq"
 
 
 async def test_los_fallos_y_el_bloqueo_se_ven_y_aparece_su_tecla(connection):

@@ -83,6 +83,7 @@ Este documento complementa a los archivos 01–06, 08 y 09. Aquellos describen *
 - Notas de texto y enlaces entre el móvil y el PC, en la fase 7, reutilizando el patrón del CRUD de la fase 5. Sin actualización al momento (es una app para usar lejos del PC); si los dos lados editan la misma nota, gana el último cambio. Detalle en `01` §3 (Módulo F).
 - **Sin imágenes (30/12/2026):** quedan como idea futura (`06`).
 - **Máximo de 10 000 caracteres por nota (30/12/2026):** de sobra para un texto o una lista de comandos, y evita guardar archivos enteros.
+- **En la TUI, solo ver y añadir (30/12/2026):** es lo que hace falta en el PC; el CRUD completo está en la app.
 - **Pantalla de Notas:** lista de tarjetas con búsqueda y formulario aparte, en lugar del campo de texto único del prototipo v1. Detalle en `../ui/historico/ui-v2/design.md`.
 
 ### 3.6 Requisitos mínimos de DAM

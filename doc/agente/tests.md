@@ -1,6 +1,6 @@
 # Tests del agente
 
-Documentación de los tests de [`agent/tests/`](../../agent/tests/): qué prueba cada archivo y para qué sirve. Hay 382 tests (369 del agente y 13 del túnel iroh), todos automáticos; ninguno requiere pasos manuales.
+Documentación de los tests de [`agent/tests/`](../../agent/tests/): qué prueba cada archivo y para qué sirve. Hay 390 tests (377 del agente y 13 del túnel iroh), todos automáticos; ninguno requiere pasos manuales.
 
 ```bash
 cd agent && .venv/bin/pytest -q
@@ -44,6 +44,7 @@ cd agent && .venv/bin/pytest -q
 | [`test_eventos.py`](../../agent/tests/test_eventos.py) | 10 | El envío de avisos al móvil por `WS /ws/events` | Integración |
 | [`test_exportacion.py`](../../agent/tests/test_exportacion.py) | 5 | Exportar los datos y la estructura de la base de datos | Unitario (SQLite) |
 | [`test_tui_historial.py`](../../agent/tests/test_tui_historial.py) | 10 | Las últimas acciones y la base de datos en la TUI | Interfaz (arnés de Textual) |
+| [`test_tui_notas.py`](../../agent/tests/test_tui_notas.py) | 8 | La ventana «Notas» de la TUI | Interfaz (arnés de Textual) |
 
 ## `test_metrics.py`: endpoint `GET /metrics`
 
@@ -379,3 +380,14 @@ Usa un tmux real, como `test_terminal.py`, y espera a que cada comando termine d
 | Datos que dan acceso | Los tres hashes y el identificador de una solicitud de login no se ven | Enseñar un secreto al mostrar la pantalla |
 | Exportar | Las dos teclas crean sus archivos y dicen dónde | Teclas que no hacen nada |
 | Fallo al escribir | Avisa del error | Que la TUI se cierre |
+
+## `test_tui_notas.py`: ventana «Notas»
+
+| Test | Qué comprueba | Qué fallo detecta |
+|---|---|---|
+| Ver | Salen las notas del móvil, con sus corchetes tal cual | Una nota interpretada como formato de Textual |
+| Añadir | La nota se guarda con origen `pc` y sale la primera | Una nota que no llega al móvil |
+| No válida | Vacía, solo espacios o demasiado larga: avisa y conserva lo escrito (3 casos) | Perder el texto o cerrar la TUI |
+| Cancelar | `Esc` no guarda nada | Notas a medias |
+| Caracteres de control | No llegan a la terminal | Una nota que da órdenes a la terminal del PC |
+| Sin cuenta | La tecla no hace nada | Una nota sin dueño |

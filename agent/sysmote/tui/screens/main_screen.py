@@ -23,6 +23,7 @@ from sysmote.services import (
 from sysmote.services.servicio_service import ServicioError
 from sysmote.tui.screens.database_screen import DatabaseScreen
 from sysmote.tui.screens.dialogs import ChangePasswordScreen, ConfirmScreen, LoginRequestScreen
+from sysmote.tui.screens.notes_screen import NotesScreen
 from sysmote.tui.screens.pairing_screen import PairingScreen
 from sysmote.tui.screens.service_screen import ServiceScreen
 from sysmote.tui.widgets import tarjetas
@@ -39,7 +40,8 @@ class MainScreen(Screen):
         ("e", "emparejar", "QR"),
         ("d", "desemparejar", "Desemparejar"),
         ("c", "contrasena", "Clave"),
-        ("x", "cerrar_sesion", "Cerrar sesión"),
+        ("x", "cerrar_sesion", "Sesión"),
+        ("n", "notas", "Notas"),
         ("s", "servicio", "Servicio"),
         ("b", "base_de_datos", "Datos"),
         ("q", "app.quit", "Salir"),
@@ -177,7 +179,7 @@ class MainScreen(Screen):
         match action:
             case "desemparejar" | "cerrar_sesion":
                 return self._sesion is not None
-            case "contrasena":
+            case "contrasena" | "notas":
                 return self._cuenta is not None
             case "reiniciar_intentos":
                 return self._cuenta is not None and self._cuenta["fallos"] > 0
@@ -185,6 +187,9 @@ class MainScreen(Screen):
 
     def action_emparejar(self) -> None:
         self.app.push_screen(PairingScreen())
+
+    def action_notas(self) -> None:
+        self.app.push_screen(NotesScreen())
 
     def action_servicio(self) -> None:
         self.app.push_screen(ServiceScreen(), lambda _: self._leer_servicio())

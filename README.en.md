@@ -61,7 +61,7 @@ The Notes screen currently shows sample data: it is not connected to the agent y
 
 </div>
 
-Everything is on one screen and each action has a key. Notes are still missing: they arrive in phase 7. The screenshots use sample data.
+Everything is on one screen and each action has a key. The screenshots use sample data.
 
 ## Features
 
@@ -74,7 +74,7 @@ Everything is on one screen and each action has a key. Notes are still missing: 
 | Remote terminal with the user's real shell (persistent tmux sessions) | Available; tested on a physical phone over the local network and over iroh |
 | Quick actions (saved commands, with history) | Available; tested on a physical phone over the local network and over iroh |
 | PC notifications: `sysmote notify`, quick action finished and alert rules (CPU, RAM, temperature and disk) | Available; tested on a physical phone over iroh, with the phone locked |
-| Shared space for notes and links between phone and PC | Interface done, not connected to the agent yet |
+| Shared space for notes and links between phone and PC | Done on the PC, the app is not connected yet |
 
 ## Current status
 

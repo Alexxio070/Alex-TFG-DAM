@@ -4,7 +4,7 @@ import re
 import sqlite3
 
 from sysmote.models.nota import DatosNota, Nota, OrigenNota, TipoNota
-from sysmote.repositories import nota_repository
+from sysmote.repositories import nota_repository, usuario_repository
 from sysmote.services.nota_error import NotaError
 
 # Debe dar lo mismo que `findLinks` de la app (note_links.dart): un prefijo seguido de algo más que
@@ -38,6 +38,12 @@ def crear(
         connection,
         nota_repository.crear(connection, usuario_id, _tipo(contenido), contenido, origen),
     )
+
+
+def crear_desde_pc(connection: sqlite3.Connection, datos: DatosNota) -> Nota:
+    """Crea una nota en nombre de la cuenta del agente, que tiene que existir."""
+    cuenta = usuario_repository.obtener_primero(connection)
+    return crear(connection, cuenta.id, datos, "pc")
 
 
 def editar(connection: sqlite3.Connection, nota_id: int, datos: DatosNota) -> Nota:

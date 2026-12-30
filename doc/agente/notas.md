@@ -2,7 +2,7 @@
 
 Cómo guarda el agente las notas del espacio compartido y cómo se consultan. Diseño general: `01-memoria-tecnica.md` §3 (Módulo F).
 
-**Estado (30/12/2026):** hecho en el agente. Faltan la ventana de la TUI y conectar la pantalla de la app, que todavía muestra datos simulados.
+**Estado (30/12/2026):** hecho en el agente y en la TUI ([`tui.md`](tui.md), «Notas»). Falta conectar la pantalla de la app, que todavía muestra datos simulados.
 
 ## Rutas
 
@@ -33,4 +33,4 @@ Errores: `404 nota_desconocida` si la nota ya no existe y `422 peticion_invalida
 
 ## Código
 
-`api/notas.py` → `services/nota_service.py` → `repositories/nota_repository.py`, con la tabla `nota`. La TUI usará el mismo servicio, con origen `pc`. La tabla no necesita migración: `schema.sql` la crea al abrir una base de datos que ya existía.
+`api/notas.py` → `services/nota_service.py` → `repositories/nota_repository.py`, con la tabla `nota`. La TUI usa el mismo servicio, con origen `pc`. La tabla no necesita migración: `schema.sql` la crea al abrir una base de datos que ya existía.
