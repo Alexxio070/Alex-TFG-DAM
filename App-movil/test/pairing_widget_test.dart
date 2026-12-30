@@ -26,7 +26,13 @@ final _qr =
 
 /// Agente que no responde hasta que la app tiene la huella de su certificado, como el real.
 class _SinHuella extends FakeAuthRepository {
-  _SinHuella(this.tester, {super.configurado, super.registroAbierto, super.codigoRegistro});
+  _SinHuella(
+    this.tester, {
+    super.configurado,
+    super.registroAbierto,
+    super.codigoRegistro,
+    super.codigoCaducado,
+  });
 
   final WidgetTester tester;
 
@@ -81,28 +87,58 @@ Future<void> _leer(WidgetTester tester, String text) async {
 }
 
 void main() {
-  testWidgets('una instalación nueva escanea y crea la cuenta sin escribir el código', (
-    tester,
-  ) async {
+  Future<void> crearCuentaConQr(
+    WidgetTester tester, {
+    String codigo = _codigo,
+    bool caducado = false,
+  }) async {
     final repo = _SinHuella(
       tester,
       configurado: false,
       registroAbierto: true,
-      codigoRegistro: _codigo.replaceAll('-', ''),
+      codigoRegistro: codigo.replaceAll('-', ''),
+      codigoCaducado: caducado,
     );
     await startApp(tester, app(authRepository: repo));
     await _abrirEscaner(tester);
     await _leer(tester, _qr);
 
     expect(find.text('Crear la cuenta'), findsOneWidget);
-    expect(find.text(_codigo), findsOneWidget);
-    await tester.enterText(find.byType(TextField).at(1), 'alex');
-    await tester.enterText(find.byType(TextField).at(2), 'Clave1');
-    await tester.ensureVisible(find.text('Crear cuenta'));
+    expect(find.textContaining('ódigo de registro'), findsNothing);
+    expect(find.byType(TextField), findsNWidgets(2));
+    await tester.tap(find.text('Crear cuenta'));
     await tester.pump();
+    expect(find.text('Escribe el usuario y la contraseña.'), findsOneWidget);
+    await tester.enterText(find.byType(TextField).at(0), 'alex');
+    await tester.enterText(find.byType(TextField).at(1), 'Clave1');
     await tester.tap(find.text('Crear cuenta'));
     await pumpFor(tester, 600);
+  }
+
+  testWidgets('una instalación nueva escanea y crea la cuenta sin ver el código', (tester) async {
+    await crearCuentaConQr(tester);
+
     expect(_auth(tester).stage, AuthStage.loggedIn);
+  });
+
+  testWidgets('con un QR caducado pide otro, y al volver se puede escribir el código', (
+    tester,
+  ) async {
+    await crearCuentaConQr(tester, caducado: true);
+
+    expect(find.textContaining('El QR ha caducado. Genera otro'), findsOneWidget);
+    await tester.tap(find.text('Volver'));
+    await tester.pump();
+    expect(find.text('Escanear QR'), findsOneWidget);
+    await tester.tap(find.text('Registrar cuenta'));
+    await pumpFor(tester, 600);
+    expect(find.text('Código de registro'), findsOneWidget);
+  });
+
+  testWidgets('con un QR ya usado pide otro', (tester) async {
+    await crearCuentaConQr(tester, codigo: 'AAAA-AAAA-AAAA-AAAA');
+
+    expect(find.textContaining('El QR ya no es válido. Genera otro'), findsOneWidget);
   });
 
   testWidgets('un QR ajeno avisa, no cambia nada y deja seguir escaneando', (tester) async {

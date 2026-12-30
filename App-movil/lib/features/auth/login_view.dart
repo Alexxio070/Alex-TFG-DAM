@@ -26,22 +26,19 @@ class LoginView extends StatefulWidget {
 class _LoginViewState extends State<LoginView> {
   final _usuario = TextEditingController();
   final _contrasena = TextEditingController();
-  final _dispositivo = TextEditingController();
+  var _dispositivo = kDefaultDeviceName;
   String? _aviso;
 
   @override
   void initState() {
     super.initState();
-    readDeviceName().then((name) {
-      if (mounted && name != null && _dispositivo.text.isEmpty) _dispositivo.text = name;
-    });
+    readDeviceName().then((name) => _dispositivo = name);
   }
 
   @override
   void dispose() {
     _usuario.dispose();
     _contrasena.dispose();
-    _dispositivo.dispose();
     super.dispose();
   }
 
@@ -66,7 +63,7 @@ class _LoginViewState extends State<LoginView> {
     vm.submit(
       usuario: _usuario.text.trim(),
       contrasena: _contrasena.text,
-      dispositivo: deviceNameOrDefault(_dispositivo.text),
+      dispositivo: _dispositivo,
     );
   }
 
@@ -103,7 +100,6 @@ class _LoginViewState extends State<LoginView> {
               vm: vm,
               usuario: _usuario,
               contrasena: _contrasena,
-              dispositivo: _dispositivo,
               aviso: _aviso,
               onSubmit: () => _submit(vm),
             ),

@@ -17,6 +17,7 @@ const kSessionInvalidPopup = 'Tu sesión ya no es válida. Inicia sesión de nue
 const kAccountExistsPopup = 'Este agente ya tiene una cuenta. Inicia sesión.';
 const kNoAccountPopup = 'El agente aún no tiene cuenta. Regístrala.';
 const kRegistrationClosedPopup = 'El registro está cerrado. Ábrelo desde la TUI del PC.';
+const _kScanAgain = 'Genera otro en la TUI del PC, vuelve atrás y escanéalo.';
 
 /// Motivo de [AuthViewModel.onSessionLost] al desemparejar desde el PC, que no tiene popup.
 const kUnpairedReason = 'El PC ha desemparejado este móvil.';
@@ -321,12 +322,14 @@ class AuthViewModel extends ChangeNotifier {
   }
 
   /// Crea la cuenta con el código de registro de la TUI y entra en sesión. Si otro móvil se ha
-  /// adelantado (`registro_cerrado`), vuelve a la bienvenida y devuelve el popup que toca.
+  /// adelantado (`registro_cerrado`), vuelve a la bienvenida y devuelve el popup que toca. Con el
+  /// código [escaneado] del QR, los errores del código piden escanear otro.
   Future<String?> register({
     required String codigo,
     required String usuario,
     required String contrasena,
     required String dispositivo,
+    bool escaneado = false,
   }) async {
     _stage = AuthStage.registering;
     _error = null;
@@ -344,11 +347,14 @@ class AuthViewModel extends ChangeNotifier {
       _toWelcome();
       return kAccountExistsPopup;
     } on CodeExpiredException {
-      _error =
-          'El código de registro ha caducado. '
-          'Pulsa N en la ventana del QR de la TUI para generar otro.';
+      _error = escaneado
+          ? 'El QR ha caducado. $_kScanAgain'
+          : 'El código de registro ha caducado. '
+                'Pulsa N en la ventana del QR de la TUI para generar otro.';
     } on InvalidCodeException {
-      _error = 'El código de registro no es válido';
+      _error = escaneado
+          ? 'El QR ya no es válido. $_kScanAgain'
+          : 'El código de registro no es válido';
     } on WeakPasswordException catch (e) {
       _error = 'Contraseña débil: ${e.motivos.join(', ')}';
     } on AgentUnavailableException catch (e) {
