@@ -96,7 +96,7 @@ December 2026. The app and the agent now have a login: the account is created wi
 - [ ] Processes
 - [x] Shared notes between phone and PC
 - [x] QR scanner in the app
-- [ ] Automatic discovery on the local network
+- [x] Automatic discovery on the local network
 
 ## Known limitations
 
@@ -140,7 +140,7 @@ Once there is an APK with the login in Releases, download it and install it on y
 
 1. Open the TUI: if no phone is connected, the **Emparejar el móvil** (Pair the phone) window opens by itself (also with the `e` key). It shows a one-time registration code that expires after 10 minutes, next to the PC's address, the certificate fingerprint and the iroh identifier.
 2. In the app, tap **Escanear QR** (Scan QR) and point at the PC's screen. The app saves the connection, tries the local network and, if there is no answer, iroh. To type the data instead, use **Conectar con el agente** (Connect to the agent):
-   - **Over the local network:** **Local** mode, with the phone on the same network as the PC. Type the address shown in the TUI (for example, `192.168.1.20:8443`) and the 64-character fingerprint. If it does not connect, check that the PC's firewall allows port 8443.
+   - **Over the local network:** **Local** mode, with the phone on the same network as the PC. Type the address shown in the TUI (for example, `192.168.1.20:8443`) or tap **Buscar en la red** (Search the network), and type the 64-character fingerprint. If it does not connect, check that the PC's firewall allows port 8443 (TCP) and, for the search, 5353 (UDP).
    - **From any network, through iroh:** **iroh** mode, and paste the identifier. To test it, turn off the phone's Wi-Fi and use mobile data.
 3. Register with the code (already filled in if you scanned the QR), a username and a password (at least 5 characters, a number and a capital letter). Once logged in, **Métricas** (Metrics) shows the PC's real data.
 

@@ -201,7 +201,7 @@ Equipo de Flutter. (s.f.). *url_launcher* [Paquete de Dart]. pub.dev. https://pu
 
 Equipo de Flutter. (s.f.). *flutter_secure_storage* [Paquete de Dart]. pub.dev. https://pub.dev/packages/flutter_secure_storage
 
-Juliand665. (s.f.). *bonsoir* [Paquete de Dart]. pub.dev. https://pub.dev/packages/bonsoir
+Delaunay, H. (s.f.). *bonsoir* [Paquete de Dart]. pub.dev. https://pub.dev/packages/bonsoir
 
 khoren93. (s.f.). *flutter_zxing* [Paquete de Dart]. pub.dev. https://pub.dev/packages/flutter_zxing
 
@@ -226,6 +226,8 @@ Encode. (s.f.). *HTTPX*. Recuperado en 2026, de https://www.python-httpx.org/
 Schlawack, H. (s.f.). *argon2-cffi documentation*. Recuperado en 2026, de https://argon2-cffi.readthedocs.io/
 
 Python Cryptographic Authority. (s.f.). *cryptography*. Recuperado en 2026, de https://cryptography.io/
+
+python-zeroconf. (s.f.). *zeroconf* [Paquete de Python]. PyPI. https://pypi.org/project/zeroconf/
 
 Equipo de pytest. (s.f.). *pytest documentation*. Recuperado en 2026, de https://docs.pytest.org/
 

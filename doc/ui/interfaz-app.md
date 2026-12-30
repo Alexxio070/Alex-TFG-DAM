@@ -196,7 +196,7 @@ Lista de grupos (`SettingsGroup`, radio 20, cabecera 13 sp `muted`), cada fila c
 
 Controles compartidos: `AppSwitch` (pista 50×30 en área táctil 56×44), `AppSegmented`, `AppStepper` (botones 44×44).
 
-**Conexión con el PC** (`ConnectionFields`, grupo Dispositivo, encima de Cerrar sesión/Desemparejar): selector Local/iroh con `AppSegmented` (no un desplegable nativo, para no introducir un componente que no se usa en ningún otro sitio). En Local, dos campos: la dirección `host:puerto` (por defecto `127.0.0.1:8443`) y la huella del certificado (64 caracteres hexadecimales, que si se escribe a mano se compara a ojo con la que muestra la TUI); en iroh, un único campo con el identificador del agente, que usa `IrohMetricsRepository` para conectar (ver `doc/iroh/`). Un «Guardar» por modo valida y guarda sus campos a la vez en `SettingsRepository`, junto con el modo activo. Cambiar la dirección, la huella, el identificador o el modo se aplica en caliente: los repositorios de métricas los leen en cada petición, sin reiniciar la app (si el identificador cambia con una conexión iroh abierta, el repositorio la cierra y abre otra).
+**Conexión con el PC** (`ConnectionFields`, grupo Dispositivo, encima de Cerrar sesión/Desemparejar): selector Local/iroh con `AppSegmented` (no un desplegable nativo, para no introducir un componente que no se usa en ningún otro sitio). En Local, dos campos: la dirección `host:puerto` (por defecto `127.0.0.1:8443`) y la huella del certificado (64 caracteres hexadecimales, que si se escribe a mano se compara a ojo con la que muestra la TUI); en iroh, un único campo con el identificador del agente, que usa `IrohMetricsRepository` para conectar (ver `doc/iroh/`). «Buscar en la red», solo en Local, busca durante 4 segundos los PC que se anuncian y rellena la dirección; si hay varios, deja elegir, y si no hay ninguno lo dice. No guarda nada ni toca la huella. Un «Guardar» por modo valida y guarda sus campos a la vez en `SettingsRepository`, junto con el modo activo. Cambiar la dirección, la huella, el identificador o el modo se aplica en caliente: los repositorios de métricas los leen en cada petición, sin reiniciar la app (si el identificador cambia con una conexión iroh abierta, el repositorio la cierra y abre otra).
 
 **Persistencia:** los ajustes se guardan localmente (`shared_preferences`) y se recuperan al reabrir la app. Mientras se cargan, la app muestra una pantalla de carga: `CircularProgressIndicator` (color de acento) y el texto «Sysmote» (`t.muted2`), centrados sobre `t.bg` — sin logo, porque el proyecto no tiene ningún asset de imagen declarado.
 
@@ -211,6 +211,14 @@ Controles compartidos: `AppSwitch` (pista 50×30 en área táctil 56×44), `AppS
 - **Esperando confirmación** (`202` del login, ya había una sesión activa): mensaje con el dispositivo que la tiene abierta, cuenta atrás de 5 minutos y botón «Cancelar»; sondea `GET /login/solicitud/{id}` cada 2 s hasta que se aprueba, se rechaza o caduca. «Cancelar» y volver atrás retiran también la pregunta de la TUI.
 - Con sesión, la vista no se muestra: `app.dart` pasa a `ShellView`, y vuelve a la bienvenida si se pierde la sesión.
 - **«Conectar con el agente»** (solo sin emparejar): abre en una hoja inferior los mismos campos de dirección, huella e identificador iroh de Ajustes, porque Ajustes queda dentro de la app y sin esta salida no se podría emparejar. Al cerrarla se vuelve a comprobar el agente.
+
+### Si el PC cambia de dirección
+
+En modo local y con un PC emparejado, si la conexión falla (sin respuesta, sin conexión o con otra huella), la app busca el PC en la red local. Guarda la dirección nueva solo si allí responde el certificado de la huella guardada; la sesión sigue abierta.
+
+- **Cuándo:** al abrir la app, en la bienvenida y con la comprobación de la sesión de cada 10 segundos. Como mucho una búsqueda cada 30 segundos.
+- **Qué se ve:** en la bienvenida, el indicador de comprobación; con la sesión abierta, «Desconectado» hasta que lo encuentra.
+- **Si no lo encuentra:** no cambia nada y se muestra el aviso de siempre.
 
 ### Escanear el QR
 

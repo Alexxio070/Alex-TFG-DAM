@@ -1,12 +1,12 @@
 # Tests del agente
 
-Documentación de los tests de [`agent/tests/`](../../agent/tests/): qué prueba cada archivo y para qué sirve. Hay 391 tests (378 del agente y 13 del túnel iroh), todos automáticos; ninguno requiere pasos manuales.
+Documentación de los tests de [`agent/tests/`](../../agent/tests/): qué prueba cada archivo y para qué sirve. Hay 399 tests (386 del agente y 13 del túnel iroh), todos automáticos; ninguno requiere pasos manuales.
 
 ```bash
 cd agent && .venv/bin/pytest -q
 ```
 
-**Aislamiento.** [`conftest.py`](../../agent/tests/conftest.py) redirige a una carpeta temporal, en todos los tests, la configuración (`config.toml`), la base de datos, el certificado TLS, la clave de iroh, el socket de los avisos y la unidad de systemd. Ningún test toca tu `~/.config/sysmote`, tu `~/.local/share/sysmote` ni tu `~/.config/systemd`. La fixture `systemd` sustituye en todos los tests las llamadas a `systemctl` y `loginctl` por un doble que solo apunta las órdenes, y cambia el puerto en el que se busca otro agente, para que uno real en marcha no influya. Las sesiones de tmux de los tests van a un servidor propio en esa carpeta: no se ven ni se tocan las terminales reales. También define la fixture `connection`: una base de datos vacía en esa carpeta, abierta igual que la abre el agente.
+**Aislamiento.** [`conftest.py`](../../agent/tests/conftest.py) redirige a una carpeta temporal, en todos los tests, la configuración (`config.toml`), la base de datos, el certificado TLS, la clave de iroh, el socket de los avisos y la unidad de systemd. Ningún test toca tu `~/.config/sysmote`, tu `~/.local/share/sysmote` ni tu `~/.config/systemd`. La fixture `systemd` sustituye en todos los tests las llamadas a `systemctl` y `loginctl` por un doble que solo apunta las órdenes, y cambia el puerto en el que se busca otro agente, para que uno real en marcha no influya. Las sesiones de tmux de los tests van a un servidor propio en esa carpeta: no se ven ni se tocan las terminales reales. La fixture `anuncios` sustituye el anuncio por mDNS: ningún test manda nada a la red. También define la fixture `connection`: una base de datos vacía en esa carpeta, abierta igual que la abre el agente.
 
 **Criterio.** Los repositorios no tienen tests propios: los tests de servicios, API y TUI los ejercitan sobre SQLite real. En la auditoría de simplificación se quitaron los tests repetidos; antes de quitar cada uno se rompió a propósito el código que protegía y se comprobó que otro test fallaba.
 
@@ -28,7 +28,8 @@ cd agent && .venv/bin/pytest -q
 | [`test_pairing_service.py`](../../agent/tests/test_pairing_service.py) | 6 | URI de emparejamiento y QR en texto | Unitario + lector real |
 | [`test_auth_service.py`](../../agent/tests/test_auth_service.py) | 63 | Registro, login, solicitud de login, sesiones y acciones de la TUI | Unitario (SQLite) |
 | [`test_api_auth.py`](../../agent/tests/test_api_auth.py) | 23 | Las rutas de autenticación y la protección de `/metrics` | Integración |
-| [`test_server.py`](../../agent/tests/test_server.py) | 11 | Los servidores reales (HTTPS, HTTP interno, iroh) y su ciclo de vida | Integración |
+| [`test_server.py`](../../agent/tests/test_server.py) | 13 | Los servidores reales (HTTPS, HTTP interno, iroh) y su ciclo de vida | Integración |
+| [`test_anuncio_lan.py`](../../agent/tests/test_anuncio_lan.py) | 6 | El anuncio en la red local: qué publica, cambio de IP, sin red, fallo de mDNS y desactivarlo | Unitario (mDNS simulado) |
 | [`test_tui_security.py`](../../agent/tests/test_tui_security.py) | 24 | El emparejamiento y las acciones de seguridad de la TUI | Interfaz (arnés de Textual) |
 | [`test_cli.py`](../../agent/tests/test_cli.py) | 4 | El comando `sysmote` y `sysmote serve` | Integración |
 | [`test_servicio_service.py`](../../agent/tests/test_servicio_service.py) | 13 | El servicio systemd de usuario, con `systemctl` y `loginctl` simulados | Unitario |
@@ -211,7 +212,7 @@ Arranca los servidores de `sysmote/server.py` en puertos libres, sin mocks. El d
 |---|---|---|
 | HTTPS | Responde, y el certificado que sirve tiene la huella de `tls_service`; no habla HTTP plano | Que la app compare una huella distinta de la mostrada en la TUI |
 | Extremo a extremo | `/metrics` da `401` sin token en los dos puertos; registro con el código, `/metrics` con el token por los dos puertos, login con solicitud pendiente y `429` al sexto intento fallido | Que el conjunto no funcione aunque cada pieza pase sola |
-| Ciclo de vida | `sysmote notify` llega al agente en marcha; detener libera los puertos, borra el socket y para la vigilancia de las reglas; salir de la TUI con `q` los para; un puerto ocupado se notifica sin tumbar el otro; con iroh el estado lo incluye y detener no se cuelga | Un agente que quede vivo tras cerrar la TUI |
+| Ciclo de vida | `sysmote notify` llega al agente en marcha; detener libera los puertos, borra el socket y para la vigilancia de las reglas; salir de la TUI con `q` los para; se anuncia en la red local mientras está en marcha, y arranca aunque el anuncio falle; un puerto ocupado se notifica sin tumbar el otro; con iroh el estado lo incluye y detener no se cuelga | Un agente que quede vivo tras cerrar la TUI |
 | Reinicio de iroh (2 casos: falla o termina), con el túnel simulado | El error se ve en el estado y el túnel vuelve a arrancar tras la espera | Quedarse sin acceso desde fuera hasta reiniciar el agente |
 
 ### `test_tui_security.py`: emparejamiento y seguridad
@@ -228,6 +229,17 @@ Usa el arnés de Textual con la base de datos real de la carpeta temporal.
 | Cambiar contraseña | Solo con el teclado; contraseña débil muestra los motivos; confirmación distinta da error; correcto cierra la sesión; cancelar no cambia nada | Cambios de contraseña sin validar |
 | Solicitud de login | Avisa en el panel y con cualquier ventana abierta (5 casos), una sola vez; `Intro` la rechaza; aprobarla cierra la sesión anterior cuando entra la nueva; si caduca o la app la cancela, el aviso se quita | Echar a un dispositivo sin confirmación, o no enterarse de la solicitud |
 | Servidores | El panel distingue cuál falla; un error se avisa con una notificación | Un servidor caído sin que se vea |
+
+## `test_anuncio_lan.py`: anuncio en la red local
+
+Usa la fixture `anuncios`, que apunta lo que se anunciaría.
+
+| Grupo | Qué comprueba | Qué fallo detecta |
+|---|---|---|
+| Contenido | Solo publica la IP, el puerto y la versión, por la interfaz de la red local, y se retira al parar | Dar a la red datos que identifiquen al PC, o seguir anunciado con el agente parado |
+| Red | Si cambia la IP, retira el anuncio y publica el nuevo; sin red espera | Que la app encuentre una dirección que ya no vale |
+| Fallos | Si mDNS falla, avisa una vez y lo reintenta | Llenar el registro del sistema o no volver a anunciarse |
+| Configuración | `anuncio = false`, u otro valor que no sea `true`, lo desactiva | Anunciarse cuando el usuario no quiere |
 
 ## Fase 4: instalación y servicio
 

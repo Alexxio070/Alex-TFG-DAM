@@ -124,7 +124,7 @@ Rutas de la API: ver «API REST (resumen)» al final de esta sección.
 Rutas de la API: ver «API REST (resumen)» al final de esta sección.
 
 ### Módulo H — Conectividad
-- **En red local:** conexión directa, con autodescubrimiento del PC por **mDNS**.
+- **En red local:** conexión directa, con autodescubrimiento del PC por **mDNS**. El agente anuncia solo su IP, su puerto y la versión de la API, con un nombre genérico; se puede desactivar (6.3). La app lo busca en la conexión manual y, si el PC emparejado deja de responder en modo local, por si ha cambiado de IP.
 - **Emparejamiento por QR:** la app escanea con la cámara el código que muestra la TUI del agente (ver 5.1).
 - **Desde fuera de casa:** túnel P2P cifrado con **iroh** (ver 4.4).
 - El resto de la app no distingue entre ambos modos: usa exactamente el mismo código de comunicación.
@@ -245,6 +245,7 @@ La TUI no crea la cuenta: solo abre el modo registro. La cuenta la crea la app c
 | Ataque de fuerza bruta a la contraseña | Acceso completo como el usuario | Contraseña robusta obligatoria, Argon2, límite de intentos: 5 fallos seguidos bloquean el login 10 minutos |
 | Robo o pérdida del móvil | Acceso con la sesión guardada | Token en almacenamiento cifrado; revocación desde la TUI («Cerrar sesión»). Riesgo residual aceptado: si el móvil está desbloqueado, la app es accesible (mitigación futura: desbloqueo biométrico) |
 | Alguien usa el QR de registro antes que el usuario | Crear la cuenta en su lugar | Código de un solo uso con caducidad corta; el QR solo se muestra en la pantalla del PC; el modo registro se cierra tras la primera cuenta |
+| Un equipo de la red se anuncia por mDNS como si fuera el PC | Que el móvil se conecte a él y le envíe la contraseña o el token | El anuncio solo aporta la dirección: la huella sale del QR o se escribe a mano. Una dirección nueva se guarda solo si allí responde el certificado de esa huella, comprobado sin enviar ningún dato |
 | Acceso desde Internet a través de iroh | Conexiones no autorizadas | El túnel solo da acceso al servidor de la aplicación, que exige login (desde la fase 3). La conexión va cifrada de extremo a extremo y autenticada con la clave pública del agente, así que nadie puede hacerse pasar por él sin su clave secreta |
 | Acceso al agente durante la beta (hasta la fase 3, sin TLS de aplicación ni login) | Cualquiera que conozca el identificador iroh llega al agente | El agente solo expone métricas de solo lectura, el identificador no se comparte y el agente se arranca a mano solo para probar |
 | Acciones rápidas con comandos maliciosos | Ejecución de comandos arbitrarios | Solo las crea y ejecuta un usuario autenticado, con sus propios permisos; no amplía lo que ya permite la terminal |
@@ -309,7 +310,7 @@ Los comandos escritos en la terminal remota no se guardan, ni en esta base de da
 
 **Entidades de historial:** ejecucion (creación automática, consulta y borrado) y notificacion (además, filtrado y marcado).
 
-La configuración editable a mano (puertos, relés, umbrales por defecto) se guarda aparte en `~/.config/sysmote/config.toml`.
+La configuración editable a mano se guarda aparte en `~/.config/sysmote/config.toml`: la duración del bloqueo por intentos (`[seguridad] bloqueo_minutos`) y si el agente se anuncia en la red local (`[red] anuncio`, activado por defecto).
 
 ### 6.3 Exportación desde la TUI
 La ventana Base de datos de la TUI tiene dos teclas de exportación, `d` y `e` (fase 5). Los archivos se guardan en el escritorio del usuario (`XDG_DESKTOP_DIR`, normalmente `~/Escritorio`) o, si no está definido, en la carpeta personal, con la fecha y la hora en el nombre. Si ya hay una exportación del mismo minuto, no se sobrescribe: la TUI avisa. Solo puede leerlos el usuario, porque los datos incluyen los comandos guardados y su salida.
