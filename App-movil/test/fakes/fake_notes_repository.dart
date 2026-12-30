@@ -1,30 +1,28 @@
-// PLACEHOLDER: notas de ejemplo en memoria mientras el agente no tenga notas. No es código muerto:
-// lo usa main.dart.
+// Notas en memoria para los tests, empezando con 3 de ejemplo.
 
-import '../models/note.dart';
-import '../repositories/notes_repository.dart';
+import 'package:sysmote/data/models/note.dart';
+import 'package:sysmote/data/repositories/notes_repository.dart';
 
-/// Lista, crea, edita y borra notas en memoria, empezando con 3 de ejemplo.
 class FakeNotesRepository implements NotesRepository {
   FakeNotesRepository() {
     final now = DateTime.now();
     _notes = [
       Note(
-        id: 'n1',
+        id: 1,
         content: 'https://docs.flutter.dev/cookbook',
         origin: NoteOrigin.mobile,
         createdAt: now.subtract(const Duration(minutes: 5)),
         updatedAt: now.subtract(const Duration(minutes: 5)),
       ),
       Note(
-        id: 'n2',
+        id: 2,
         content: 'sudo systemctl restart nginx && journalctl -u nginx -f',
         origin: NoteOrigin.pc,
         createdAt: now.subtract(const Duration(days: 1)),
         updatedAt: now.subtract(const Duration(days: 1)),
       ),
       Note(
-        id: 'n3',
+        id: 3,
         content:
             'Llamar al técnico para el router. Su web: www.tecnico-local.es, '
             'abre de lunes a viernes.',
@@ -38,8 +36,16 @@ class FakeNotesRepository implements NotesRepository {
   late List<Note> _notes;
   int _nextId = 4;
 
+  /// Si no es `null`, todas las peticiones fallan con ese error.
+  Object? error;
+
+  void _check() {
+    if (error case final error?) throw error;
+  }
+
   @override
   Future<List<Note>> list({String query = ''}) async {
+    _check();
     final text = query.trim().toLowerCase();
     final result =
         _notes.where((n) => text.isEmpty || n.content.toLowerCase().contains(text)).toList()
@@ -49,10 +55,11 @@ class FakeNotesRepository implements NotesRepository {
 
   @override
   Future<void> create(String content) async {
+    _check();
     final now = DateTime.now();
     _notes.add(
       Note(
-        id: 'n${_nextId++}',
+        id: _nextId++,
         content: content,
         origin: NoteOrigin.mobile,
         createdAt: now,
@@ -62,7 +69,8 @@ class FakeNotesRepository implements NotesRepository {
   }
 
   @override
-  Future<void> update(String id, String content) async {
+  Future<void> update(int id, String content) async {
+    _check();
     _notes = [
       for (final n in _notes)
         if (n.id == id)
@@ -79,7 +87,8 @@ class FakeNotesRepository implements NotesRepository {
   }
 
   @override
-  Future<void> delete(String id) async {
+  Future<void> delete(int id) async {
+    _check();
     _notes = _notes.where((n) => n.id != id).toList();
   }
 }

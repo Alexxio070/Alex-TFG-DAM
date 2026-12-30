@@ -115,6 +115,7 @@ Este documento recoge, por orden cronológico, las cosas que **originalmente era
 | 30/12/2026 | Agente | Notas del espacio compartido, sin imágenes | Aplicado |
 | 30/12/2026 | TUI | Ventana «Notas», solo para ver y añadir | Aplicado |
 | 30/12/2026 | Agente | Los WebSocket esperan a las consultas en marcha antes de cerrarse | Aplicado |
+| 30/12/2026 | App | Notas conectadas al agente; ya no quedan datos simulados | Aplicado, falta probarlo en el móvil |
 
 ---
 
@@ -1091,3 +1092,13 @@ Correcciones aplicadas tras revisar todos los documentos frente al código:
 - **Dependencia:** `anyio` ya se instalaba con FastAPI; ahora se declara porque el agente lo importa directamente.
 - **Afecta a:** `doc/agente/tests.md` y esta entrada. Código: `agent/`.
 - **Estado:** aplicado y comprobado con las pruebas automáticas.
+
+### 30/12/2026 — Notas de la app conectadas al agente
+
+- **Qué era:** la pantalla de Notas usaba tres notas de ejemplo en memoria, los últimos datos simulados de la app.
+- **Qué es ahora:** usa las rutas de `/notas`, por red local o por iroh. `FakeNotesRepository` pasa a `test/fakes/`.
+- **Comportamiento:** se piden al entrar en la sección, como los avisos; un error dice su motivo en vez de parecer una lista vacía; si falla el guardado, el formulario conserva lo escrito.
+- **Texto retirado:** el formulario avisaba de qué pasa si la nota se edita también en el PC. Desde el PC no se puede editar.
+- **Límite conocido:** si el PC guarda la nota pero la respuesta no llega a tiempo, al reintentar queda duplicada.
+- **Afecta a:** `01`, `04`, `doc/agente/notas.md`, `doc/ui/`, los README y esta entrada. Código: `App-movil/`.
+- **Estado:** aplicado. Comprobado con las pruebas automáticas y en el emulador (Android 15) contra un agente aislado, por HTTPS y por iroh. Falta probarlo en un móvil.

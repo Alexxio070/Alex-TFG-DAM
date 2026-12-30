@@ -18,7 +18,6 @@ import 'data/repositories/token_storage.dart';
 import 'features/auth/auth_viewmodel.dart';
 import 'features/home/home_viewmodel.dart';
 import 'features/metrics/metrics_viewmodel.dart';
-import 'features/notes/notes_viewmodel.dart';
 import 'features/notices/notice_receiver.dart';
 import 'features/notices/notice_status_viewmodel.dart';
 import 'features/settings/settings_viewmodel.dart';
@@ -32,7 +31,7 @@ List<SingleChildWidget> buildProviders({
   required AuthRepository Function(BuildContext) authRepositoryBuilder,
   required TokenStorage tokenStorage,
   required MacroRepository Function(BuildContext) macroRepositoryBuilder,
-  required NotesRepository notesRepository,
+  required NotesRepository Function(BuildContext) notesRepositoryBuilder,
   required TerminalRepository Function(BuildContext) terminalRepositoryBuilder,
   required SettingsRepository settingsRepository,
   required MetricsRepository Function(BuildContext) metricsRepositoryBuilder,
@@ -42,7 +41,6 @@ List<SingleChildWidget> buildProviders({
 }) {
   return [
     Provider<TokenStorage>(create: (_) => tokenStorage),
-    Provider<NotesRepository>(create: (_) => notesRepository),
     Provider<SettingsRepository>(create: (_) => settingsRepository),
     ChangeNotifierProvider(
       create: (context) => SettingsViewModel(context.read<SettingsRepository>()),
@@ -77,6 +75,7 @@ List<SingleChildWidget> buildProviders({
     Provider<MetricsRepository>(create: metricsRepositoryBuilder),
     Provider<TerminalRepository>(create: terminalRepositoryBuilder),
     Provider<MacroRepository>(create: macroRepositoryBuilder),
+    Provider<NotesRepository>(create: notesRepositoryBuilder),
     Provider<NoticeRepository>(create: noticeRepositoryBuilder),
     Provider<RuleRepository>(create: ruleRepositoryBuilder),
     Provider<NoticeService>(create: (_) => noticeService),
@@ -113,10 +112,6 @@ List<SingleChildWidget> buildProviders({
     ChangeNotifierProvider(
       create: (context) =>
           MetricsViewModel(context.read<MetricsRepository>(), context.read<AuthViewModel>()),
-    ),
-    ChangeNotifierProvider(
-      create: (context) =>
-          NotesViewModel(context.read<NotesRepository>(), context.read<AuthViewModel>()),
     ),
     ChangeNotifierProvider(
       create: (context) {

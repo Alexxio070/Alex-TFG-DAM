@@ -46,7 +46,7 @@ Las fases van numeradas en el orden en que se hacen.
 - **Agente:** caducidad de la sesión a 7 días y error `sesion_caducada`, fusionados (PR 25).
 - **Fase 5:** la terminal remota y las acciones rápidas funcionan en un móvil físico, por red local y por iroh con datos móviles.
 - **Fase 6:** los avisos del PC llegan a un móvil físico bloqueado, por iroh con datos móviles.
-- **En curso:** la fase 7; hechas las notas en el agente y en la TUI.
+- **En curso:** la fase 7; hechas las notas en el agente, en la TUI y en la app.
 - **Sin probar de punta a punta:** el aviso de `sesion_caducada` con el agente real; el cliente HTTPS tras dejar la app parada más de 5 s; qué camino usa iroh (directo o relé) y el cambio de Wi-Fi a datos con la app abierta.
 
 ---
@@ -249,7 +249,7 @@ Detalle técnico: `01` §3 (Módulo G) y `02` §4.1 (servicio en primer plano) y
 
 Detalle técnico: `01` §3 (Módulo F) y §5.1 (registro por QR).
 
-**Estado (30/12/2026):** en curso. Hechas las notas en el agente (tabla y rutas) y en la TUI. Faltan las notas en la app, el escáner de QR y mDNS.
+**Estado (30/12/2026):** en curso. Hechas las notas en el agente (tabla y rutas), en la TUI y en la app; falta probarlas en el móvil. Faltan el escáner de QR y mDNS.
 
 **Terminada cuando:** una instalación nueva se empareja y crea la cuenta escaneando un QR, y una nota guardada desde el móvil aparece en el PC al consultarla (y al revés).
 
