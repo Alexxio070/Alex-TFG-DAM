@@ -134,7 +134,7 @@ La app se organiza con un **menú lateral (drawer)** con seis secciones: **Inici
 
 - **Ajustes:** unidades de temperatura (°C / °F) y de almacenamiento (GB / GiB), tamaño de fuente de la terminal, tema claro u oscuro, color de acento (uno de seis), modo de conexión **Local / iroh** con la dirección del agente (`host:puerto` en Local, identificador a mano en iroh) y emparejar o desemparejar el móvil. Se guardan en el propio móvil. También permite cerrar la sesión.
 - **Pantallas secundarias de Inicio:** carpeta, edición de carpeta, creación rápida, ficha de la acción e historial de ejecuciones (ver Módulo E). A la ficha se llega manteniendo pulsada la acción, y al historial, desde el icono de Inicio o desde la ficha.
-- **Aún sin ubicación decidida:** el escaneo del QR (Módulo H y §5). *Ubicación pendiente de revisión.*
+- **Escáner de QR:** se abre con «Escanear QR», en la bienvenida y en Ajustes (ver 5.1).
 
 ### API REST (resumen)
 Rutas de los módulos con CRUD completo. Las de grupos, acciones y ejecuciones están implementadas (detalle en [`../terminal/05-acciones-rapidas.md`](../terminal/05-acciones-rapidas.md)); las de reglas, las del historial de notificaciones y `/ws/events`, igual (detalle en [`../agente/notificaciones.md`](../agente/notificaciones.md)); las de notas, también (detalle en [`../agente/notas.md`](../agente/notas.md)). El resto de módulos aún no tiene rutas concretas documentadas.
@@ -223,11 +223,11 @@ El usuario escribe `sysmote` en el PC y se abre la **TUI** (interfaz de texto, v
 - genera un certificado TLS autofirmado propio del equipo;
 - abre el **modo registro** y muestra en la terminal un **código QR** con la dirección, la huella del certificado, el identificador iroh (cuando exista) y un **código de registro de un solo uso** con caducidad corta.
 
-Con el escáner de la fase 7, la app escanea el QR con la cámara (`mobile_scanner`), guarda la huella del certificado (**certificate pinning**) y muestra el mensaje "Emparejado, se necesita crear autenticación". Después abre un diálogo para crear el usuario y la contraseña, con confirmación y validación de robustez. El agente comprueba el código de registro, guarda la contraseña con hash **Argon2** y **cierra el modo registro** en cuanto se crea la primera cuenta. Un código caducado o ya usado no sirve.
+La app escanea el QR con la cámara (`flutter_zxing`), comprueba su formato, guarda la huella del certificado (**certificate pinning**) y busca el PC en la red local y, si no responde, por iroh. Después abre el formulario para crear el usuario y la contraseña, con el código ya puesto. El código no se guarda en el móvil. Si el móvil ya estaba emparejado, pide confirmación antes de cambiar nada. El agente comprueba el código de registro, guarda la contraseña con hash **Argon2** y **cierra el modo registro** en cuanto se crea la primera cuenta. Un código caducado o ya usado no sirve.
 
 A partir de entonces la app solo confía en ese certificado. Esto vale para la conexión por red local. **Por iroh no se añade un TLS propio:** la conexión de iroh ya va cifrada de extremo a extremo (QUIC con TLS 1.3) y autentica al agente por su clave pública, el identificador iroh, que viaja en el QR. El identificador cumple así el papel de la huella, y el login sigue siendo obligatorio. El túnel reenvía a un puerto HTTP interno que solo escucha en `127.0.0.1`. Para volver a emparejar la app (por ejemplo, reinstalada), la tecla `e` de la TUI muestra el QR de emparejamiento (sin código de registro); tras escanearlo, la app pide el login.
 
-La TUI no crea la cuenta: solo abre el modo registro. La cuenta la crea la app con `POST /registro` y el código de registro (16 caracteres en base32, un solo uso, 10 minutos; se acepta sin guiones y en minúsculas). La contraseña debe tener como mínimo 5 caracteres, un número y una mayúscula. Hasta que llegue el escáner de QR de la app (fase 7), la dirección, la huella y el código se escriben a mano y la huella se compara a ojo con la de la TUI.
+La TUI no crea la cuenta: solo abre el modo registro. La cuenta la crea la app con `POST /registro` y el código de registro (16 caracteres en base32, un solo uso, 10 minutos; se acepta sin guiones y en minúsculas). La contraseña debe tener como mínimo 5 caracteres, un número y una mayúscula. Sin cámara, la dirección, la huella y el código se escriben a mano y la huella se compara a ojo con la de la TUI.
 
 ### 5.2 Autenticación
 - Login con usuario y contraseña; el agente devuelve un **token de sesión** aleatorio que se guarda con hash en SQLite.

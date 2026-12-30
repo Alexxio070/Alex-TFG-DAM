@@ -1,6 +1,6 @@
 # Diseño final de la interfaz
 
-> **Estado: definitivo.** Refleja el código real de `App-movil/lib/`, verificado leyendo cada pantalla el 20/10/2026; Métricas y la conexión de Ajustes, revisadas de nuevo el 14/11/2026; login y huella del certificado, el 18/11/2026; Inicio, el 23/12/2026; Notas, el 30/12/2026. Sustituye a [`historico/ui-v1/design.md`](historico/ui-v1/design.md) y [`historico/ui-v2/design.md`](historico/ui-v2/design.md) como referencia de diseño; esos dos documentos se conservan como **historial** de cómo se llegó hasta aquí (el prototipo inicial y la primera especificación de Notas).
+> **Estado: definitivo.** Refleja el código real de `App-movil/lib/`, verificado leyendo cada pantalla el 20/10/2026; Métricas y la conexión de Ajustes, revisadas de nuevo el 14/11/2026; login y huella del certificado, el 18/11/2026; Inicio, el 23/12/2026; Notas y el escáner de QR, el 30/12/2026. Sustituye a [`historico/ui-v1/design.md`](historico/ui-v1/design.md) y [`historico/ui-v2/design.md`](historico/ui-v2/design.md) como referencia de diseño; esos dos documentos se conservan como **historial** de cómo se llegó hasta aquí (el prototipo inicial y la primera especificación de Notas).
 
 ## 0. Cómo leer este documento
 
@@ -196,7 +196,7 @@ Lista de grupos (`SettingsGroup`, radio 20, cabecera 13 sp `muted`), cada fila c
 
 Controles compartidos: `AppSwitch` (pista 50×30 en área táctil 56×44), `AppSegmented`, `AppStepper` (botones 44×44).
 
-**Conexión con el PC** (`ConnectionFields`, grupo Dispositivo, encima de Cerrar sesión/Desemparejar): selector Local/iroh con `AppSegmented` (no un desplegable nativo, para no introducir un componente que no se usa en ningún otro sitio). En Local, dos campos: la dirección `host:puerto` (por defecto `127.0.0.1:8443`) y la huella del certificado (64 caracteres hexadecimales, que hasta que haya escáner de QR se compara a ojo con la que muestra la TUI); en iroh, un único campo con el identificador del agente, que usa `IrohMetricsRepository` para conectar (ver `doc/iroh/`). Un «Guardar» por modo valida y guarda sus campos a la vez en `SettingsRepository`, junto con el modo activo. Cambiar la dirección, la huella, el identificador o el modo se aplica en caliente: los repositorios de métricas los leen en cada petición, sin reiniciar la app (si el identificador cambia con una conexión iroh abierta, el repositorio la cierra y abre otra).
+**Conexión con el PC** (`ConnectionFields`, grupo Dispositivo, encima de Cerrar sesión/Desemparejar): selector Local/iroh con `AppSegmented` (no un desplegable nativo, para no introducir un componente que no se usa en ningún otro sitio). En Local, dos campos: la dirección `host:puerto` (por defecto `127.0.0.1:8443`) y la huella del certificado (64 caracteres hexadecimales, que si se escribe a mano se compara a ojo con la que muestra la TUI); en iroh, un único campo con el identificador del agente, que usa `IrohMetricsRepository` para conectar (ver `doc/iroh/`). Un «Guardar» por modo valida y guarda sus campos a la vez en `SettingsRepository`, junto con el modo activo. Cambiar la dirección, la huella, el identificador o el modo se aplica en caliente: los repositorios de métricas los leen en cada petición, sin reiniciar la app (si el identificador cambia con una conexión iroh abierta, el repositorio la cierra y abre otra).
 
 **Persistencia:** los ajustes se guardan localmente (`shared_preferences`) y se recuperan al reabrir la app. Mientras se cargan, la app muestra una pantalla de carga: `CircularProgressIndicator` (color de acento) y el texto «Sysmote» (`t.muted2`), centrados sobre `t.bg` — sin logo, porque el proyecto no tiene ningún asset de imagen declarado.
 
@@ -204,13 +204,26 @@ Controles compartidos: `AppSwitch` (pista 50×30 en área táctil 56×44), `AppS
 
 `LoginView` (`features/auth/`), guiada por el estado de `AuthViewModel` (`AuthStage`). Sin sesión se ve la bienvenida (§7 bis.1) y desde ella se abren los formularios y pantallas siguientes:
 
-- **Bienvenida** (§7 bis.1): «Sysmote» y los botones para conectar con el agente, iniciar sesión o registrar la cuenta; también avisa, sin botón de reintentar, de por qué no responde el PC.
-- **Registro** (sin cuenta y registro abierto; se abre con «Registrar cuenta»): formulario «Crear la cuenta» con código de registro (sin guiones o con ellos, en mayúsculas o minúsculas), usuario, contraseña y nombre del dispositivo (opcional). Si falta el código, el usuario o la contraseña, avisa de lo que falta. Cada error del contrato tiene su mensaje: código no válido, código caducado («Pulsa N en la ventana del QR de la TUI para generar otro») y contraseña débil con sus motivos (mínimo 5 caracteres, un número y una mayúscula). Hasta que haya escáner de QR (fase 7), el código se escribe a mano. Si el agente responde `registro_cerrado` al enviarlo (otro móvil se adelantó), vuelve a la bienvenida con el popup de «ya tiene una cuenta».
+- **Bienvenida** (§7 bis.1): «Sysmote» y los botones para escanear el QR, conectar con el agente, iniciar sesión o registrar la cuenta; también avisa, sin botón de reintentar, de por qué no responde el PC.
+- **Registro** (sin cuenta y registro abierto; se abre con «Registrar cuenta»): formulario «Crear la cuenta» con código de registro (sin guiones o con ellos, en mayúsculas o minúsculas), usuario, contraseña y nombre del dispositivo (opcional). Si falta el código, el usuario o la contraseña, avisa de lo que falta. Cada error del contrato tiene su mensaje: código no válido, código caducado («Pulsa N en la ventana del QR de la TUI para generar otro») y contraseña débil con sus motivos (mínimo 5 caracteres, un número y una mayúscula). Si se llega escaneando el QR, el código ya está puesto. Si el agente responde `registro_cerrado` al enviarlo (otro móvil se adelantó), vuelve a la bienvenida con el popup de «ya tiene una cuenta».
 - **Login** (con cuenta; se abre con «Iniciar sesión»): formulario con usuario, contraseña (oculta) y el nombre de este dispositivo (opcional: se propone el fabricante y el modelo del móvil, `Móvil Android` si se deja vacío, y solo sirve para el historial de la TUI; sin guardar en Ajustes). Si falta el usuario o la contraseña, avisa de lo que falta en lugar de no hacer nada. Si `sesion_activa` es `true`, un aviso encima del formulario explica que hará falta confirmar en la TUI.
 - **Bloqueado** (`429 demasiados_intentos`): aviso con la cuenta atrás en segundos (`espera_s`) devuelta por el agente; el botón «Entrar» se deshabilita hasta que llega a cero.
 - **Esperando confirmación** (`202` del login, ya había una sesión activa): mensaje con el dispositivo que la tiene abierta, cuenta atrás de 5 minutos y botón «Cancelar»; sondea `GET /login/solicitud/{id}` cada 2 s hasta que se aprueba, se rechaza o caduca. «Cancelar» y volver atrás retiran también la pregunta de la TUI.
 - Con sesión, la vista no se muestra: `app.dart` pasa a `ShellView`, y vuelve a la bienvenida si se pierde la sesión.
 - **«Conectar con el agente»** (solo sin emparejar): abre en una hoja inferior los mismos campos de dirección, huella e identificador iroh de Ajustes, porque Ajustes queda dentro de la app y sin esta salida no se podría emparejar. Al cerrarla se vuelve a comprobar el agente.
+
+### Escanear el QR
+
+«Escanear QR» está siempre en la bienvenida, y en Ajustes debajo de «Conexión con el PC». Abre `ScanView` (`features/pairing/`), con la cámara y un texto de ayuda.
+
+- **Cámara:** el permiso se pide al abrir el escáner. La cámara se suelta al cerrarlo y con la app en segundo plano. Sin permiso o sin cámara, lo explica y se pueden escribir los datos a mano.
+- **Qué acepta:** solo el QR de la TUI, con todos sus datos bien formados ([contrato §6](../agente/contrato-api-fase3.md)). Con cualquier otro avisa y sigue leyendo.
+- **Después:** guarda toda la conexión a la vez, prueba la red local y, si no responde, iroh. Según el agente, abre el registro con el código puesto o el login. Si no responde por ningún lado, queda en modo local y dice por qué.
+- **Si ya hay un PC emparejado o una sesión**, pide confirmación antes de tocar nada:
+  - **Mismo PC** (coinciden la huella y el identificador iroh): «¿Actualizar la conexión?». Conserva la sesión.
+  - **Otro PC:** «¿Cambiar de PC?». Cierra la sesión en el anterior y borra el token y el último aviso recibido antes de guardar la conexión nueva, para no mandar el token a otro equipo.
+- **Código de registro:** solo está en memoria; no se guarda en el móvil.
+- **Límite:** el modo solo se elige al escanear. Si se emparejó por red local, fuera de casa hay que cambiar a iroh en Ajustes (automático en la fase 9).
 
 Construida con el mismo sistema visual que el resto de la app (`AppTextField`, con un `obscureText` nuevo para la contraseña; `AppButton`; tokens). El token se guarda con `TokenStorage` (Android Keystore vía `flutter_secure_storage`), se mantiene en memoria para las peticiones y se borra al cerrar sesión, desemparejar o si el agente devuelve `401`, y nunca por un fallo de red. Cerrar sesión y desemparejar también olvidan lo local aunque el PC esté apagado o ya no reconozca el token.
 
@@ -222,10 +235,10 @@ Un solo diseño, con el nombre «Sysmote» centrado arriba (sin logo por ahora) 
 
 | Estado | Botones |
 |---|---|
-| **Sin emparejar** (primer inicio) | «Conectar con el agente», que abre la hoja de conexión (dirección, huella e identificador iroh). Sin mensajes de error al arrancar: el aviso de abajo solo sale tras guardar la hoja de conexión |
-| **Emparejada** | «Iniciar sesión» y «Registrar cuenta», siempre los dos |
+| **Sin emparejar** (primer inicio) | «Escanear QR», el principal, y «Conectar con el agente», que abre la hoja de conexión (dirección, huella e identificador iroh). Sin mensajes de error al arrancar: el aviso de abajo solo sale tras escanear o guardar la hoja de conexión |
+| **Emparejada** | «Iniciar sesión», «Registrar cuenta» y «Escanear QR», siempre los tres |
 
-**Cuándo está emparejada:** la app guarda una marca la primera vez que el agente responde bien. La marca se borra si se cambia la dirección, la huella o el identificador iroh, o al desemparejar. Tras guardar la hoja de conexión, la app comprueba el agente; si responde, marca y muestra los dos botones; si no, sigue en «Conectar con el agente» con el aviso de abajo.
+**Cuándo está emparejada:** la app guarda una marca la primera vez que el agente responde bien. La marca se borra si se cambia la dirección, la huella o el identificador iroh, o al desemparejar. Tras guardar la hoja de conexión, la app comprueba el agente; si responde, marca y muestra «Iniciar sesión» y «Registrar cuenta»; si no, sigue en «Conectar con el agente» con el aviso de abajo.
 
 **Qué hace cada botón.** La app consulta antes el estado del agente (`/estado`):
 

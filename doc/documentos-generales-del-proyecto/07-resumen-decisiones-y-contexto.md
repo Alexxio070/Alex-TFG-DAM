@@ -25,7 +25,7 @@ Este documento complementa a los archivos 01–06, 08 y 09. Aquellos describen *
 - En el móvil, **solo descargar la app**; nada de instalar VPNs ni otras apps.
 - En el PC se aceptan dependencias.
 - **Nunca configurar el router.**
-- Flujo deseado: instalar agente → abrir la TUI y hacer la configuración inicial → instalar app → escanear el QR → crear la cuenta → conectar desde cualquier parte. Hasta la fase 7 la app no escanea el QR: la dirección, la huella y el identificador de iroh se escriben a mano, y la cuenta se crea desde la app con el código de registro que muestra la TUI. La TUI no crea la cuenta.
+- Flujo deseado: instalar agente → abrir la TUI y hacer la configuración inicial → instalar app → escanear el QR → crear la cuenta → conectar desde cualquier parte. También se pueden escribir los datos a mano. La TUI no crea la cuenta.
 
 **Filosofía de desarrollo:** la primera versión (beta) debe tener **pocas funciones, pero todas funcionando**: una base sólida sobre la que ampliar. La beta es mínima: la interfaz definitiva con *placeholders*, las métricas y la conexión por iroh, sin login.
 
@@ -50,8 +50,9 @@ Este documento complementa a los archivos 01–06, 08 y 09. Aquellos describen *
 | Arquitectura app | MVVM con provider + repositorios simulados | Capas claras (requisito); permite trabajar sin el agente | BLoC (demasiado para quien empieza) |
 
 ### 3.2 Seguridad
-- **Registro por QR (12/10/2026):** la TUI muestra un QR con un código de registro de un solo uso (desde la fase 3); la app lo escanea y crea la cuenta (el escáner llega en la fase 7; hasta entonces el código se escribe a mano en la app). La TUI no crea la cuenta. Detalle en `01-memoria-tecnica.md` §5.1.
-- **TLS autofirmado con certificate pinning.** La huella llega en el QR (hasta la fase 7, que añade el escáner, se escribe a mano comparándola con la que muestra la TUI). Solo en red local (USB/LAN): por iroh no hay TLS propio, porque iroh ya cifra y autentica al agente con su identificador (decisión del 17/11/2026, ver `08`).
+- **Registro por QR (12/10/2026):** la TUI muestra un QR con un código de registro de un solo uso (desde la fase 3); la app lo escanea y crea la cuenta. La TUI no crea la cuenta. Detalle en `01-memoria-tecnica.md` §5.1.
+- **Tras escanear (30/12/2026):** se prueba la red local y, si no responde, iroh; solo en ese momento. El cambio automático entre redes es de la fase 9. Lector: `flutter_zxing`, sin ML Kit.
+- **TLS autofirmado con certificate pinning.** La huella llega en el QR o se escribe a mano comparándola con la que muestra la TUI. Solo en red local (USB/LAN): por iroh no hay TLS propio, porque iroh ya cifra y autentica al agente con su identificador (decisión del 17/11/2026, ver `08`).
 - **2FA descartado** porque choca con la configuración mínima. Se compensa con contraseña robusta, límite de intentos y revocación.
 - **Un solo dispositivo.**
 - **Caducidad de la sesión (19/11/2026):** 7 días desde el inicio de sesión, sin renovarse con el uso (antes, 30 días sin uso). Se prefiere la caducidad absoluta porque limita lo que dura un token robado y obliga a una confirmación periódica de la contraseña; el coste, un login semanal, se asume con una sola persona usuaria.

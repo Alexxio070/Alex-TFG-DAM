@@ -48,7 +48,7 @@ Cada bloque sigue el mismo esquema:
 | Abrir enlaces | `url_launcher` | Abrir en el navegador los enlaces de las notas |
 | Guardar token y huella de forma segura | `flutter_secure_storage` | Usa el Keystore de Android |
 | Descubrir el PC en la red local | `bonsoir` | Cliente mDNS/DNS-SD |
-| Escanear QR | `mobile_scanner` | Registro y emparejamiento con el QR de la TUI |
+| Escanear QR | `flutter_zxing` | Registro y emparejamiento con el QR de la TUI (versión 4.2.0, comprobada en pub.dev el 30/12/2026). Lee el QR en el móvil sin ML Kit ni servicios de Google; `mobile_scanner` se descartó por depender de ML Kit. Compila su motor en C++, así que hace falta un compilador también para los tests |
 | Gestión de estado (ViewModels del patrón MVVM) | `provider` | Sencillo para empezar; Riverpod como alternativa si crece |
 
 *Las versiones de los paquetes que aún no se usan se verifican al empezar su fase.*

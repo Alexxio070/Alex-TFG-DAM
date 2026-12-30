@@ -46,7 +46,7 @@ Las fases van numeradas en el orden en que se hacen.
 - **Agente:** caducidad de la sesión a 7 días y error `sesion_caducada`, fusionados (PR 25).
 - **Fase 5:** la terminal remota y las acciones rápidas funcionan en un móvil físico, por red local y por iroh con datos móviles.
 - **Fase 6:** los avisos del PC llegan a un móvil físico bloqueado, por iroh con datos móviles.
-- **En curso:** la fase 7; hechas las notas en el agente, en la TUI y en la app.
+- **En curso:** la fase 7; hechas las notas en el agente, en la TUI y en la app, y el escáner de QR.
 - **Sin probar de punta a punta:** el aviso de `sesion_caducada` con el agente real; el cliente HTTPS tras dejar la app parada más de 5 s; qué camino usa iroh (directo o relé) y el cambio de Wi-Fi a datos con la app abierta.
 
 ---
@@ -135,7 +135,7 @@ La beta **no** necesita cumplir los requisitos mínimos del proyecto (qué fase 
 **Por qué va aquí:** la terminal (fase 5) da acceso a tu shell, así que no puede exponerse por iroh sin login.
 
 **Objetivos:**
-- Activar dentro de «Emparejamiento» (TUI ya construida en la fase 1): configuración inicial (certificado TLS y modo registro con el QR y el código de un solo uso; la cuenta la crea la app con `POST /registro`), cambiar contraseña, cerrar todas las sesiones, reiniciar los intentos de login y QR de emparejamiento en «Dispositivo». Hasta que haya escáner (fase 7), la dirección, la huella y el código se escriben a mano en la app.
+- Activar dentro de «Emparejamiento» (TUI ya construida en la fase 1): configuración inicial (certificado TLS y modo registro con el QR y el código de un solo uso; la cuenta la crea la app con `POST /registro`), cambiar contraseña, cerrar todas las sesiones, reiniciar los intentos de login y QR de emparejamiento en «Dispositivo». Hasta la fase 7, sin escáner, la dirección, la huella y el código se escriben a mano en la app.
 - Base de datos: primeras tablas (`usuario`, `sesion`, `intento_login`).
 - Agente: HTTPS, login con token de sesión, todas las rutas protegidas, límite de intentos.
 - App: pantalla de login (se diseña en esta fase), certificate pinning, token seguro y botón «Desemparejar» en Ajustes.
@@ -249,7 +249,7 @@ Detalle técnico: `01` §3 (Módulo G) y `02` §4.1 (servicio en primer plano) y
 
 Detalle técnico: `01` §3 (Módulo F) y §5.1 (registro por QR).
 
-**Estado (30/12/2026):** en curso. Hechas las notas en el agente (tabla y rutas), en la TUI y en la app; falta probarlas en el móvil. Faltan el escáner de QR y mDNS.
+**Estado (30/12/2026):** en curso. Hechas las notas en el agente (tabla y rutas), en la TUI y en la app, y el escáner de QR; falta probarlos en el móvil. Falta mDNS.
 
 **Terminada cuando:** una instalación nueva se empareja y crea la cuenta escaneando un QR, y una nota guardada desde el móvil aparece en el PC al consultarla (y al revés).
 

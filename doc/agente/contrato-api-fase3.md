@@ -242,14 +242,16 @@ Esto se aplica a la conexión por USB o red local. Por iroh, el identificador ir
 Un URI, para que quepa en un QR legible desde la terminal: **[Decisión 5]**
 
 ```
-sysmote://emparejar?v=1&dir=192.168.1.20:8443&huella=<64 hex>&iroh=<id>&codigo=K7QX-M2PD-9WTR-4HNB
+sysmote://emparejar?v=1&dir=192.168.1.20:8443&huella=<64 hex>&iroh=<id>&codigo=K7QX-M2PD-WWTR-4HNB
 ```
 
 - `v`: versión del formato. `dir`: dirección del agente en la red local. `iroh`: identificador iroh; es lo que identifica al agente en la conexión remota. Va **siempre** en el QR, porque el agente arranca el túnel iroh junto con el resto.
 - `codigo`: código de registro de **un solo uso**, 16 caracteres en base32 (unos 80 bits), con **caducidad de 10 minutos**. Solo aparece en el QR de registro.
 - El QR para volver a emparejar un móvil (reinstalación) no lleva `codigo`: tras escanearlo, la app fija la huella y pide el login.
 
-### Hasta que haya escáner de QR (fase 7)
+La app rechaza el QR, sin guardar nada, si no es de Sysmote, si `v` no es `1` o si algún dato no tiene el formato esperado (`pairing_data.dart`).
+
+### Sin cámara
 
 El mismo contenido se introduce a mano: dirección, huella y, si procede, código. La huella se compara a ojo con la de la TUI (`01` §5.1).
 

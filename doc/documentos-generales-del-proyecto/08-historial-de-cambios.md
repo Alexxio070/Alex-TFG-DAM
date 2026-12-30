@@ -116,6 +116,7 @@ Este documento recoge, por orden cronológico, las cosas que **originalmente era
 | 30/12/2026 | TUI | Ventana «Notas», solo para ver y añadir | Aplicado |
 | 30/12/2026 | Agente | Los WebSocket esperan a las consultas en marcha antes de cerrarse | Aplicado |
 | 30/12/2026 | App | Notas conectadas al agente; ya no quedan datos simulados | Aplicado, falta probarlo en el móvil |
+| 30/12/2026 | App | Escáner de QR con `flutter_zxing`, en lugar de `mobile_scanner` | Aplicado, falta probarlo en el móvil |
 
 ---
 
@@ -1102,3 +1103,15 @@ Correcciones aplicadas tras revisar todos los documentos frente al código:
 - **Límite conocido:** si el PC guarda la nota pero la respuesta no llega a tiempo, al reintentar queda duplicada.
 - **Afecta a:** `01`, `04`, `doc/agente/notas.md`, `doc/ui/`, los README y esta entrada. Código: `App-movil/`.
 - **Estado:** aplicado. Comprobado con las pruebas automáticas y en el emulador (Android 15) contra un agente aislado, por HTTPS y por iroh. Falta probarlo en un móvil.
+
+### 30/12/2026 — Escáner de QR en la app
+
+- **Qué era:** la dirección, la huella, el identificador iroh y el código se escribían a mano. El plan preveía el paquete `mobile_scanner`.
+- **Qué es ahora:** «Escanear QR», en la bienvenida y en Ajustes, lee el QR de la TUI, guarda la conexión y abre el registro o el login. La entrada a mano se mantiene.
+- **Paquete:** `flutter_zxing` (MIT). Lee el QR en el móvil sin ML Kit, del que depende `mobile_scanner`, ni servicios de Google. A cambio, compila su motor en C++, también para los tests.
+- **Permisos:** solo la cámara. El plugin pide además micrófono y almacenamiento, que no se usan: se quitan en el manifiesto.
+- **Red local o iroh:** se prueba la red local y, si no responde, iroh, solo al escanear. El cambio automático sigue en la fase 9.
+- **Seguridad:** el QR se valida entero antes de guardar nada. Con un PC ya emparejado se pide confirmación, y el token del anterior se borra antes de guardar la conexión nueva. «Mismo PC» exige que coincidan la huella y el identificador iroh, porque por iroh no se comprueba la huella.
+- **Corregido:** el código de ejemplo del contrato llevaba un 9, que no existe en base32.
+- **Afecta a:** `01`, `02`, `04`, `05`, `07`, `doc/agente/`, `doc/ui/`, los README y esta entrada. Código: `App-movil/`.
+- **Estado:** aplicado. Comprobado con las pruebas automáticas y en el emulador (Android 15), con un QR real delante de la cámara simulada y un agente aislado, por HTTPS y por iroh. Falta probarlo en un móvil.
