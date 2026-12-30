@@ -83,6 +83,7 @@ Este documento complementa a los archivos 01–06, 08 y 09. Aquellos describen *
 ### 3.5 Espacio compartido (dentro del TFG, decidido el 12/10/2026)
 - **Sustituye al explorador y la transferencia de archivos**, que pasan a `06-ideas-de-futuro.md`.
 - Notas de texto y enlaces entre el móvil y el PC, en la fase 7, reutilizando el patrón del CRUD de la fase 5. Sin actualización al momento (es una app para usar lejos del PC); si los dos lados editan la misma nota, gana el último cambio. Detalle en `01` §3 (Módulo F).
+- **«Compartir con…» (30/12/2026):** entra en la fase 7, solo con texto y enlaces. Nunca guarda sin pulsar «Guardar», y después la app se queda en Notas. Con código nativo en Kotlin, sin un paquete nuevo.
 - **Sin imágenes (30/12/2026):** quedan como idea futura (`06`).
 - **Máximo de 10 000 caracteres por nota (30/12/2026):** de sobra para un texto o una lista de comandos, y evita guardar archivos enteros.
 - **En la TUI, solo ver y añadir (30/12/2026):** es lo que hace falta en el PC; el CRUD completo está en la app.

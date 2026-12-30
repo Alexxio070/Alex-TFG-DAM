@@ -151,6 +151,16 @@ Las guarda el agente ([`../agente/notas.md`](../agente/notas.md)). Se piden al e
 - Si la sesión ya no vale, se vuelve a la bienvenida, también con el formulario abierto; en ese caso lo escrito se pierde.
 - Si el PC guarda la nota pero su respuesta no llega a tiempo, al reintentar queda duplicada.
 
+### Compartir desde otra app
+
+Sysmote aparece en el menú «Compartir» de Android para textos y enlaces. Abre «Nueva nota» con el texto puesto, encima de lo que hubiera en la app.
+
+- **Guardar** es siempre a mano. Después se ve la sección Notas, salvo que hubiera otra pantalla abierta: entonces se vuelve a ella, para no perder lo que se estuviera escribiendo.
+- **Cerrar sin guardar** descarta el texto.
+- **Sin sesión**, o si se pierde al guardar, la nota se abre tras el login con el texto que se compartió. Solo se conserva en memoria.
+- **Más de 10 000 caracteres:** lo avisa y no deja guardar; no recorta el texto.
+- **Sin texto** (una imagen o un archivo): si alguna app lo ofrece igualmente, avisa con «Sysmote solo admite texto y enlaces».
+
 ## 6 bis. Avisos
 
 Historial de los avisos que guarda el agente ([`../agente/notificaciones.md`](../agente/notificaciones.md)). Se pide al entrar en la sección, al deslizar hacia abajo y, con «Recibir avisos» activado, cada vez que llega uno.

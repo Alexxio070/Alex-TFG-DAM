@@ -246,10 +246,11 @@ Detalle técnico: `01` §3 (Módulo G) y `02` §4.1 (servicio en primer plano) y
 - mDNS: el agente se anuncia y la app lo encuentra sin escribir la dirección.
 - Escáner de QR en la app (la TUI ya muestra el QR desde la fase 3): la app lo escanea, guarda la huella y crea la cuenta sin escribir a mano la dirección, la huella ni el código. *Cubre el elemento diferenciador "uso de sensores/cámara".*
 - Espacio compartido: BD y CRUD de notas, vista «Notas» de la TUI, con su propia tecla, y pantalla de notas de la app conectada al agente (la interfaz ya existe con datos simulados).
+- «Compartir con…» de Android: crear una nota con el texto o el enlace compartido desde otra app.
 
 Detalle técnico: `01` §3 (Módulo F) y §5.1 (registro por QR).
 
-**Estado (30/12/2026):** en curso. Hechas las notas en el agente (tabla y rutas), en la TUI y en la app, el escáner de QR y mDNS; falta probarlos en el móvil.
+**Estado (30/12/2026):** en curso. Hechas las notas en el agente (tabla y rutas), en la TUI y en la app, el escáner de QR, mDNS y «Compartir con…»; falta probarlos en el móvil.
 
 **Terminada cuando:** una instalación nueva se empareja y crea la cuenta escaneando un QR, y una nota guardada desde el móvil aparece en el PC al consultarla (y al revés).
 

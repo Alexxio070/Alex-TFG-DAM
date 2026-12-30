@@ -94,7 +94,7 @@ December 2026. The app and the agent now have a login: the account is created wi
 - [x] Quick actions
 - [x] Notifications and alert rules
 - [ ] Processes
-- [x] Shared notes between phone and PC
+- [x] Shared notes between phone and PC (also from other apps' Share menu)
 - [x] QR scanner in the app
 - [x] Automatic discovery on the local network
 
