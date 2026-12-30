@@ -109,6 +109,7 @@ Este documento recoge, por orden cronológico, las cosas que **originalmente era
 | 30/12/2026 | App | Recuperar los avisos cuando el móvil cierra la app | Aplicado |
 | 30/12/2026 | App | Sección «Avisos» con el historial | Aplicado |
 | 30/12/2026 | App | Pantallas de las reglas de alerta y retirada de «Alerta de temperatura» | Aplicado |
+| 30/12/2026 | App | «Notificar al terminar» funciona; fase 6 implementada | Aplicado |
 
 ---
 
@@ -1029,4 +1030,13 @@ Correcciones aplicadas tras revisar todos los documentos frente al código:
 - **Decisiones:** se quita esa opción porque se confundía con las reglas, que sí avisan; las duraciones se escriben en minutos, con decimales; la app valida los mismos límites que el agente.
 - **Límite conocido:** la regla crea el aviso en el historial, pero para que llegue como notificación hace falta «Recibir avisos» activado. El mensaje del aviso lleva la temperatura siempre en °C.
 - **Afecta a:** `01` §3, `09`, `doc/ui/`, `doc/agente/notificaciones.md` y esta entrada. Código: `App-movil/`.
+- **Estado:** aplicado. Comprobado con las pruebas automáticas y en el emulador.
+
+### 30/12/2026 — «Notificar al terminar» funciona; fase 6 implementada
+
+- **Qué era:** el interruptor de Ajustes se guardaba desde la fase 5, pero la app no lo enviaba.
+- **Qué es ahora:** al ejecutar una macro, la app envía `notificar` con el valor del interruptor, y el PC avisa cuando termina, bien o con error.
+- **Decisiones:** el aviso se pide al lanzar la macro, así que cambiar el interruptor no afecta a las que ya están en marcha; el interruptor no depende de «Recibir avisos», porque el aviso queda igualmente en el historial.
+- **Estado de la fase:** todos sus objetivos están hechos, pero no se cierra hasta probarla en un móvil Xiaomi con datos móviles.
+- **Afecta a:** `04`, `07`, `README.md`, `README.en.md`, `doc/ui/`, `doc/agente/notificaciones.md` y esta entrada. Código: `App-movil/`.
 - **Estado:** aplicado. Comprobado con las pruebas automáticas y en el emulador.

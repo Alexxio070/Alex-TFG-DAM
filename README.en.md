@@ -73,6 +73,7 @@ Everything is on one screen and each action has a key. Notes are still missing: 
 | App settings (units, theme, connection mode) | Available |
 | Remote terminal with the user's real shell (persistent tmux sessions) | Available; tested on a physical phone over the local network and over iroh |
 | Quick actions (saved commands, with history) | Available; tested on a physical phone over the local network and over iroh |
+| PC notifications: `sysmote notify`, quick action finished and alert rules (CPU, RAM, temperature and disk) | Available; tested on the emulator, not yet on a physical phone |
 | Shared space for notes and links between phone and PC | Interface done, not connected to the agent yet |
 
 ## Current status
@@ -91,7 +92,7 @@ December 2026. The app and the agent now have a login: the account is created wi
 - [x] Agent installation as a user service
 - [x] Real remote terminal
 - [x] Quick actions
-- [ ] Notifications and alert rules
+- [x] Notifications and alert rules
 - [ ] Processes
 - [ ] Shared notes between phone and PC
 - [ ] QR scanner in the app and automatic discovery on the local network (the TUI already shows the QR)

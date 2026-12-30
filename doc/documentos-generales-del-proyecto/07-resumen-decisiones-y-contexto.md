@@ -125,7 +125,7 @@ Con su fecha límite para resolverlas. Cuando una se cierre, se pasa a la secci�
 - **Fases en orden de ejecución.** Se renumeran de modo que el número de fase es el orden en que se hacen: 4 Instalación y servicio, 5 Terminal y acciones rápidas, 6 Notificaciones, 7 Procesos, 8 Descubrimiento, emparejamiento y espacio compartido, 9 Pulido. Detalle y fechas: `04`.
 - **Terminal y acciones rápidas, en una sola fase.** Ejecutar una acción rápida es abrir una sesión de terminal con su comando, así que no hay un motor de ejecución aparte (ni `os.killpg` propio). Cómo ha quedado: §3.12.
 - **Historial de acciones (tabla `ejecucion`).** Sin tasa de éxito ni duración media. Qué guarda: §3.12.
-- **Notificar al terminar.** Es una opción global de Ajustes, no una casilla por acción. Se guarda desde la fase 5 y empieza a funcionar en la fase 6, cuando existe el sistema de notificaciones.
+- **Notificar al terminar.** Es una opción global de Ajustes, no una casilla por acción. Se guarda desde la fase 5 y funciona desde la fase 6 (30/12/2026).
 - **Ventana en el PC, opcional.** Abrir una ventana en el PC por cada sesión no compensa; se decide en Ajustes (§3.3).
 - **El control de energía queda fuera del proyecto** (apagar, reiniciar, suspender, hibernar, bloquear). Motivos: una vez apagado el PC no se puede volver a encender desde el móvil (Wake-on-LAN descartado); sin sesión activa polkit puede denegarlo y exigiría una regla manual con sudo; hibernar suele no estar configurado. Solo hay un aviso al crear o ejecutar una acción rápida que apague o reinicie el PC. Pasa a `06`.
 

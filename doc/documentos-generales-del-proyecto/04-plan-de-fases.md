@@ -29,7 +29,7 @@ Las fases van numeradas en el orden en que se hacen.
 | 4 | Instalación y servicio | 🟡 | Dic (cerrada el 23/12/2026, con tres pruebas pendientes) |
 | 5 | Terminal y acciones rápidas (v0.2) | 🔴 | Dic (cerrada el 24/12/2026, con pruebas pendientes) |
 | **Hito** | iroh + terminal + gráficas | | **Febrero** |
-| 6 | Notificaciones, reglas de alerta y servicio en primer plano | 🟡🔴 | Mediados de feb – principios de mar |
+| 6 | Notificaciones, reglas de alerta y servicio en primer plano | 🟡🔴 | Dic (implementada el 30/12/2026; falta probarla en el móvil) |
 | 7 | Procesos | 🟢 | Mediados – finales de mar (segunda evaluación en la segunda semana) |
 | 8 | mDNS, escáner de QR en la app y espacio compartido | 🟡 | Abr – principios de may |
 | 9 | Pulido | 🟢 | May (cierre funcional el 14/05) |
@@ -39,13 +39,14 @@ Las fases van numeradas en el orden en que se hacen.
 
 ---
 
-## Estado actual (24/12/2026)
+## Estado actual (30/12/2026)
 
 - **Cerradas:** fases 0 a 5; la 4 y la 5, con pruebas pendientes (ver sus apartados). Beta v0.1 publicada el 16/11/2026; agente publicado en PyPI como `sysmote` 0.1.0 (19/11/2026).
 - **Interfaz:** pantalla de bienvenida del primer inicio y avisos de sesión caducada y no válida, implementados (27/11/2026).
 - **Agente:** caducidad de la sesión a 7 días y error `sesion_caducada`, fusionados (PR 25).
 - **Fase 5:** la terminal remota y las acciones rápidas funcionan en un móvil físico, por red local y por iroh con datos móviles.
-- **Siguiente:** la fase 6.
+- **Fase 6:** implementada (30/12/2026) y comprobada en el emulador. Se cierra al probarla en el móvil físico.
+- **Siguiente:** la fase 7.
 - **Sin probar de punta a punta:** el aviso de `sesion_caducada` con el agente real; el cliente HTTPS tras dejar la app parada más de 5 s; qué camino usa iroh (directo o relé) y el cambio de Wi-Fi a datos con la app abierta.
 
 ---
@@ -230,6 +231,11 @@ Detalle técnico: `01` §3 (Módulo G) y `02` §4.1 (servicio en primer plano) y
 
 **Terminada cuando:** con el móvil bloqueado y fuera de casa recibes un aviso al terminar un comando en el PC y cuando salta una regla de alerta.
 
+**Estado (30/12/2026): implementada, sin cerrar.** Están hechos todos los objetivos: historial, `sysmote notify`, reglas de alerta, avisos de las acciones rápidas, servicio en primer plano y las pantallas de la app.
+
+- **Probado** con las pruebas automáticas y en el emulador (Android 15), con un agente aislado: por iroh y con la pantalla apagada llegan el aviso de una macro y el de una regla.
+- **Falta para cerrarla:** comprobar el «Terminada cuando» en el Xiaomi, bloqueado y con datos móviles. Lo demás está en «Pendientes de cada fase».
+
 ---
 
 ### Fase 7 — Procesos 🟢
@@ -328,6 +334,9 @@ Lo que no entra estrictamente en ninguna fase (pulidos, auditorías, pruebas pen
 | Fase 5 (Terminal) | Probar la ventana del PC con otras terminales gráficas: solo se ha probado kitty |
 | Fase 5 (Terminal) | Medir desde el móvil lo que tarda en abrirse una terminal, en red local y por relé |
 | Fase 5 (Terminal) | Comprobar en el móvil que el teclado no pierde letras mientras se abre una terminal |
+| Fase 6 (Notificaciones) | Comprobar el «Terminada cuando» en un móvil Xiaomi, con datos móviles |
+| Fase 6 (Notificaciones) | Probar en el Xiaomi que la revisión de cada 15 minutos recupera el servicio, y los pasos de la ayuda por marca |
+| Fase 6 (Notificaciones) | Medir el consumo de batería con «Recibir avisos» activado |
 | Agente (general) | Documentar la API, el esquema, la seguridad y la instalación en `doc/agente/` |
 
 ---

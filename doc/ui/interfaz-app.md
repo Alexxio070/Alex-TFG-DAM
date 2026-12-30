@@ -181,7 +181,7 @@ Lista de grupos (`SettingsGroup`, radio 20, cabecera 13 sp `muted`), cada fila c
 | Avisos | Recibir avisos | Interruptor, desactivado por defecto: mantiene la conexión con el PC en segundo plano ([`segundo-plano.md`](segundo-plano.md)). Al activarlo pide los permisos; sin el de notificaciones no se activa y lo explica |
 | Avisos | Falta un permiso (solo si falta) | Botón «Permitir» |
 | Avisos | Si dejan de llegar (con los avisos activados) | Botón «Ver ayuda»: pasos según la marca del móvil |
-| Macros | Notificar al terminar | Interruptor, desactivado por defecto. Se guarda, pero la app aún no lo envía al ejecutar (fase 6) |
+| Macros | Notificar al terminar | Interruptor, desactivado por defecto: el PC guarda un aviso al acabar cada macro lanzada desde la app. Para que llegue como notificación hace falta «Recibir avisos» |
 | Apariencia | Tema | Segmentado Claro / Oscuro |
 | Apariencia | Color de acento | Botón que abre una hoja inferior con los 6 colores |
 | Dispositivo | Modo de conexión | Segmentado Local / iroh (`ConnectionFields`) |
