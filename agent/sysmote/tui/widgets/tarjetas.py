@@ -61,7 +61,7 @@ def agente(
 def _color_servidores(estados: list[str]) -> str:
     if any(estado.startswith("error") for estado in estados):
         return MAL
-    return BIEN if all(estado == "activo" for estado in estados) else AVISO
+    return BIEN if all(estado in ("activo", "en marcha") for estado in estados) else AVISO
 
 
 def _servicio(servicio: dict | None) -> list:

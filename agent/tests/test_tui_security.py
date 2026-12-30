@@ -9,7 +9,7 @@ from sysmote.services import auth_service, pairing_service, tls_service
 from sysmote.tui import app as tui_app
 from sysmote.tui.app import SysmoteApp
 from sysmote.tui.screens import main_screen, pairing_screen
-from sysmote.tui.widgets.formato import BIEN, MAL
+from sysmote.tui.widgets.formato import AVISO, BIEN, MAL
 
 SIZE = (120, 40)
 
@@ -310,10 +310,11 @@ class _ServidoresFalsos:
         return self._estado
 
 
-async def test_el_panel_muestra_que_servidor_falla(connection):
-    servidores = _ServidoresFalsos(
-        {"https": "activo", "interno": "activo", "iroh": "error: sin red"}
-    )
+@pytest.mark.parametrize(
+    ("iroh", "color"), [("error: sin red", MAL), ("arrancando", AVISO), ("en marcha", BIEN)]
+)
+async def test_el_panel_muestra_el_estado_de_cada_servidor(connection, iroh, color):
+    servidores = _ServidoresFalsos({"https": "activo", "interno": "activo", "iroh": iroh})
     app = SysmoteApp(connection=connection, servidores=servidores)
     async with app.run_test(size=SIZE) as pilot:
         await pilot.press("escape")
@@ -322,7 +323,7 @@ async def test_el_panel_muestra_que_servidor_falla(connection):
         linea = contenido.plain.splitlines()[1]
         assert linea == "Agente   ● LAN ● iroh"
         colores = [str(s.style) for s in contenido.spans if contenido.plain[s.start] == "●"]
-        assert colores[:2] == [BIEN, MAL]
+        assert colores[:2] == [BIEN, color]
 
 
 async def test_un_servidor_con_error_se_avisa_con_una_notificacion(connection, monkeypatch):
