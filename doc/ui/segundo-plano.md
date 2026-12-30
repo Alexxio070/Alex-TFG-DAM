@@ -84,4 +84,11 @@ Además, por iroh:
 | Ahorro de batería activado y pantalla apagada | Llega |
 | Apagar «Recibir avisos» | Se cancelan el servicio y la revisión |
 
-El emulador no reproduce los límites de los fabricantes. El botón de inicio automático de Xiaomi solo está probado con tests, no en un Xiaomi. **Falta probar en el Redmi 13C** (Android 15): una noche bloqueado con datos móviles, quitar la app de recientes y activar el ahorro de batería, con y sin los ajustes de Xiaomi.
+En un Xiaomi Redmi 13C (Android 15), por iroh con datos móviles, el 30/12/2026:
+
+| Prueba | Resultado |
+|---|---|
+| Macro de un minuto con el móvil bloqueado | Llega en unos 2 s |
+| Regla de RAM con el móvil bloqueado | Llega en unos 2 s |
+
+El móvil estaba cargando y llevaba bloqueado alrededor de un minuto, así que no dice si Xiaomi corta la app con el tiempo. El emulador no reproduce esos límites, y el botón de inicio automático de Xiaomi solo está probado con tests. **Falta probar en el Redmi 13C:** una hora o más bloqueado sin cargar, una noche bloqueado con datos móviles, quitar la app de recientes y activar el ahorro de batería, con y sin los ajustes de Xiaomi.
