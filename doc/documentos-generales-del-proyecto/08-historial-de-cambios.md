@@ -107,6 +107,7 @@ Este documento recoge, por orden cronológico, las cosas que **originalmente era
 | 30/12/2026 | Agente | Envío de avisos al móvil y aviso al terminar una acción | Aplicado |
 | 30/12/2026 | App | Recepción de avisos en segundo plano | Aplicado |
 | 30/12/2026 | App | Recuperar los avisos cuando el móvil cierra la app | Aplicado |
+| 30/12/2026 | App | Sección «Avisos» con el historial | Aplicado |
 
 ---
 
@@ -1010,3 +1011,12 @@ Correcciones aplicadas tras revisar todos los documentos frente al código:
 - **Límite conocido:** si el móvil fuerza la detención, tampoco funciona la revisión.
 - **Afecta a:** `doc/ui/` y esta entrada. Código: `App-movil/`.
 - **Estado:** aplicado. Comprobado con las pruebas automáticas y en el emulador. Falta probarlo en un móvil Xiaomi.
+
+### 30/12/2026 — Sección «Avisos» con el historial
+
+- **Qué era:** los avisos solo se veían como notificaciones de Android; el historial del agente no se podía consultar desde la app.
+- **Qué es ahora:** el menú lateral tiene «Avisos», con búsqueda, filtros por origen y sin leer, marcar como leído o sin leer, borrar uno y vaciar todos.
+- **Decisiones:** abrir un aviso lo marca como leído; vaciar borra también los que ocultan los filtros, porque el agente no borra por filtro, y la confirmación lo dice.
+- **Límite conocido:** con «Recibir avisos» apagado la lista no se actualiza sola; hay que deslizar hacia abajo o volver a entrar. No se filtra por fecha, aunque el agente lo admite.
+- **Afecta a:** `09`, `doc/ui/`, `doc/agente/notificaciones.md` y esta entrada. Código: `App-movil/`.
+- **Estado:** aplicado. Comprobado con las pruebas automáticas y en el emulador.
