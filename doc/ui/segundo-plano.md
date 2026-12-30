@@ -50,12 +50,16 @@ Se activa en Ajustes con «Recibir avisos», apagado por defecto. Al activarlo, 
 
 El servicio está en Kotlin porque `flutter_local_notifications` 23.2.0 exige una versión de Android y de Gradle más nuevas que las del proyecto, y porque compartir el motor evita abrir una segunda conexión.
 
-### Pendiente
+### Si cierran la app
 
-- Una revisión cada 15 minutos que arranque el servicio si se ha caído.
-- Avisar, al abrir la app, de que se cortó y desde cuándo.
-- Comprobar al abrirla que los permisos siguen concedidos.
-- Una ayuda con los pasos de cada marca.
+- **Revisión cada 15 minutos** (`NoticeCheckJob.kt`): si el servicio no está en marcha, lo arranca. Es el mínimo que admite Android para una tarea periódica, y puede retrasarla. Necesita que la batería esté sin restricciones.
+- **Aviso de corte** (`NoticeCuts.kt`): al abrir la app se cuenta desde cuándo y hasta cuándo no se recibieron avisos, si pasó más de un minuto. El inicio sale del registro de cierres de Android (`ApplicationExitInfo`), así que con Android 10 o anterior no hay aviso.
+- **Permisos:** se comprueban cada vez que se abre la app, porque algunos móviles los retiran. Si falta uno, se avisa y se puede conceder ahí mismo o desde Ajustes.
+- **Ayuda por marca** (`brand_help.dart`): los pasos del apartado 2 para el fabricante del móvil, con un botón a los ajustes de la app. En Xiaomi hay otro que intenta abrir el inicio automático; esa pantalla no está documentada y cambia entre versiones, así que si no existe se abren los ajustes de la app.
+
+**Para dejar de recibir avisos hay que apagar «Recibir avisos».** Con el botón «Detener» de Android la revisión vuelve a arrancar el servicio, porque no se puede distinguir de un cierre del fabricante.
+
+**Sin solución:** si el móvil fuerza la detención de la app, también se cancela la revisión. Los avisos se quedan en el PC hasta que se abra.
 
 ## 4. Pruebas
 
@@ -70,4 +74,14 @@ En el emulador (Android 15) con un agente aislado, el 30/12/2026:
 | Modo avión con el móvil en reposo | No probado | Detecta el corte en unos 34 s y entrega el pendiente unos 15 s después de volver la red |
 | Desemparejar desde el PC | No probado | Avisa en unos 30 s y para el servicio |
 
-El emulador no reproduce los límites de los fabricantes. **Falta probar en el Redmi 13C** (Android 15): una noche bloqueado con datos móviles, quitar la app de recientes y activar el ahorro de batería, con y sin los ajustes de Xiaomi.
+Además, por iroh:
+
+| Prueba | Resultado |
+|---|---|
+| Parar la app con el botón «Detener» y ejecutar la revisión (forzada, sin esperar los 15 minutos) | El servicio vuelve y el aviso pendiente llega en unos 4 s |
+| Abrir la app después | Cuenta el corte, con su inicio y su fin |
+| Batería con restricciones | Lo avisa al abrir y permite quitarlas |
+| Ahorro de batería activado y pantalla apagada | Llega |
+| Apagar «Recibir avisos» | Se cancelan el servicio y la revisión |
+
+El emulador no reproduce los límites de los fabricantes. El botón de inicio automático de Xiaomi solo está probado con tests, no en un Xiaomi. **Falta probar en el Redmi 13C** (Android 15): una noche bloqueado con datos móviles, quitar la app de recientes y activar el ahorro de batería, con y sin los ajustes de Xiaomi.

@@ -106,6 +106,7 @@ Este documento recoge, por orden cronológico, las cosas que **originalmente era
 | 29/12/2026 | Agente | Reglas de alerta | Aplicado |
 | 30/12/2026 | Agente | Envío de avisos al móvil y aviso al terminar una acción | Aplicado |
 | 30/12/2026 | App | Recepción de avisos en segundo plano | Aplicado |
+| 30/12/2026 | App | Recuperar los avisos cuando el móvil cierra la app | Aplicado |
 
 ---
 
@@ -1000,3 +1001,12 @@ Correcciones aplicadas tras revisar todos los documentos frente al código:
 - **Límite conocido:** algunos fabricantes, como Xiaomi, pueden cerrar la app igualmente. Está documentado en `doc/ui/segundo-plano.md`; la revisión periódica y la ayuda por marca quedan para la siguiente parte.
 - **Afecta a:** `01` §3 y §4, `02` §1 y §4.1, `04`, `05`, `07` §3.4 y §3.8, `09`, `doc/ui/` (con `segundo-plano.md`, nuevo), `doc/agente/notificaciones.md` y esta entrada. Código: `App-movil/`.
 - **Estado:** aplicado. Comprobado con las pruebas automáticas y en el emulador, por red local y por iroh. Falta probarlo en un móvil Xiaomi.
+
+### 30/12/2026 — Recuperar los avisos cuando el móvil cierra la app
+
+- **Qué era:** si el fabricante cerraba la app, no volvía a recibir avisos hasta abrirla, y nada lo contaba.
+- **Qué es ahora:** una revisión cada 15 minutos vuelve a arrancar el servicio. Al abrir la app se cuenta si hubo un corte y si falta un permiso, y hay una ayuda con los pasos de cada marca.
+- **Decisiones:** `JobScheduler` de Android, sin paquetes nuevos; la revisión también arranca el servicio tras el botón «Detener» de Android, porque no se distingue de un cierre del fabricante; los pasos de cada marca salen de la comunidad.
+- **Límite conocido:** si el móvil fuerza la detención, tampoco funciona la revisión.
+- **Afecta a:** `doc/ui/` y esta entrada. Código: `App-movil/`.
+- **Estado:** aplicado. Comprobado con las pruebas automáticas y en el emulador. Falta probarlo en un móvil Xiaomi.
