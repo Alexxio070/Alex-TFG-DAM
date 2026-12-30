@@ -293,7 +293,7 @@ La comprobación empieza por el token guardado: si el agente lo acepta, la app e
 
 Ninguna pantalla usa ya datos simulados. Las implementaciones `Fake...` viven en `test/fakes/` y solo las usan los tests.
 
-- `NotesRepository`: `AgentNotesRepository`, sobre el mismo `AgentApi`. Probado en el emulador contra un agente aislado, por HTTPS y por iroh (30/12/2026). Falta probarlo en un móvil.
+- `NotesRepository`: `AgentNotesRepository`, sobre el mismo `AgentApi`. Probado en el emulador contra un agente aislado, por HTTPS y por iroh, y en un Xiaomi Redmi 13C, por iroh y en modo Local por USB (30/12/2026).
 - `RuleRepository`: `AgentRuleRepository`, sobre el mismo `AgentApi`. Probado contra el agente real en el emulador y en un Xiaomi Redmi 13C, por iroh con datos móviles (30/12/2026).
 - `NoticeRepository`: `AgentNoticeRepository`, sobre el mismo `AgentApi`. Probado contra el agente real en el emulador y en un Xiaomi Redmi 13C, por iroh con datos móviles (30/12/2026).
 - `MacroRepository`: `AgentMacroRepository`, sobre el mismo `AgentApi` que la terminal. Probado contra el agente real en un Xiaomi Redmi 13C, por red local y por iroh con datos móviles (24/12/2026).

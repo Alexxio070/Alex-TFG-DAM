@@ -41,12 +41,13 @@ Las fases van numeradas en el orden en que se hacen.
 
 ## Estado actual (30/12/2026)
 
-- **Cerradas:** fases 0 a 6; la 4, la 5 y la 6, con pruebas pendientes (ver sus apartados). Beta v0.1 publicada el 16/11/2026; agente publicado en PyPI como `sysmote` 0.1.0 (19/11/2026).
+- **Cerradas:** fases 0 a 7; de la 4 a la 7, con pruebas pendientes (ver sus apartados). Beta v0.1 publicada el 16/11/2026; agente publicado en PyPI como `sysmote` 0.1.0 (19/11/2026).
 - **Interfaz:** pantalla de bienvenida del primer inicio y avisos de sesión caducada y no válida, implementados (27/11/2026).
 - **Agente:** caducidad de la sesión a 7 días y error `sesion_caducada`, fusionados (PR 25).
 - **Fase 5:** la terminal remota y las acciones rápidas funcionan en un móvil físico, por red local y por iroh con datos móviles.
 - **Fase 6:** los avisos del PC llegan a un móvil físico bloqueado, por iroh con datos móviles.
-- **En curso:** la fase 7; hechas las notas en el agente, en la TUI y en la app, y el escáner de QR.
+- **Fase 7:** en un móvil físico, el QR crea la cuenta y las notas van en los dos sentidos.
+- **Siguiente:** la fase 8 (Procesos).
 - **Sin probar de punta a punta:** el aviso de `sesion_caducada` con el agente real; el cliente HTTPS tras dejar la app parada más de 5 s; qué camino usa iroh (directo o relé) y el cambio de Wi-Fi a datos con la app abierta.
 
 ---
@@ -250,7 +251,20 @@ Detalle técnico: `01` §3 (Módulo G) y `02` §4.1 (servicio en primer plano) y
 
 Detalle técnico: `01` §3 (Módulo F) y §5.1 (registro por QR).
 
-**Estado (30/12/2026):** en curso. Hechas las notas en el agente (tabla y rutas), en la TUI y en la app, el escáner de QR, mDNS y «Compartir con…»; falta probarlos en el móvil.
+**Estado (30/12/2026): fase cerrada, con pruebas pendientes.** Están hechos todos los objetivos: las notas en el agente, en la TUI y en la app, el escáner de QR, mDNS y «Compartir con…».
+
+- **Probado en un móvil físico** (Xiaomi Redmi 13C), con una copia de la app y un agente aislado:
+
+  | Prueba | Conexión |
+  |---|---|
+  | Escanear el QR con la cámara, crear la cuenta y guardar una nota que llega al PC | iroh, sin acceso por red local |
+  | Notas en los dos sentidos | iroh con datos móviles, y modo Local por USB |
+  | Una huella falsa se rechaza | Modo Local por USB |
+  | «Buscar en la red» encuentra el PC y no rellena la huella | Wi-Fi |
+  | «Compartir con…» con la app abierta, cerrada, sin sesión y con el PC sin responder | iroh con datos móviles |
+
+- **Cómo se probó:** las notas del PC se crearon con el mismo servicio que usa la TUI, no desde su ventana. El QR se probó antes de acortar los formularios de la cuenta.
+- **Pendiente:** las dos pruebas de «Pendientes de cada fase».
 
 **Terminada cuando:** una instalación nueva se empareja y crea la cuenta escaneando un QR, y una nota guardada desde el móvil aparece en el PC al consultarla (y al revés).
 
@@ -341,6 +355,8 @@ Lo que no entra estrictamente en ninguna fase (pulidos, auditorías, pruebas pen
 | Fase 6 (Notificaciones) | Comprobar en el Xiaomi que llega un aviso tras una hora o más bloqueado y sin cargar |
 | Fase 6 (Notificaciones) | Probar en el Xiaomi que la revisión de cada 15 minutos recupera el servicio, y los pasos de la ayuda por marca |
 | Fase 6 (Notificaciones) | Medir el consumo de batería con «Recibir avisos» activado |
+| Fase 7 (Emparejamiento y notas) | Probar en el Xiaomi las notas en modo Local por Wi-Fi, en los dos sentidos |
+| Fase 7 (Emparejamiento y notas) | Cambiar la IP del PC con la app abierta en modo Local: debe reconectar sola en menos de un minuto |
 | Agente (general) | Documentar la API, el esquema, la seguridad y la instalación en `doc/agente/` |
 
 ---
