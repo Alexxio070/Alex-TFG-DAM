@@ -9,6 +9,7 @@ import '../../../core/widgets/app_text_field.dart';
 import '../../../core/widgets/field_label.dart';
 import '../../../core/widgets/modal_card.dart';
 import '../../../data/models/home_item.dart';
+import '../../../data/repositories/auth_repository.dart';
 import '../home_viewmodel.dart';
 
 /// Edita el nombre y el color de [folder].
@@ -55,7 +56,7 @@ class _FolderEditCardState extends State<_FolderEditCard> {
       if (!mounted) return;
       setState(() {
         _saving = false;
-        _error = macroErrorText(error);
+        _error = agentErrorText(error);
       });
     }
   }

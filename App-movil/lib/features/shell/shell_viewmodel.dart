@@ -10,6 +10,7 @@ enum Section {
   metrics('Métricas'),
   terminal('Terminal'),
   notes('Notas'),
+  notices('Avisos'),
   settings('Ajustes');
 
   const Section(this.label);

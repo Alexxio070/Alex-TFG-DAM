@@ -17,10 +17,10 @@
   - Se abre con el botón de menú, **o arrastrando desde una franja de 24 dp en el borde izquierdo**, y se cierra arrastrando hacia la izquierda (sobre el drawer o el scrim) o tocando el scrim. El panel sigue al dedo; al soltar, se completa la apertura o el cierre según la posición (>50 %) o la velocidad (>365 dp/s, con `AnimationController.fling`).
   - Animación de 280 ms, curva `Cubic(0.2, 0.8, 0.2, 1)`; el scrim (negro al 45 %) se desvanece en los primeros 240 ms.
   - Cabecera (64 dp + margen superior): botón X + nombre de la sección activa.
-  - Opciones: Inicio, Métricas, Terminal, Notas (48 dp de alto, radio 12; la activa va en color de acento con texto blanco).
+  - Opciones: Inicio, Métricas, Terminal, Notas, Avisos (48 dp de alto, radio 12; la activa va en color de acento con texto blanco).
   - Pie: botón de engranaje (abre Ajustes) a la izquierda, estado de conexión a la derecha (punto verde + «Conectado» o punto gris + «Desconectado»). Se actualiza con la comprobación de la sesión, cada 10 segundos y al volver a la app.
   - Elegir una sección cierra el drawer.
-- Navegación por un `switch` sobre `ShellViewModel.active` (`Section`: `home`, `metrics`, `terminal`, `notes`, `settings`), sin rutas con nombre.
+- Navegación por un `switch` sobre `ShellViewModel.active` (`Section`: `home`, `metrics`, `terminal`, `notes`, `notices`, `settings`), sin rutas con nombre.
 
 ## 2. Tema y colores
 
@@ -148,6 +148,16 @@ Implementación ya verificada contra el código y corregida el 15/10/2026; el de
 - Pie de cada tarjeta: origen + fecha relativa, y dos iconos (copiar, siempre con el aviso «Copiado»; editar).
 - Formulario de un único campo (`surface`, 16 sp, mínimo 6 líneas), sin selector de tipo; «Eliminar» solo al editar, con confirmación.
 
+## 6 bis. Avisos
+
+Historial de los avisos que guarda el agente ([`../agente/notificaciones.md`](../agente/notificaciones.md)). Se pide al entrar en la sección, al deslizar hacia abajo y, con «Recibir avisos» activado, cada vez que llega uno.
+
+- **Buscador** (espera 300 ms, busca en el título y en el mensaje) y **filtros** que se combinan: el origen (Todos, PC, Reglas o Macros) y «Sin leer», que se activa y se desactiva al tocarlo. En una pantalla estrecha la fila de filtros se desplaza.
+- **Tarjeta:** título, dos líneas del mensaje, origen y fecha relativa. Los que están sin leer llevan el título en negrita y un punto de color de acento.
+- **Al tocar un aviso** se marca como leído y se abre una hoja inferior con el mensaje completo, seleccionable, la fecha exacta y los botones «Borrar» y «Dejar sin leer».
+- **Papelera**, junto al buscador: borra todos los avisos del PC, también los que ocultan los filtros. Pide confirmación.
+- Si falla, el motivo y «Reintentar». El agente devuelve como mucho los 200 últimos.
+
 ## 7. Ajustes
 
 Lista de grupos (`SettingsGroup`, radio 20, cabecera 13 sp `muted`), cada fila con mínimo 60 dp de alto:
@@ -245,6 +255,7 @@ La comprobación empieza por el token guardado: si el agente lo acepta, la app e
 Se registra en `main.dart`; para conectar el agente real basta con escribir la implementación nueva y cambiarla ahí. `FakeMetricsRepository` (CPU/RAM aleatorias, temperatura derivada de la CPU, 3 particiones de ejemplo) ya no está en `lib/`: vive en `test/fakes/` y solo lo usan los tests.
 
 **Repositorios ya no simulados:**
+- `NoticeRepository`: `AgentNoticeRepository`, sobre el mismo `AgentApi`. Probado contra el agente real en el emulador (30/12/2026).
 - `MacroRepository`: `AgentMacroRepository`, sobre el mismo `AgentApi` que la terminal. Probado contra el agente real en un Xiaomi Redmi 13C, por red local y por iroh con datos móviles (24/12/2026).
 - `TerminalRepository`: `AgentTerminalRepository`, sobre un `AgentApi` (`HttpAgentApi` o `IrohAgentApi`, según el modo de Ajustes). Los dos usan el cliente HTTP y el WebSocket de Dart; por iroh, sobre un *stream* de la conexión compartida. Probado el 23/12/2026 contra el agente real en un Xiaomi Redmi 13C, por red local y por iroh con datos móviles: `vim`, un comando largo que sigue tras cerrar la app, el corte de red y la ventana en el PC.
 - `AuthRepository`: `HttpAuthRepository` (HTTPS con la huella del certificado fijada: el cliente no trae ninguna CA y solo acepta el certificado cuyo SHA-256 coincide con la huella guardada) e `IrohAuthRepository` (HTTP crudo por el túnel, sin TLS propio, con el identificador iroh como garantía), elegidos por `ConnectionModeAuthRepository` según el modo de Ajustes; Autenticación, Métricas, Terminal y Macros comparten una única conexión iroh. Probados contra un cliente HTTP simulado y una conexión iroh falsa, y por HTTPS contra el agente real de `feature/agent` (registro, login con sesión activa y su aprobación, `401`, desemparejar y bloqueo por intentos), y en el móvil por red local y por iroh con datos móviles (19/11/2026). `FakeAuthRepository` queda para los tests.

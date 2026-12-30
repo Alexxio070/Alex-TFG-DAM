@@ -7,7 +7,6 @@ import 'package:flutter/material.dart';
 import '../../core/theme/app_tokens.dart';
 import '../../data/models/home_item.dart';
 import '../../data/models/macro_run.dart';
-import '../../data/repositories/agent_exceptions.dart';
 import '../../data/repositories/auth_repository.dart';
 import '../../data/repositories/macro_repository.dart';
 import '../auth/auth_viewmodel.dart';
@@ -23,12 +22,6 @@ typedef RunToastData = ({String title, String command});
 
 /// Una macro lanzada y cómo está tras la primera espera ([run], o `null` si no se ha podido saber).
 typedef MacroExecution = ({StartedRun started, MacroRun? run});
-
-/// Mensaje para mostrar un error al hablar con el agente.
-String macroErrorText(Object error) =>
-    error is AgentUnavailableException || error is AgentErrorException
-    ? '$error'
-    : 'No se pudo completar la acción';
 
 /// Carga, ordena, agrupa y borra macros y carpetas, y las ejecuta. Los gestos se ven al momento; si
 /// el agente rechaza uno, avisa y vuelve a cargar lo que hay guardado.
@@ -77,7 +70,7 @@ class HomeViewModel extends ChangeNotifier {
     } catch (error) {
       if (_auth.handleSessionError(error)) return;
       if (_loaded) return _showError(error);
-      _loadError = macroErrorText(error);
+      _loadError = agentErrorText(error);
     }
     notifyListeners();
   }
@@ -265,7 +258,7 @@ class HomeViewModel extends ChangeNotifier {
       if (item is Folder && item.id == id) ...item.children else item,
   ], () => _repository.deleteFolder(id, keepMacros: true));
 
-  void _showError(Object error) => _showToast((title: macroErrorText(error), command: ''));
+  void _showError(Object error) => _showToast((title: agentErrorText(error), command: ''));
 
   void _showToast(RunToastData data) {
     _toastTimer?.cancel();

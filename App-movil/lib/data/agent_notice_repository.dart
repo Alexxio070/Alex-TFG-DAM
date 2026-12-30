@@ -1,4 +1,4 @@
-// Avisos del agente por su WebSocket de eventos, según doc/agente/notificaciones.md.
+// Avisos del agente: el WebSocket de eventos y el historial, según doc/agente/notificaciones.md.
 
 import 'dart:convert';
 import 'dart:io';
@@ -11,7 +11,13 @@ import 'repositories/notice_repository.dart';
 // Más espaciado que en la terminal, para gastar menos batería.
 const _pingInterval = Duration(seconds: 30);
 
-/// Escucha `/ws/events` por la conexión elegida en Ajustes en el momento de conectar.
+const _origins = {
+  'manual': NoticeOrigin.manual,
+  'regla': NoticeOrigin.rule,
+  'accion': NoticeOrigin.macro,
+};
+
+/// Escucha `/ws/events` y usa las rutas de `/notificaciones` por la conexión elegida en Ajustes.
 class AgentNoticeRepository implements NoticeRepository {
   AgentNoticeRepository(this._api);
 
@@ -49,17 +55,48 @@ class AgentNoticeRepository implements NoticeRepository {
   NoticeBatch _parse(String message) {
     final json = jsonDecode(message);
     return parseReply(
-      () => NoticeBatch(
-        lastId: (json as Map)['ultimo'] as int,
-        notices: [
-          for (final notice in json['notificaciones'] as List)
-            Notice(
-              id: notice['id'] as int,
-              title: notice['titulo'] as String,
-              message: notice['mensaje'] as String,
-            ),
-        ],
-      ),
+      () => NoticeBatch(lastId: (json as Map)['ultimo'] as int, notices: _notices(json)),
     );
   }
+
+  @override
+  Future<List<Notice>> list({
+    NoticeOrigin? origin,
+    bool unreadOnly = false,
+    String query = '',
+  }) async {
+    final body = await _api().request(
+      'GET',
+      '/notificaciones',
+      query: {
+        if (origin != null)
+          'origen': _origins.entries.firstWhere((entry) => entry.value == origin).key,
+        if (unreadOnly) 'leida': 'false',
+        if (query.isNotEmpty) 'q': query,
+      },
+    );
+    return parseReply(() => _notices(body as Map));
+  }
+
+  @override
+  Future<void> setRead(int id, {required bool read}) =>
+      _api().request('PATCH', '/notificaciones/$id', body: {'leida': read});
+
+  @override
+  Future<void> delete(int id) => _api().request('DELETE', '/notificaciones/$id');
+
+  @override
+  Future<void> clear() => _api().request('DELETE', '/notificaciones');
 }
+
+List<Notice> _notices(Map<Object?, Object?> json) => [
+  for (final notice in json['notificaciones'] as List)
+    Notice(
+      id: notice['id'] as int,
+      origin: _origins[notice['origen']]!,
+      title: notice['titulo'] as String,
+      message: notice['mensaje'] as String,
+      date: DateTime.parse(notice['fecha'] as String).toLocal(),
+      read: notice['leida'] as bool,
+    ),
+];

@@ -21,6 +21,7 @@ Abreviaturas: `01` [memoria técnica](01-memoria-tecnica.md), `02` [necesidades 
 | **Espacio compartido** (notas de texto y enlaces) | En el proyecto | `01` §3 Módulo F, §6.2 · `03` §2 · `04` fase 8 · `07` §3.5 · [interfaz-app](../ui/interfaz-app.md) §6 · [ui-v2 (histórico)](../ui/historico/ui-v2/design.md) · [tui](../agente/tui.md) «Notas» · `06` §2 |
 | ↳ Imágenes en las notas | Idea futura (aún pensándolo) | `06` §2 · `07` §3.8 |
 | **Notificaciones y reglas de alerta** | En el proyecto | `01` §3 Módulo G · `02` §4.1 · `03` §2 · `04` fase 6 · `07` §3.4 · [ESTRUCTURA agente](../agente/estructura.md) · `06` §7 (alertas más completas) |
+| ↳ Historial de avisos en la app | En el proyecto | `01` §3 Módulo G · [interfaz-app](../ui/interfaz-app.md) §6 bis · [notificaciones del agente](../agente/notificaciones.md) |
 | ↳ `sysmote notify` | En el proyecto | `01` §3 Módulo G, §8.1 · `02` §2.6 · [notificaciones del agente](../agente/notificaciones.md) |
 | ↳ Servicio en primer plano de Android | En el proyecto | `01` §3 Módulo G · `02` §4.1 · `04` fase 6 · `07` §3.4 · [segundo plano](../ui/segundo-plano.md) |
 | **Descubrimiento en red local** (mDNS) | En el proyecto | `01` §3 Módulo H, §10 · `02` §3.2 · `04` fase 8 y recortes |
