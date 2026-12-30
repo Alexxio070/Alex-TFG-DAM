@@ -56,7 +56,7 @@ siempre en la opción que no cambia nada.
   lado, los mismos datos en texto para escribirlos a mano: dirección, huella del certificado,
   identificador iroh, código de registro y el URI del contrato
   (`sysmote://emparejar?v=1&dir=…&huella=…&iroh=…[&codigo=…]`).
-- **Sin cuenta**, al abrirla genera el certificado TLS si falta y abre el registro: un código de un
+- **Sin cuenta**, al abrirla abre el registro (el certificado TLS ya se ha creado al arrancar el agente): un código de un
   solo uso (16 caracteres en base32, caduca a los 10 minutos), del que solo se guarda el hash. **La
   cuenta no se crea en la TUI:** la crea la app con `POST /registro` y ese código. Al caducar no se
   renueva solo: `n` genera otro.

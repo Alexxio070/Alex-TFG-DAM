@@ -48,7 +48,7 @@ Un modo adicional de la app, pensado para cuando estás en la misma habitación 
 ### Imágenes en el espacio compartido 🟡
 - Subir imágenes desde el móvil y verlas en el PC (y al revés), con un tamaño máximo.
 - **Retos:** almacenamiento en el agente, previsualización y límites de tamaño.
-- Si se decide incluirlas en el TFG, irían en la fase 7 junto al resto del espacio compartido.
+- Descartadas para el TFG el 30/12/2026 (`07` §3.5).
 
 ### Otras ampliaciones del espacio compartido 🟢🟡
 - Fijar notas y caducidad automática. *(Copiar una nota al portapapeles de un toque ya está en el TFG.)*

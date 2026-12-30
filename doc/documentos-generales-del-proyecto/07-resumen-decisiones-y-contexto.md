@@ -195,11 +195,11 @@ El desarrollo diario **no depende de ninguna red externa**, porque la red del ce
 
 | Método | Cómo funciona | Cuándo usarlo |
 |---|---|---|
-| **Emulador de Android** | Emulador de Android Studio en el mismo portátil; `10.0.2.2` apunta al portátil | Desarrollo sin móvil físico. Requiere virtualización activada. No se usa para iroh: iroh se prueba en el móvil físico (no se ha comprobado si `iroh_flutter` funciona en el emulador x86_64) |
+| **Emulador de Android** | Emulador de Android Studio en el mismo portátil; `10.0.2.2` apunta al portátil | Desarrollo sin móvil físico. Requiere virtualización activada. iroh también funciona en él (30/12/2026), pero los datos móviles se prueban en el móvil físico |
 | **Móvil físico por red local** | El móvil y el portátil en la misma Wi-Fi, con la dirección, la huella y el código de registro de la TUI | Probar el flujo completo: emparejar, registrar, iniciar sesión |
 | **Punto de acceso del móvil** | El portátil se conecta al punto de acceso del móvil; ambos quedan en una red privada propia | Probar como LAN real (incluido mDNS). Puede requerir abrir el puerto en el cortafuegos del portátil |
 | **Repositorio simulado** | Versión falsa del repositorio de la app que devuelve datos inventados | Trabajar en pantallas sin el agente arrancado |
-| **iroh (desde la fase 2)** | Túnel P2P que empieza por un relé y luego intenta pasar a conexión directa (detalle y versiones: `02` §3.3) | Acceder al PC desde fuera de casa, siempre con un móvil físico. *Pendiente de revisión: confirmar con el centro que deja salir HTTPS con WebSocket y que no hay un proxy que inspeccione el tráfico (§3.8)* |
+| **iroh (desde la fase 2)** | Túnel P2P que empieza por un relé y luego intenta pasar a conexión directa (detalle y versiones: `02` §3.3) | Acceder al PC desde fuera de casa, con un móvil físico. *Pendiente de revisión: confirmar con el centro que deja salir HTTPS con WebSocket y que no hay un proxy que inspeccione el tráfico (§3.8)* |
 | **USB con `adb reverse`** | Obsoleto desde el 19/11/2026 como método de prueba; solo sigue sirviendo para instalar la app con `adb install` | — |
 
 **Cuenta de pruebas (27/11/2026).** El agente de desarrollo se trata como entorno de pruebas: su base de datos y su cuenta se pueden rehacer cuando haga falta para ensayar el flujo completo, dentro y fuera de casa.

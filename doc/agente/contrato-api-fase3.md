@@ -1,6 +1,6 @@
 # Contrato de la API: seguridad (fase 3)
 
-**Estado: implementado en el agente y en la app** (18/11/2026). La app, con sus clientes reales por HTTPS con huella fijada y por iroh, se ha probado contra el agente real por HTTPS y, desde el 19/11/2026, en un móvil físico, también por iroh. Define lo que el agente y la app se prometen entre sí en la fase 3; el diseño de fondo (flujo de registro, Argon2, amenazas) está en `01-memoria-tecnica.md` §5, y las tablas en §6.2. Los puntos marcados como **[Decisión]** son propuestas a confirmar y los marcados como **[Abierto]** se deciden más adelante; se recogen al final.
+**Estado: implementado en el agente y en la app** (18/11/2026). La app, con sus clientes reales por HTTPS con huella fijada y por iroh, se ha probado contra el agente real por HTTPS y, desde el 19/11/2026, en un móvil físico, también por iroh. Define lo que el agente y la app se prometen entre sí en la fase 3; el diseño de fondo (flujo de registro, Argon2, amenazas) está en `01-memoria-tecnica.md` §5, y las tablas en §6.2. Los puntos marcados como **[Decisión]** son elecciones de diseño ya implementadas y los marcados como **[Abierto]** se deciden más adelante; se recogen al final.
 
 ## Emparejamiento y login son cosas distintas
 
@@ -15,7 +15,7 @@
   - **Por iroh:** sin TLS propio. La conexión de iroh ya va cifrada de extremo a extremo (QUIC con TLS 1.3) y autentica al agente por su clave pública, el identificador iroh. El túnel reenvía al puerto HTTP interno **`8444`**, que escucha **solo en `127.0.0.1`**, nunca en `0.0.0.0`.
   - El login es obligatorio en los dos casos.
 - Puerto por defecto: `8443` (HTTPS, USB y red local). El puerto interno para iroh es el `8444` (HTTP, solo en `127.0.0.1`).
-- Fechas en ISO 8601 con zona horaria (`2026-12-20T18:30:00+01:00`).
+- Fechas en ISO 8601 con zona horaria, en UTC (`2026-12-20T17:30:00+00:00`). Solo la fecha de una terminal (`creada`) va en la hora local del PC.
 - Conexiones HTTPS: uvicorn cierra las conexiones paradas a los 5 s (`timeout_keep_alive=5`, su valor por defecto). El cliente de la app descarta las suyas a los 4 s (`App-movil/lib/data/http/pinned_http_client.dart`); si cambia el valor en el agente (`server.py`), hay que revisar el de la app.
 - La app ignora los campos de las respuestas que no conoce.
 
@@ -33,7 +33,7 @@ Públicas (sin token): `GET /estado`, `POST /registro`, `POST /login`, `GET /log
 
 - `api`: versión del contrato (entero). Ver §7.
 - `configurado`: ya existe una cuenta.
-- `registro_abierto`: el agente acepta `POST /registro`. Solo es `true` entre que se abre la ventana de emparejar en la TUI y se crea la primera cuenta.
+- `registro_abierto`: el agente acepta `POST /registro`. Es `true` desde que se abre la ventana de emparejar en la TUI, mientras el código de registro siga vigente (10 minutos) y no se haya creado la cuenta.
 - `sesion_activa`: hay ahora mismo una sesión abierta (no revocada ni caducada). La app lo usa para avisar **antes del login** de que habrá que confirmar en la TUI (ver «Un solo dispositivo»). Es solo un booleano: no revela qué dispositivo ni qué usuario.
 
 ### `POST /registro`
@@ -92,7 +92,7 @@ Respuesta `202` (las credenciales son correctas pero **ya hay una sesión activa
 
 Las credenciales se comprueban **antes** de crear la solicitud: una contraseña incorrecta sigue dando `401` y cuenta como fallo. Una solicitud pendiente no cuenta como fallo. Solo hay una solicitud pendiente a la vez: un nuevo login correcto sustituye a la anterior.
 
-Errores: `401 credenciales_invalidas`; `429 demasiados_intentos` con la cabecera `Retry-After` (segundos) y el cuerpo `{"error": "demasiados_intentos", "espera_s": 40}`.
+Errores: `401 credenciales_invalidas`; `429 demasiados_intentos` con la cabecera `Retry-After` (segundos) y el cuerpo `{"error": "demasiados_intentos", "mensaje": "Demasiados intentos fallidos", "espera_s": 40}`.
 
 ### `GET /login/solicitud/{id}`
 
@@ -115,7 +115,7 @@ Errores: `401 credenciales_invalidas`; `429 demasiados_intentos` con la cabecera
 
 ### `POST /desemparejar`
 
-**Para qué sirve:** que el usuario desempareje el móvil desde la app («Desemparejar» en Ajustes). El agente revoca la sesión y deja el equipo sin dispositivo emparejado (la TUI pasa a mostrar «Sin dispositivo emparejado»), y la app **olvida el equipo**: borra dirección, huella, identificador iroh y token, y vuelve a la pantalla inicial. Respuesta `204`. Es la forma fiable de desemparejar antes de desinstalar la app.
+**Para qué sirve:** que el usuario desempareje el móvil desde la app («Desemparejar» en Ajustes). El agente revoca la sesión y deja el equipo sin dispositivo emparejado (la TUI pasa a mostrar «Sin conectar»), y la app **olvida el equipo**: borra dirección, huella, identificador iroh y token, y vuelve a la pantalla inicial. Respuesta `204`. Es la forma fiable de desemparejar antes de desinstalar la app.
 
 Diferencia con `POST /logout`: el logout cierra la sesión pero **mantiene el emparejamiento** (la app sigue sabiendo dónde está el agente y vuelve al login).
 
@@ -128,8 +128,23 @@ Diferencia con `POST /logout`: el logout cierra la sesión pero **mantiene el em
 **Para qué sirve:** al abrir la app, comprobar que el token guardado sigue siendo válido sin tener que pedir la contraseña. Si responde `401`, la app vuelve al login. Con la app abierta se repite cada 10 segundos y al volver a primer plano, para enterarse de que la sesión se ha cerrado en el PC.
 
 ```json
-{ "usuario": "alex", "dispositivo": "Pixel 8", "creada": "2026-12-20T18:30:00+01:00" }
+{ "usuario": "alex", "dispositivo": "Pixel 8", "creada": "2026-12-20T17:30:00+00:00" }
 ```
+
+### `GET /metrics`
+
+**Para qué sirve:** la pantalla de Métricas la pide cada segundo. Los datos son del momento de la petición; el agente no los guarda.
+
+```json
+{
+  "cpu_percent": 12.5, "cpu_temp_c": 48.0, "ram_used_gb": 7.9, "ram_total_gb": 16.5,
+  "partitions": [ { "id": "/", "mount": "/", "device": "/dev/nvme0n1p2", "used_gb": 120.4, "total_gb": 500.1 } ]
+}
+```
+
+- `cpu_percent`: uso desde la lectura anterior, de 0 a 100. `cpu_temp_c`: `null` si no hay ningún sensor conocido.
+- Los tamaños van en GB decimales (1 GB = 1000³ bytes).
+- `partitions`: solo discos reales, uno por dispositivo. `id` es el punto de montaje, y es lo que guardan las reglas de alerta de disco.
 
 ### Lo que NO tiene ruta HTTP
 
@@ -140,7 +155,7 @@ Cambiar la contraseña y «Cerrar sesión» se hacen **solo desde la TUI del PC*
 - El cliente envía `Authorization: Bearer <token>` en cada petición protegida.
 - Token opaco de 32 bytes aleatorios en base64url (43 caracteres). No es un JWT.
 - El agente guarda solo su hash (SHA-256) en `sesion.hash_token`; el token en claro no se conserva.
-- Revocable: se invalida con `POST /logout`, cerrando todas las sesiones desde la TUI o cambiando la contraseña.
+- Revocable: se invalida con `POST /logout` o `POST /desemparejar`, cerrando la sesión o cambiando la contraseña desde la TUI, o al aprobar la entrada de otro móvil.
 - Caducidad: la sesión caduca **7 días después de iniciarla** (`sesion.caduca_en`), se use o no; el uso no la renueva. Pasado ese plazo el agente responde `401 sesion_caducada` y la app vuelve a la bienvenida. Un token desconocido o mal formado sigue dando `401 no_autenticado`.
 - Historial: las filas de `sesion` no se borran. Cada sesión conserva su `id`, el hash de su token, el dispositivo, `creado_en`, `caduca_en`, `ultimo_acceso` y, si se cerró antes de tiempo, `revocada` y `motivo_revocacion`. Esa tabla es el historial de inicios de sesión; no se guarda el token en claro.
 - Migración: al actualizar el agente, las sesiones que ya existían reciben `caduca_en = creado_en + 7 días`; las que lleven más de 7 días caducan en su siguiente uso y hay que iniciar sesión de nuevo.
@@ -163,7 +178,7 @@ Todo error lleva el mismo cuerpo:
 | 403 | `codigo_invalido`, `codigo_caducado`, `registro_cerrado` | Registro | Mensaje específico en el diálogo de registro |
 | 404 | `solicitud_desconocida` | El `id` de la solicitud de login no existe | Muestra el mensaje del agente |
 | 404, 405 | `no_encontrado`, `metodo_no_permitido` | Ruta o método que el agente no tiene | Muestra el mensaje del agente |
-| 422 | `peticion_invalida`, `contrasena_debil` | Cuerpo mal formado o contraseña floja | Muestra los motivos |
+| 422 | `peticion_invalida`, `contrasena_debil` | Cuerpo mal formado o contraseña floja | Muestra el mensaje; con `contrasena_debil`, los motivos |
 | 429 | `demasiados_intentos` | Límite de intentos del login | Muestra la cuenta atrás con `espera_s` |
 | 5xx | `error_interno` | Fallo del agente | Aviso genérico con reintento |
 
@@ -191,13 +206,12 @@ El agente reconvierte los `422` por defecto de FastAPI a este formato. Cualquier
   3. La TUI muestra el mensaje siguiente, como diálogo si está abierta o al abrirla si hay una solicitud pendiente:
 
      ```
-     Hay una sesión activa en Pixel 8.
-     ¿Quieres cerrarla e iniciar una nueva?
+     Redmi 13C quiere entrar.
 
-     [Sí, sobrescribir la sesión]   [No, mantener la sesión anterior]
+     ¿Cerrar la sesión de Pixel 8 y dejarlo pasar?
+
+     [Sí, dejar entrar]   [No, mantener Pixel 8]
      ```
-
-     La TUI muestra también el nombre del dispositivo que lo solicita, para que el usuario vea quién intenta entrar.
   4. **Sí:** la solicitud pasa a `aprobada`. Cuando la app nueva pregunta, el agente revoca la sesión anterior (su siguiente petición recibe `401`) y crea la nueva. Si la app nueva ya no pregunta, la sesión anterior sigue abierta. **No:** la solicitud pasa a `rechazada` y la sesión anterior sigue.
   5. Si nadie decide en **5 minutos**, la solicitud pasa a `caducada`.
 - **Móvil perdido:** «Cerrar sesión» en la TUI (§5.2 de `01`) elimina la sesión, y desde ese momento el login funciona sin confirmación.
@@ -257,15 +271,13 @@ El mismo contenido se introduce a mano: dirección, huella y, si procede, códig
 
 ## 7. Versiones y capacidades
 
-- `GET /estado` devuelve `api`. La app admite una versión (la `1`). Si el agente devuelve una mayor, muestra «Actualiza la app»; si es menor, «Actualiza el agente».
+- `GET /estado` devuelve `api`. Hoy solo existe la versión `1`. **La app lee el valor, pero todavía no avisa si no coincide.** Lo que sí hace es pedir «Actualiza el agente del PC para usar esta función» cuando al agente le falta una ruta.
 - Añadir campos o rutas no cambia `api`. Cambiarlos o quitarlos, sí. **[Decisión 6]**
-- `GET /capacidades` (protegida). **Para qué sirve:** que la app sepa qué funciones tiene realmente el agente. Lista los módulos implementados:
+- `GET /capacidades` (protegida). **Para qué sirve:** que un cliente sepa qué funciones tiene el agente. **La app no la usa**, y la lista no se ha ampliado desde la fase 5: faltan las acciones, los avisos, las reglas y las notas.
 
 ```json
 { "modulos": ["metricas", "terminal"] }
 ```
-
-La app usa la lista para elegir entre el repositorio real y el *placeholder* de cada función.
 
 ## 8. Fuera de esta fase
 
@@ -280,10 +292,10 @@ La app usa la lista para elegir entre el repositorio real y el *placeholder* de 
 | 2 | Cerrado | Caducidad de la sesión: 7 días desde el inicio de sesión, sin renovarse con el uso. Antes eran 30 días sin uso; cambio del 19/11/2026 (ver `08`). | Confirmado. |
 | 3 | Cerrado | `POST /registro` devuelve ya el token. | Confirmado. |
 | 4 | Cerrado | Límite de intentos: 5 fallos y bloqueo de 10 min (2 min en testeo), con reinicio manual desde la TUI. «Se resetea a los 2 min» se entiende como un bloqueo de 2 min tras el 5.º fallo. | Confirmado. |
-| 5 | Decisión | Formato del QR: URI `sysmote://emparejar?...`. | Propuesta. |
-| 6 | Decisión | Versionado: entero `api` en `/estado`, sin prefijo `/v1`. | Propuesta. |
+| 5 | Decisión | Formato del QR: URI `sysmote://emparejar?...`. | Implementada. |
+| 6 | Decisión | Versionado: entero `api` en `/estado`, sin prefijo `/v1`. | Implementada, sin el aviso en la app (§7). |
 | 7 | Cerrado | Una sesión activa solo se sobrescribe si el usuario lo confirma en la TUI del PC; la app avisa antes del login. | Confirmado. |
 | 11 | Cerrado | Desemparejamiento: TUI, botón en la app, caducidad de la sesión a los 7 días y última conexión en la TUI. Quitar el servicio no avisa a la app (23/12/2026). Sin desemparejamiento automático al desinstalar (limitación de Android). | Confirmado. |
-| 10 | Decisión | La solicitud de login pendiente caduca a los 5 minutos. | Propuesta. |
+| 10 | Decisión | La solicitud de login pendiente caduca a los 5 minutos. | Implementada. |
 | 8 | **Abierto** | Si los límites de intentos sobreviven a la defensa del TFG. | Se decide después. |
 | 9 | **Abierto** | Varios ordenadores desde una misma app. | Si sobra tiempo. |

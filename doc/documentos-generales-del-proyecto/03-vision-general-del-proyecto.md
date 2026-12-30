@@ -18,7 +18,7 @@ La app nunca accede al PC directamente: siempre pide las cosas al agente, y es e
 **Qué se puede hacer con ella:**
 - usar una terminal real del PC desde el móvil, como si se estuviera delante;
 - ver en vivo cómo va el PC (uso de CPU, temperatura, memoria, disco);
-- ver qué procesos corren en el PC y cuánto consumen, buscarlos, congelarlos o cerrarlos;
+- ver qué procesos corren en el PC y cuánto consumen, buscarlos, congelarlos o cerrarlos (llega en la fase 8);
 - guardar comandos frecuentes como botones de un toque (por ejemplo, «actualizar el sistema» o «hacer una copia de seguridad»);
 - dejar notas de texto o enlaces compartidos entre el móvil y el PC;
 - recibir en el móvil un aviso cuando pase algo en el PC (un proceso largo termina, la CPU se calienta demasiado…).
@@ -37,7 +37,7 @@ Antes de poder usar la app, hay que emparejar el móvil con el PC una vez. En el
 
 ### Iniciar sesión y seguridad
 
-Una vez emparejados, cada vez que se usa la app hay que iniciar sesión con el usuario y la contraseña creados al emparejar. El PC guarda la contraseña de forma que ni él mismo puede leerla directamente (solo puede comprobar si una contraseña es correcta, no recuperarla). Si alguien intenta adivinar la contraseña a base de probar, el sistema bloquea el acceso diez minutos cada cinco fallos seguidos. Y en cualquier momento se puede, desde el propio PC, cerrar la sesión y todas las terminales abiertas, por ejemplo si se pierde el teléfono.
+Una vez emparejados, se inicia sesión con el usuario y la contraseña creados al emparejar. La sesión dura siete días; después hay que volver a escribirlos. El PC guarda la contraseña de forma que ni él mismo puede leerla directamente (solo puede comprobar si una contraseña es correcta, no recuperarla). Si alguien intenta adivinar la contraseña a base de probar, el sistema bloquea el acceso diez minutos cada cinco fallos seguidos. Y en cualquier momento se puede, desde el propio PC, cerrar la sesión y todas las terminales abiertas, por ejemplo si se pierde el teléfono.
 
 ### Terminal remota
 
@@ -48,6 +48,8 @@ Es la función principal del proyecto: usar la shell real del PC (la misma termi
 La app muestra en tiempo real cómo está el PC: cuánto está trabajando el procesador, a qué temperatura está, cuánta memoria y espacio en disco queda libre. Los datos se actualizan cada segundo y se ven como gráficas, no solo como números, para poder ver de un vistazo si algo se está disparando.
 
 ### Procesos
+
+*Prevista para la fase 8: todavía no está en la app.*
 
 Una sección de la app muestra todos los procesos que corren en el PC y cuánto consumen (procesador y memoria). Se pueden buscar por nombre o por identificador (PID) y actuar sobre ellos: cerrarlos (primero de forma ordenada y, si no responden, a la fuerza) o congelarlos para que dejen de consumir sin cerrarlos, y reanudarlos después. Ambas acciones piden confirmación. Solo se puede actuar sobre los procesos del propio usuario, no sobre los del sistema.
 
@@ -87,15 +89,15 @@ Según los requisitos mínimos del proyecto final de DAM (apartados generales y 
 | Arquitectura con capas diferenciadas | MVVM en la app (vistas → ViewModels → repositorios → servicios de red); capas en el agente (rutas de la API → servicios → repositorios → modelos) |
 | Control de versiones con Git, ramas y commits | Git con rama `main` y una `feature/<nombre>` por tarea o fase, commits convencionales |
 | Manual de instalación y ejecución | README del repositorio |
-| Interfaz gráfica funcional y usable | Interfaz definitiva de la app, con sus seis pantallas |
-| Navegación fluida entre pantallas | Menú lateral (drawer) entre Inicio, Métricas, Procesos, Terminal y Notas, con Ajustes en el pie del menú |
-| Validaciones en formularios | Validaciones en el login, en el formulario de acciones rápidas y en los ajustes |
+| Interfaz gráfica funcional y usable | Interfaz definitiva de la app, con sus pantallas de Inicio, Métricas, Terminal, Notas, Avisos y Ajustes; Procesos llega en la fase 8 |
+| Navegación fluida entre pantallas | Menú lateral (drawer) entre Inicio, Métricas, Terminal, Notas y Avisos (y Procesos, en la fase 8), con Ajustes en el pie del menú |
+| Validaciones en formularios | Validaciones en el login, en los formularios de acciones rápidas, reglas de alerta y notas, y en los ajustes |
 | Gestión de usuarios y autenticación (registro/login) | Emparejamiento por QR, login con token de sesión, contraseña con Argon2 |
 | CRUD de al menos dos entidades relacionadas | Grupos y acciones rápidas (fase 5); reforzado con reglas de alerta/notificaciones y notas |
 | Lógica de negocio (búsquedas, cálculos, filtrado) | Reglas y validaciones de la cuadrícula (orden, nombres únicos, límites), estados e historial de las ejecuciones, reglas de alerta por umbral |
 | Gestión de errores y feedback al usuario | Avisos de conexión con reintento, confirmaciones antes de acciones destructivas, mensajes de error claros |
 | Base de datos con mínimo 3-4 tablas y relaciones | 11 tablas en `schema.sql` |
-| Acceso a datos mediante clases o funciones estructuradas | Patrón repository, una clase por tabla, sin ORM |
+| Acceso a datos mediante clases o funciones estructuradas | Patrón repository, un módulo de funciones por tabla, sin ORM |
 | Script de creación o exportación de la base de datos | `schema.sql`, más exportación de datos y estructura desde la TUI |
 | Documentación completa (introducción, planificación, tecnologías, BD, pruebas, manual, estado del arte) | `doc/documentos-generales-del-proyecto/` (01-09) |
 | Elemento diferenciador — uso de sensores del dispositivo | Cámara para escanear el QR de emparejamiento y registro |

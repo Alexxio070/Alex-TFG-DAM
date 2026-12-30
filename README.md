@@ -85,7 +85,7 @@ Diciembre de 2026. La app y el agente ya tienen login: se crea la cuenta con un 
 
 ## Roadmap
 
-- [x] Interfaz de la app completa, con datos de ejemplo
+- [x] Interfaz de la app
 - [x] Agente con métricas reales y TUI
 - [x] Acceso remoto por iroh
 - [x] Login, emparejamiento seguro y cifrado (TLS)
@@ -176,7 +176,7 @@ Las pruebas se ejecutan con `.venv/bin/pytest` (en `agent/`) y `flutter test` (e
                                                     métricas, terminal, notas...
 ```
 
-La app no sabe por qué vía llega la información: un mismo repositorio de datos elige entre conexión local (HTTP) y conexión por iroh según los Ajustes. En el PC, el agente expone una API local y un pequeño túnel iroh que reenvía las peticiones recibidas a esa API. iroh empieza usando un relé cifrado y, cuando puede, pasa a una conexión directa entre móvil y PC.
+La app no sabe por qué vía llega la información: un mismo repositorio de datos elige entre conexión local (HTTPS) y conexión por iroh según los Ajustes. En el PC, el agente expone una API local y un pequeño túnel iroh que reenvía las peticiones recibidas a esa API. iroh empieza usando un relé cifrado y, cuando puede, pasa a una conexión directa entre móvil y PC.
 
 ## Documentación
 

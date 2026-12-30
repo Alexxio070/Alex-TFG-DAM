@@ -34,7 +34,7 @@ python3 -m venv ~/.local/share/sysmote/venv
 |---|---|
 | `sysmote` | Abre la interfaz de terminal y, si no hay ya un agente en marcha, lo arranca hasta que sales |
 | `sysmote serve` | Ejecuta el agente sin interfaz; es lo que arranca el servicio |
-| `sysmote notify "mensaje"` | Guarda un aviso en el historial, desde cualquier script; la app aún no lo muestra |
+| `sysmote notify "mensaje"` | Envía un aviso al móvil desde cualquier script. Para que llegue como notificación, activa «Recibir avisos» en los Ajustes de la app |
 | `sysmote --help` | Muestra la ayuda |
 
 El agente abre HTTPS en el puerto 8443 (toda la red local), un HTTP interno solo en `127.0.0.1:8444` y el túnel iroh.
@@ -42,14 +42,14 @@ El agente abre HTTPS en el puerto 8443 (toda la red local), un HTTP interno solo
 ### Conectar la app
 
 1. Abre la TUI: si no hay ningún móvil conectado, la ventana **Emparejar el móvil** sale sola (también con la tecla `e`). Muestra un código de registro de un solo uso que caduca a los 10 minutos, junto a la dirección, la huella del certificado y el identificador de iroh.
-2. En la app, elige cómo conectar:
+2. En la app, pulsa **Escanear QR** y apunta a la pantalla del PC. Si prefieres escribir los datos, usa **Conectar con el agente**:
    - **Por red local:** modo **Local**, con la dirección que muestra la TUI (por ejemplo, `192.168.1.20:8443`) y la huella. El cortafuegos del PC debe permitir el puerto 8443.
    - **Desde cualquier red, por iroh:** modo **iroh**, con el identificador. Para probarlo, apaga el Wi-Fi del móvil y usa los datos.
-3. Regístrate en la app con el código, un usuario y una contraseña (mínimo 5 caracteres, un número y una mayúscula).
+3. Regístrate en la app con el código (si escaneaste el QR, no lo pide), un usuario y una contraseña (mínimo 5 caracteres, un número y una mayúscula).
 
 ### Dejarlo en marcha como servicio
 
-> La versión 0.1.0 de PyPI no incluye el servicio ni `sysmote serve`. Hasta la siguiente versión, instala el agente desde una copia del repositorio: `pipx install ./agent`.
+> La versión 0.1.0 de PyPI es anterior a la terminal, las acciones rápidas, los avisos, las notas y el servicio: no tiene `sysmote serve` ni `sysmote notify`. Hasta la siguiente versión, instala el agente desde una copia del repositorio: `pipx install ./agent`.
 
 En la TUI, la tecla `s` abre la ventana del servicio. **Instalar servicio** crea un servicio de systemd de tu usuario, sin root ni sudo: arranca al iniciar sesión y se reinicia si falla. Con **Arrancar sin iniciar sesión** (*linger*) arranca al encender el PC. El registro se ve con `journalctl --user -u sysmote`.
 
