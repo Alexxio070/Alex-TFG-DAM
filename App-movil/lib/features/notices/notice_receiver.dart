@@ -35,16 +35,25 @@ class NoticeReceiver {
   AuthViewModel? _auth;
   bool? _active;
   bool _loggedIn = false;
+  bool _enabling = false;
   Object? _run;
   StreamIterator<NoticeBatch>? _batches;
   Completer<void>? _waiting;
 
+  /// Mientras se piden los permisos al activar los avisos.
+  bool get enabling => _enabling;
+
   /// Pide los permisos y activa la recepción. Devuelve `false` si no se permiten notificaciones.
   Future<bool> enable() async {
-    if (!await _service.requestPermission()) return false;
-    await _settings.setReceiveNotices(true);
-    await _service.requestBatteryExemption();
-    return true;
+    _enabling = true;
+    try {
+      if (!await _service.requestPermission()) return false;
+      await _settings.setReceiveNotices(true);
+      await _service.requestBatteryExemption();
+      return true;
+    } finally {
+      _enabling = false;
+    }
   }
 
   Future<void> disable() => _settings.setReceiveNotices(false);

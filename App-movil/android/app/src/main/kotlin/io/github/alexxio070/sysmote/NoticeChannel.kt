@@ -2,6 +2,7 @@ package io.github.alexxio070.sysmote
 
 import android.Manifest
 import android.annotation.SuppressLint
+import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -26,8 +27,13 @@ object NoticeChannel {
                 when (call.method) {
                     "requestPermission" -> return@setMethodCallHandler requestPermission(context, result)
                     "requestBatteryExemption" -> requestBatteryExemption(context)
-                    "start" -> startService(context)
-                    "stop" -> context.stopService(Intent(context, NoticeService::class.java))
+                    "permissions" -> return@setMethodCallHandler result.success(permissions(context))
+                    "takeCut" -> return@setMethodCallHandler result.success(NoticeCuts.take(context))
+                    "manufacturer" -> return@setMethodCallHandler result.success(Build.MANUFACTURER)
+                    "openAutostartSettings" -> openAutostartSettings(context)
+                    "openAppSettings" -> openAppSettings(context)
+                    "start" -> NoticeService.start(context)
+                    "stop" -> NoticeService.stop(context)
                     "setConnected" -> NoticeService.setConnected(context, call.arguments as Boolean)
                     "show" ->
                         Notifications.showNotice(
@@ -42,13 +48,41 @@ object NoticeChannel {
             }
     }
 
-    private fun startService(context: Context) {
+    private fun permissions(context: Context) =
+        mapOf(
+            "notifications" to NotificationManagerCompat.from(context).areNotificationsEnabled(),
+            "battery" to batteryUnrestricted(context),
+        )
+
+    private fun batteryUnrestricted(context: Context) =
+        context
+            .getSystemService(PowerManager::class.java)
+            .isIgnoringBatteryOptimizations(context.packageName)
+
+    // Pantalla de Xiaomi sin documentar, que cambia entre versiones: si no está, la ficha de la app.
+    private fun openAutostartSettings(context: Context) {
+        val autostart =
+            Intent()
+                .setClassName(
+                    "com.miui.securitycenter",
+                    "com.miui.permcenter.autostart.AutoStartManagementActivity",
+                )
         try {
-            ContextCompat.startForegroundService(context, Intent(context, NoticeService::class.java))
-        } catch (_: IllegalStateException) {
-            // Android no lo permite con la app en segundo plano: se vuelve a pedir al abrirla.
+            AppEngine.activity?.startActivity(autostart)
+        } catch (_: ActivityNotFoundException) {
+            openAppSettings(context)
+        } catch (_: SecurityException) {
+            openAppSettings(context)
         }
     }
+
+    private fun openAppSettings(context: Context) {
+        AppEngine.activity?.startActivity(
+            Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, packageUri(context))
+        )
+    }
+
+    private fun packageUri(context: Context) = Uri.parse("package:${context.packageName}")
 
     private fun requestPermission(context: Context, result: MethodChannel.Result) {
         val activity = AppEngine.activity
@@ -75,13 +109,9 @@ object NoticeChannel {
     // Google Play limita esta petición, pero la app necesita una conexión permanente sin Firebase.
     @SuppressLint("BatteryLife")
     private fun requestBatteryExemption(context: Context) {
-        val power = context.getSystemService(PowerManager::class.java)
-        if (power.isIgnoringBatteryOptimizations(context.packageName)) return
+        if (batteryUnrestricted(context)) return
         AppEngine.activity?.startActivity(
-            Intent(
-                Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
-                Uri.parse("package:${context.packageName}"),
-            )
+            Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, packageUri(context))
         )
     }
 }

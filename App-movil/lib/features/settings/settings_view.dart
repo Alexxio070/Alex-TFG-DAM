@@ -13,7 +13,9 @@ import '../../core/widgets/app_switch.dart';
 import '../../core/widgets/confirm_card.dart';
 import '../auth/auth_viewmodel.dart';
 import '../auth/widgets/info_dialog.dart';
+import '../notices/notice_help_view.dart';
 import '../notices/notice_receiver.dart';
+import '../notices/notice_status_viewmodel.dart';
 import 'settings_viewmodel.dart';
 import 'widgets/accent_sheet.dart';
 import 'widgets/connection_fields.dart';
@@ -28,6 +30,7 @@ class SettingsView extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = context.watch<SettingsViewModel>();
     final auth = context.watch<AuthViewModel>();
+    final notices = context.watch<NoticeStatusViewModel>();
     final t = context.tokens;
     final fahrenheit = s.tempUnit == TempUnit.fahrenheit;
     final limit = fahrenheit
@@ -129,6 +132,19 @@ class SettingsView extends StatelessWidget {
                 onChanged: (value) => _setReceiveNotices(context, value),
               ),
             ),
+            if (s.receiveNotices) ...[
+              if (notices.missingPermission case final missing?)
+                SettingsRow(
+                  label: 'Falta un permiso',
+                  sublabel: missing,
+                  trailing: _RowButton(label: 'Permitir', onPressed: notices.askPermission),
+                ),
+              SettingsRow(
+                label: 'Si dejan de llegar',
+                sublabel: 'Ajustes que evitan que el móvil cierre la app',
+                trailing: _RowButton(label: 'Ver ayuda', onPressed: () => showNoticeHelp(context)),
+              ),
+            ],
           ],
         ),
         SettingsGroup(
@@ -220,6 +236,19 @@ class SettingsView extends StatelessWidget {
       onConfirm: auth.unpair,
     );
   }
+}
+
+class _RowButton extends StatelessWidget {
+  const _RowButton({required this.label, required this.onPressed});
+
+  final String label;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    width: 104,
+    child: AppButton(label: label, onPressed: onPressed),
+  );
 }
 
 class _AccentButton extends StatelessWidget {

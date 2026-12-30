@@ -31,7 +31,7 @@ lib/
       field_label.dart           etiqueta + control, para formularios
       modal_card.dart            diálogo centrado y hoja inferior, con scrim
   data/                          de dónde salen los datos
-    models/                      home_item, macro_run, metrics, note, note_links, notice, settings, auth (enums, constantes y los tipos del contrato de login)
+    models/                      home_item, macro_run, metrics, note, note_links, notice, brand_help (pasos de cada fabricante), settings, auth (enums, constantes y los tipos del contrato de login)
     repositories/                interfaces abstractas, incluidas AuthRepository y TokenStorage; agent_exceptions.dart: errores comunes del agente (inalcanzable, con su causa, y sesión perdida o caducada)
     device_name.dart             nombre del dispositivo que se propone al iniciar sesión o registrar la cuenta (fabricante y modelo del móvil)
     agent_metrics_repository.dart  parte común de los repositorios de métricas del agente (parseo del JSON, loadInfo, loadHistory, watch)
@@ -52,7 +52,7 @@ lib/
     metrics/                     tarjetas, gráficos de área, disco y particiones
     terminal/                    pestañas, xterm.dart y fila de teclas extra
     notes/                       lista de notas, búsqueda y formulario
-    notices/                     NoticeReceiver: recibe los avisos del PC, también en segundo plano (ver segundo-plano.md)
+    notices/                     NoticeReceiver: recibe los avisos del PC, también en segundo plano; NoticeStatusViewModel: cortes y permisos que faltan; notice_help_view: ayuda por marca (ver segundo-plano.md)
     settings/                    ajustes
     auth/                        AuthViewModel y LoginView (login, fase 3); widgets/: bienvenida (welcome_view), popup de aviso (info_dialog), formularios de registro y login (con «Volver»), espera de confirmación y avisos
 test/
@@ -111,7 +111,7 @@ Para conectar el agente real basta con escribir la implementación nueva y cambi
 | `NotesRepository` | listar (con búsqueda), crear, editar y borrar notas | `FakeNotesRepository` |
 | `AuthRepository` | estado del agente (`/estado`), registro, login, consultar y cancelar una solicitud de login pendiente, comprobar la sesión, cerrar sesión y desemparejar | `ConnectionModeAuthRepository`, que usa `HttpAuthRepository` (modo local) o `IrohAuthRepository` (modo iroh) |
 | `NoticeRepository` | escuchar los avisos del PC a partir de un id | `AgentNoticeRepository`, sobre `HttpAgentApi` o `IrohAgentApi` según el modo |
-| `NoticeService` | permisos, servicio en primer plano y notificaciones de Android | `AndroidNoticeService`, por un *platform channel* con la parte Kotlin |
+| `NoticeService` | permisos, servicio en primer plano, cortes, ajustes y notificaciones de Android | `AndroidNoticeService`, por un *platform channel* con la parte Kotlin |
 | `TokenStorage` | guardar, leer y borrar el token de sesión | `SecureTokenStorage`, con `flutter_secure_storage` (Android Keystore) |
 | `SettingsRepository` | cargar y guardar tema, acento, unidades, alerta de temperatura, tamaño de fuente, conexión y huella del certificado; `load()` devuelve `null` en el primer arranque | `SharedPreferencesSettingsRepository`, con persistencia local |
 
