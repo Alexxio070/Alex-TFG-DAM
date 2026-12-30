@@ -121,7 +121,7 @@ class SettingsView extends StatelessWidget {
           children: [
             SettingsRow(
               label: 'Notificar al terminar',
-              sublabel: 'Se guarda, pero la app aún no envía notificaciones',
+              sublabel: 'El PC avisa al acabar cada macro; necesita «Recibir avisos»',
               trailing: AppSwitch(
                 label: 'Notificar al terminar',
                 value: s.notifyOnFinish,

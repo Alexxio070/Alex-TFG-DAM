@@ -2,7 +2,7 @@
 
 Cómo guarda el agente los avisos del PC, qué reglas los crean y cómo los consulta la app. Diseño general: `01-memoria-tecnica.md` §3 (Módulo G).
 
-**Estado (30/12/2026):** el agente está completo: historial, `sysmote notify`, reglas de alerta, avisos de las acciones rápidas y envío al móvil (`/ws/events`). La app ya los recibe ([`../ui/segundo-plano.md`](../ui/segundo-plano.md)) y tiene su historial en la sección «Avisos» ([`../ui/interfaz-app.md`](../ui/interfaz-app.md) §6 bis), desde donde se gestionan las reglas; falta activar «Notificar al terminar».
+**Estado (30/12/2026):** completo en el agente y en la app. El agente tiene historial, `sysmote notify`, reglas de alerta, avisos de las acciones rápidas y envío al móvil (`/ws/events`). La app ya los recibe ([`../ui/segundo-plano.md`](../ui/segundo-plano.md)) y tiene su historial en la sección «Avisos» ([`../ui/interfaz-app.md`](../ui/interfaz-app.md) §6 bis), desde donde se gestionan las reglas. Falta probarlo en un móvil físico.
 
 ## `sysmote notify`
 
@@ -92,7 +92,7 @@ La comprobación está en `services/vigilancia_service.py` y la arranca `Servido
 
 ## Avisos de las acciones rápidas
 
-`POST /acciones/{id}/ejecutar` admite `"notificar": true` (por defecto, `false`). Cuando el comando termina se guarda un aviso con el nombre de la acción como título y «Ha terminado bien» o «Ha fallado (código 3)» como mensaje.
+`POST /acciones/{id}/ejecutar` admite `"notificar": true` (por defecto, `false`). Cuando el comando termina se guarda un aviso con el nombre de la acción como título y «Ha terminado bien» o «Ha fallado (código 3)» como mensaje. La app lo envía con el valor de «Notificar al terminar», de Ajustes.
 
 - El aviso lo guarda `fin_accion`, un proceso aparte, así que no se pierde aunque el agente esté parado cuando el comando termine.
 - Cancelar con Ctrl+C o cerrar la terminal a mitad no avisa: lo ha hecho el propio usuario.

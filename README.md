@@ -71,6 +71,7 @@ Todo se ve en una sola pantalla y cada acción tiene una tecla. Faltan las notas
 | Ajustes de la app (unidades, tema, modo de conexión) | Disponible |
 | Terminal remota con la shell real del usuario (sesiones persistentes con tmux) | Disponible; probada en un móvil físico por red local y por iroh |
 | Acciones rápidas (comandos guardados, con historial) | Disponible; probada en un móvil físico por red local y por iroh |
+| Notificaciones del PC: `sysmote notify`, fin de una acción rápida y reglas de alerta (CPU, RAM, temperatura y disco) | Disponible; probada en el emulador, falta en un móvil físico |
 | Espacio compartido de notas y enlaces entre móvil y PC | Interfaz hecha, falta conectarla al agente |
 
 ## Estado actual
@@ -89,7 +90,7 @@ Diciembre de 2026. La app y el agente ya tienen login: se crea la cuenta con un 
 - [x] Instalación del agente como servicio de usuario
 - [x] Terminal remota real
 - [x] Acciones rápidas
-- [ ] Notificaciones y reglas de alerta
+- [x] Notificaciones y reglas de alerta
 - [ ] Procesos
 - [ ] Notas compartidas entre móvil y PC
 - [ ] Escáner de QR en la app y descubrimiento automático en red local (la TUI ya muestra el QR)

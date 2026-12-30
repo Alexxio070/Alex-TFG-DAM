@@ -26,7 +26,12 @@ typedef MacroExecution = ({StartedRun started, MacroRun? run});
 /// Carga, ordena, agrupa y borra macros y carpetas, y las ejecuta. Los gestos se ven al momento; si
 /// el agente rechaza uno, avisa y vuelve a cargar lo que hay guardado.
 class HomeViewModel extends ChangeNotifier {
-  HomeViewModel(this._repository, this._auth, {required this.openWindow}) {
+  HomeViewModel(
+    this._repository,
+    this._auth, {
+    required this.openWindow,
+    required this.notifyOnFinish,
+  }) {
     _auth.addListener(_onAuthChanged);
   }
 
@@ -35,6 +40,9 @@ class HomeViewModel extends ChangeNotifier {
 
   /// Indica si las macros abren también una ventana en el PC.
   final bool Function() openWindow;
+
+  /// Indica si el PC manda un aviso cuando termina una macro.
+  final bool Function() notifyOnFinish;
 
   List<HomeItem> _items = [];
   bool _loaded = false;
@@ -112,7 +120,7 @@ class HomeViewModel extends ChangeNotifier {
     _showToast((title: 'Ejecutando «${macro.label}»', command: macro.command));
     final StartedRun started;
     try {
-      started = await _repository.run(macro.id, window: openWindow());
+      started = await _repository.run(macro.id, window: openWindow(), notify: notifyOnFinish());
     } catch (error) {
       if (!_auth.handleSessionError(error)) _showError(error);
       return null;

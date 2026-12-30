@@ -106,6 +106,7 @@ List<SingleChildWidget> buildProviders({
           context.read<MacroRepository>(),
           context.read<AuthViewModel>(),
           openWindow: () => settings.termWindow,
+          notifyOnFinish: () => settings.notifyOnFinish,
         );
       },
     ),
