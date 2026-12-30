@@ -101,6 +101,7 @@ En la app se llaman **macros** y aparecen como una **cuadrícula de botones** en
 - **Tipo deducido por el agente:** el usuario solo pega o escribe el contenido. Al guardar, el agente marca la nota como `enlace` si incluye alguna dirección web (`http://`, `https://` o `www.`) en cualquier parte del texto, y como `texto` en caso contrario. La app usa la misma regla solo para mostrar los enlaces como pulsables.
 - **Pantalla:** lista de tarjetas con texto seleccionable y enlaces que se abren al pulsarlos, botones de copiar y editar, y un formulario de un único campo.
 - **En el PC:** desde la TUI (`sysmote`), en una ventana con su propia tecla para añadir y ver notas. Editar, borrar y buscar se hace desde la app.
+- **Compartir desde otras apps:** Sysmote aparece en el menú «Compartir» de Android para textos y enlaces. Abre una nota nueva con el texto, que se guarda solo al pulsar «Guardar».
 - La app pide las notas al agente al abrir la pantalla del espacio compartido y al deslizar hacia abajo para recargar; no hace falta actualización al momento, porque es una app pensada para usarla lejos del PC.
 - **Longitud máxima:** 10 000 caracteres por nota.
 - Las imágenes quedan fuera del alcance (ver `06`).

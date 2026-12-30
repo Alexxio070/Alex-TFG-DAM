@@ -118,6 +118,7 @@ Este documento recoge, por orden cronológico, las cosas que **originalmente era
 | 30/12/2026 | App | Notas conectadas al agente; ya no quedan datos simulados | Aplicado, falta probarlo en el móvil |
 | 30/12/2026 | App | Escáner de QR con `flutter_zxing`, en lugar de `mobile_scanner` | Aplicado, falta probarlo en el móvil |
 | 30/12/2026 | Agente y app | mDNS: el agente se anuncia y la app encuentra su dirección | Aplicado, falta probarlo en el móvil |
+| 30/12/2026 | App | «Compartir con…» pasa de idea futura a la fase 7 | Aplicado, falta probarlo en el móvil |
 
 ---
 
@@ -1128,3 +1129,13 @@ Correcciones aplicadas tras revisar todos los documentos frente al código:
 - **Corregido:** el autor de `bonsoir` en las referencias.
 - **Afecta a:** `01`, `02`, `04`, `05`, `07`, `doc/agente/`, `doc/ui/`, los README y esta entrada. Código: `agent/` y `App-movil/`.
 - **Estado:** aplicado. Comprobado con las pruebas automáticas; el anuncio, en vivo junto a Avahi; la búsqueda, en el emulador (Android 15) con anuncios creados dentro de él, porque su red está aislada. Falta probarlo entre un móvil y el PC.
+
+### 30/12/2026 — «Compartir con…» de Android
+
+- **Qué era:** una idea de futuro (`06`). Para pasar un enlace al PC había que copiarlo, abrir Sysmote y pegarlo.
+- **Qué es ahora:** Sysmote aparece en el menú «Compartir» para textos y enlaces, y abre una nota nueva con el texto. Se guarda solo al pulsar «Guardar» y después queda a la vista la sección Notas.
+- **Sin sesión:** el texto espera en memoria y la nota se abre tras el login. Si Android cierra la app antes, se pierde.
+- **Cómo:** una actividad nativa sin pantalla (`ShareActivity`) recibe el texto y abre la app. La pantalla principal no lo recibe directamente porque Android la crearía otra vez dentro de la app de origen, y las dos usarían el mismo motor de Flutter.
+- **Sin paquete nuevo:** la app ya tenía canales con Kotlin y bastan dos clases pequeñas.
+- **Afecta a:** `01`, `04`, `06`, `07`, `09`, `doc/ui/`, los README y esta entrada. Código: `App-movil/`.
+- **Estado:** aplicado. Comprobado con las pruebas automáticas y en el emulador (Android 15) con un agente aislado, también desde el menú real de Android. Falta probarlo en un móvil.

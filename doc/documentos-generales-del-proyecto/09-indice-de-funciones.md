@@ -19,6 +19,7 @@ Abreviaturas: `01` [memoria técnica](01-memoria-tecnica.md), `02` [necesidades 
 | **Energía** (apagar, reiniciar, suspender, hibernar, bloquear) | Fuera del proyecto (27/11/2026) | `07` §3.10 · `01` §3 Módulo C, §10 · `02` §2.4 · `03` §2 «Energía» · `06` §6 (modo sin sesión, biométrico) · [ESTRUCTURA agente](../agente/estructura.md) |
 | **Acciones rápidas** (grupos, cuadrícula, historial de ejecuciones) | En el proyecto | `01` §3 Módulo E, §6.2 · `02` §2.5 · `03` §2 · `04` fase 5 · `07` §3.6, §3.12 · [doc/terminal/](../terminal/05-acciones-rapidas.md) · [interfaz-app](../ui/interfaz-app.md) §3 · [ESTRUCTURA agente](../agente/estructura.md) · `06` §8 (avanzadas) |
 | **Espacio compartido** (notas de texto y enlaces) | En el proyecto | `01` §3 Módulo F, §6.2 · `03` §2 · `04` fase 7 · `07` §3.5 · [interfaz-app](../ui/interfaz-app.md) §6 · [ui-v2 (histórico)](../ui/historico/ui-v2/design.md) · [notas del agente](../agente/notas.md) · [tui](../agente/tui.md) «Notas» · `06` §2 |
+| ↳ Compartir desde otras apps | En el proyecto | `01` §3 Módulo F · `04` fase 7 · `07` §3.5 · [interfaz-app](../ui/interfaz-app.md) §6 |
 | ↳ Imágenes en las notas | Idea futura | `06` §2 · `07` §3.5 |
 | **Notificaciones y reglas de alerta** | En el proyecto | `01` §3 Módulo G · `02` §4.1 · `03` §2 · `04` fase 6 · `07` §3.4 · [ESTRUCTURA agente](../agente/estructura.md) · `06` §7 (alertas más completas) |
 | ↳ Historial de avisos en la app | En el proyecto | `01` §3 Módulo G · [interfaz-app](../ui/interfaz-app.md) §6 bis · [notificaciones del agente](../agente/notificaciones.md) |

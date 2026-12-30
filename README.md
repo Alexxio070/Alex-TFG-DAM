@@ -92,7 +92,7 @@ Diciembre de 2026. La app y el agente ya tienen login: se crea la cuenta con un 
 - [x] Acciones rápidas
 - [x] Notificaciones y reglas de alerta
 - [ ] Procesos
-- [x] Notas compartidas entre móvil y PC
+- [x] Notas compartidas entre móvil y PC (también desde el menú «Compartir» de otras apps)
 - [x] Escáner de QR en la app
 - [x] Descubrimiento automático en red local
 
