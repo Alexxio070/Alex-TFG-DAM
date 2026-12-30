@@ -40,7 +40,7 @@ Es un proyecto de fin de grado de Desarrollo de Aplicaciones Multiplataforma (DA
 
 </div>
 
-La pantalla de Notas muestra hoy datos de ejemplo: todavía no está conectada al agente. Las de Inicio, Métricas y Terminal sí funcionan con el agente real, tras iniciar sesión.
+Todas las pantallas funcionan con el agente real, tras iniciar sesión.
 
 ### TUI del PC (`sysmote`)
 
@@ -59,7 +59,7 @@ La pantalla de Notas muestra hoy datos de ejemplo: todavía no está conectada a
 
 </div>
 
-Todo se ve en una sola pantalla y cada acción tiene una tecla. Faltan las notas, que llegan con la fase 8. Las capturas usan datos de ejemplo.
+Todo se ve en una sola pantalla y cada acción tiene una tecla. Las capturas usan datos de ejemplo.
 
 ## Funciones
 
@@ -72,18 +72,20 @@ Todo se ve en una sola pantalla y cada acción tiene una tecla. Faltan las notas
 | Terminal remota con la shell real del usuario (sesiones persistentes con tmux) | Disponible; probada en un móvil físico por red local y por iroh |
 | Acciones rápidas (comandos guardados, con historial) | Disponible; probada en un móvil físico por red local y por iroh |
 | Notificaciones del PC: `sysmote notify`, fin de una acción rápida y reglas de alerta (CPU, RAM, temperatura y disco) | Disponible; probadas en un móvil físico por iroh, con el móvil bloqueado |
-| Espacio compartido de notas y enlaces entre móvil y PC | Interfaz hecha, falta conectarla al agente |
+| Espacio compartido de notas y enlaces entre móvil y PC | Disponible; probado en un móvil físico por iroh |
+| Emparejamiento escaneando un QR | Disponible; probado en un móvil físico |
+| Búsqueda del PC en la red local (mDNS) | Disponible; probada en un móvil físico, salvo el cambio de IP del PC |
 
 ## Estado actual
 
-Diciembre de 2026. La app y el agente ya tienen login: se crea la cuenta con un código de un solo uso que da la TUI, y las métricas reales del PC solo se ven con la sesión iniciada, tanto por red local (con HTTPS) como desde otra red a través de iroh. Las dos vías se han probado con el login en un móvil físico. La terminal remota abre la shell real del PC por las dos vías, y sus sesiones siguen en marcha aunque se cierre la app. Las acciones rápidas ejecutan comandos guardados con un toque y conservan su historial. Los avisos del PC llegan al móvil aunque esté bloqueado; falta comprobar si algunos fabricantes los cortan tras horas en segundo plano. La pantalla de Notas tiene la interfaz definitiva con datos de ejemplo. El agente se instala con `pipx` y puede quedarse en marcha como servicio de usuario (ver más abajo); el servicio todavía no se ha probado en un equipo limpio.
+Diciembre de 2026. La app y el agente ya tienen login: se crea la cuenta con un código de un solo uso que da la TUI, y las métricas reales del PC solo se ven con la sesión iniciada, tanto por red local (con HTTPS) como desde otra red a través de iroh. Las dos vías se han probado con el login en un móvil físico. La terminal remota abre la shell real del PC por las dos vías, y sus sesiones siguen en marcha aunque se cierre la app. Las acciones rápidas ejecutan comandos guardados con un toque y conservan su historial. Los avisos del PC llegan al móvil aunque esté bloqueado; falta comprobar si algunos fabricantes los cortan tras horas en segundo plano. Las notas se comparten entre el móvil y el PC, y una instalación nueva se empareja y crea la cuenta escaneando un QR. El agente se instala con `pipx` y puede quedarse en marcha como servicio de usuario (ver más abajo); el servicio todavía no se ha probado en un equipo limpio.
 
 > [!IMPORTANT]
 > El APK de la release `v0.1-beta` es **anterior al login** y no funciona con el agente actual. Hasta que se publique uno nuevo, compila la app desde el código fuente (ver más abajo).
 
 ## Roadmap
 
-- [x] Interfaz de la app completa, con datos de ejemplo
+- [x] Interfaz de la app
 - [x] Agente con métricas reales y TUI
 - [x] Acceso remoto por iroh
 - [x] Login, emparejamiento seguro y cifrado (TLS)
@@ -92,14 +94,15 @@ Diciembre de 2026. La app y el agente ya tienen login: se crea la cuenta con un 
 - [x] Acciones rápidas
 - [x] Notificaciones y reglas de alerta
 - [ ] Procesos
-- [ ] Notas compartidas entre móvil y PC
-- [ ] Escáner de QR en la app y descubrimiento automático en red local (la TUI ya muestra el QR)
+- [x] Notas compartidas entre móvil y PC (también desde el menú «Compartir» de otras apps)
+- [x] Escáner de QR en la app
+- [x] Descubrimiento automático en red local
 
 ## Limitaciones conocidas
 
 - **Desemparejar al desinstalar:** desinstalar la app del móvil o el agente del PC no desempareja automáticamente. Android no avisa a una app cuando se desinstala, y la app no puede distinguir un agente desinstalado de un PC apagado. Se desempareja con «Desemparejar» (tecla `d` en la TUI o botón en la app), y la sesión caduca sola a los 7 días de iniciarla.
 - **Bloqueo por intentos:** el límite de intentos de login es por cuenta y no por dirección, porque por iroh todas las conexiones llegan desde `127.0.0.1`. Quien alcance el agente puede bloquear el login del dueño durante unos minutos con cinco intentos fallidos. La tecla `r` de la TUI levanta el bloqueo.
-- **Sin escáner de QR:** la TUI muestra el QR de emparejamiento, pero la app aún no lo escanea. La dirección, la huella del certificado, el identificador de iroh y el código de registro se escriben a mano en la app.
+- **Cambio de red:** la app elige entre la red local e iroh solo al escanear el QR. Si se emparejó por red local, fuera de casa hay que cambiar a iroh en Ajustes.
 
 ## Instalación y uso
 
@@ -136,10 +139,10 @@ Cuando haya un APK con login en Releases, descárgalo e instálalo en el móvil.
 ### 4. Crear la cuenta y probar la conexión
 
 1. Abre la TUI: si no hay ningún móvil conectado, la ventana **Emparejar el móvil** sale sola (también con la tecla `e`). Muestra un código de registro de un solo uso que caduca a los 10 minutos, junto a la dirección del PC, la huella del certificado y el identificador de iroh.
-2. En la app, en **Conexión con el PC** (pantalla de login o Ajustes), elige cómo conectar:
-   - **Por red local:** modo **Local**, con el móvil en la misma red que el PC. Escribe la dirección que muestra la TUI (por ejemplo, `192.168.1.20:8443`) y la huella de 64 caracteres. Si no conecta, comprueba que el cortafuegos del PC permite el puerto 8443.
+2. En la app, pulsa **Escanear QR** y apunta a la pantalla del PC. La app guarda la conexión, prueba la red local y, si no responde, iroh. Si prefieres escribir los datos, usa **Conectar con el agente**:
+   - **Por red local:** modo **Local**, con el móvil en la misma red que el PC. Escribe la dirección que muestra la TUI (por ejemplo, `192.168.1.20:8443`) o pulsa **Buscar en la red**, y escribe la huella de 64 caracteres. Si no conecta, comprueba que el cortafuegos del PC permite el puerto 8443 (TCP) y, para la búsqueda, el 5353 (UDP).
    - **Desde cualquier red, por iroh:** modo **iroh**, y pega el identificador. Para probarlo, apaga el Wi-Fi del móvil y usa los datos.
-3. Regístrate con el código, un usuario y una contraseña (mínimo 5 caracteres, un número y una mayúscula). Con la sesión iniciada, **Métricas** muestra los datos reales del PC.
+3. Regístrate con el código (si escaneaste el QR, no hace falta: la app no lo pide), un usuario y una contraseña (mínimo 5 caracteres, un número y una mayúscula). Con la sesión iniciada, **Métricas** muestra los datos reales del PC.
 
 > [!NOTE]
 > El 19/11/2026 se probó con un móvil físico (Xiaomi Redmi 13C, Android 15) y la TUI abierta: registro, login y métricas por red local, y login completo por iroh con datos móviles.
@@ -173,7 +176,7 @@ Las pruebas se ejecutan con `.venv/bin/pytest` (en `agent/`) y `flutter test` (e
                                                     métricas, terminal, notas...
 ```
 
-La app no sabe por qué vía llega la información: un mismo repositorio de datos elige entre conexión local (HTTP) y conexión por iroh según los Ajustes. En el PC, el agente expone una API local y un pequeño túnel iroh que reenvía las peticiones recibidas a esa API. iroh empieza usando un relé cifrado y, cuando puede, pasa a una conexión directa entre móvil y PC.
+La app no sabe por qué vía llega la información: un mismo repositorio de datos elige entre conexión local (HTTPS) y conexión por iroh según los Ajustes. En el PC, el agente expone una API local y un pequeño túnel iroh que reenvía las peticiones recibidas a esa API. iroh empieza usando un relé cifrado y, cuando puede, pasa a una conexión directa entre móvil y PC.
 
 ## Documentación
 

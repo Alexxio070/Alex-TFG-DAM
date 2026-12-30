@@ -19,10 +19,11 @@ agent/sysmote/
   schema.sql      esquema de SQLite, se aplica al abrir la base de datos; va dentro del paquete para que se instale con pip
   migraciones.py  cambios de esquema para las bases de datos que ya existen (la versión se guarda en `PRAGMA user_version`)
   rutas.py        dónde guarda el agente sus archivos (base de datos, certificado, clave iroh, config.toml, unidad de systemd)
-  server.py       servidores del agente: HTTPS (USB/LAN), HTTP interno y túnel iroh (que reinicia si falla), en un hilo
+  server.py       servidores del agente: HTTPS (USB/LAN), HTTP interno y túnel iroh (que reinicia si falla), en un hilo; también el socket de `sysmote notify`, el anuncio por mDNS y la vigilancia de las reglas
   cierre_ventana.py  lo ejecuta systemd al terminar la ventana del PC de una terminal
   fin_accion.py   lo ejecuta tmux al terminar el comando de una acción rápida
   socket_avisos.py  socket Unix por el que `sysmote notify` entrega sus avisos al agente
+  anuncio_lan.py  anuncio del agente en la red local por mDNS
   iroh_tunnel.py  túnel iroh (fase 2): fuera de las capas, reenvía las conexiones iroh al puerto local del agente
 agent/tests/      tests (ver tests.md)
 ```
@@ -37,15 +38,17 @@ llama directamente a `services/`, igual que la API.
 
 | Fase | `api/` | `services/` | `repositories/` | `models/` | `tui/` |
 |---|---|---|---|---|---|
-| 1 | `GET /metrics` | métricas (llama a `psutil`) | — (datos en vivo, no se guardan) | `Metrics`, `Partition` | TUI completa: banner, cuatro secciones fijas (Emparejamiento, Historial, Base de datos, Notas), la mayoría vacías o deshabilitadas hasta sus fases |
+| 1 | `GET /metrics` | métricas (`metrics_service`) | lectura del sistema con `psutil` (`metrics_repository`); los datos no se guardan | `Metrics`, `Partition` | TUI completa: banner, cuatro secciones fijas (Emparejamiento, Historial, Base de datos, Notas), la mayoría vacías o deshabilitadas hasta sus fases |
 | 3 | `/estado`, `/registro`, `/login`, `/login/solicitud/{id}` (consultar y cancelar), `/logout`, `/desemparejar`, `/sesion`, `/capacidades`; protege `/metrics` | autenticación (`auth_service`), contraseñas con Argon2 (`password_service`), tokens (`token_service`), límite de intentos (`limite_service`), configuración (`config_service`), certificado TLS (`tls_service`), emparejamiento y QR (`pairing_service`) | `usuario`, `sesion`, `intento_login`, `solicitud_login`, `codigo_registro` | `Usuario`, `Sesion`, `IntentoLogin`, `SolicitudLogin`, `CodigoRegistro`, `RegistroRequest`, `LoginRequest` | emparejamiento (QR y código de registro), móvil conectado, contraseña, cierre de sesión, intentos fallidos y solicitud de login |
 | 4 | — | servicio systemd de usuario, *linger* y dependencias del sistema (`servicio_service`) | — | — | ventana Servicio (instalar/quitar servicio, estado, *linger*) |
-| 5 | `/terminales` y `WS /ws/terminal/{id}`; grupos, acciones, `PUT /orden`, ejecutar y `/ejecuciones` | terminal (`terminal_service`) y su ventana en el PC (`ventana_service`); cuadrícula (`cuadricula_service`), ejecución e historial (`ejecucion_service`) exportaciones (`exportacion_service`) y vista de las tablas (`tablas_service`) | sesiones de tmux (`tmux_repository`) y enganche en vivo (`tmux_enganche`); `grupo`, `accion_rapida`, `ejecucion`; lectura del esquema y las tablas (`esquema_repository`) | `terminal.py` y `accion.py` | últimas acciones, terminales abiertas y ventana Base de datos, con las tablas y su exportación |
+| 5 | `/terminales` y `WS /ws/terminal/{id}`; grupos, acciones, `PUT /orden`, ejecutar y `/ejecuciones` | terminal (`terminal_service`) y su ventana en el PC (`ventana_service`); cuadrícula (`cuadricula_service`), ejecución e historial (`ejecucion_service`), exportaciones (`exportacion_service`) y vista de las tablas (`tablas_service`) | sesiones de tmux (`tmux_repository`) y enganche en vivo (`tmux_enganche`); `grupo`, `accion_rapida`, `ejecucion`; lectura del esquema y las tablas (`esquema_repository`) | `terminal.py` y `accion.py` | últimas acciones, terminales abiertas y ventana Base de datos, con las tablas y su exportación |
 | 6 | `/notificaciones` (historial con filtros), `/reglas` y `WS /ws/events` (`eventos.py`); `websockets.py`, lo que comparte con la terminal | historial y avisos (`notificacion_service`), reglas de alerta (`regla_service`) y su comprobación (`vigilancia_service`) | `notificacion`, `regla_alerta` | `notificacion.py`, `regla.py` | — |
-| 7 | listar, buscar, finalizar y congelar procesos | procesos (`psutil`, señales) | — | — | — |
-| 8 | espacio de notas | notas | `nota` | `Nota` | notas, con su propia tecla (el QR ya está desde la fase 3; en la fase 8 llega el escáner en la app) |
+| 7 | `/notas` | notas (`nota_service`) | `nota`; `busqueda.py`, el patrón de búsqueda que comparte con `notificacion` | `nota.py` | ventana «Notas», con la tecla `n` (el QR ya está desde la fase 3; el escáner es de la app) |
+| 8 | listar, buscar, finalizar y congelar procesos | procesos (`psutil`, señales) | — | — | — |
 
 Cada fase solo añade un archivo en la capa que le toca; las carpetas vacías de la fase 1 (`repositories/` sobre todo) se van llenando a partir de la fase 3, cuando aparece la primera tabla. La estructura y el comportamiento completos de la TUI están en [`tui.md`](tui.md).
+
+**Fase 7 (mDNS).** `anuncio_lan.py` también queda fuera de las capas. Lo arranca `Servidores` y publica `_sysmote._tcp` con el nombre «Sysmote», la IP, el puerto y la versión de la API (`v`), solo por la interfaz de la red local. Cada 10 segundos mira si ha cambiado la IP. Si falla, lo registra y lo reintenta. Se desactiva con `anuncio = false` en la sección `[red]` de `config.toml`.
 
 **Fase 6 (notificaciones).** `socket_avisos.py` queda fuera de las capas, como `iroh_tunnel.py`: tiene el lado del agente, que `Servidores` arranca con el resto, y el del comando `sysmote notify`. Si no puede abrir el socket lo registra y el agente sigue. `vigilancia_service` comprueba las reglas en su propio hilo, que también arranca `Servidores`. Detalle en [`notificaciones.md`](notificaciones.md).
 

@@ -1,5 +1,6 @@
 """Textos, fechas y colores que comparten las pantallas de la TUI."""
 
+import re
 from datetime import datetime
 
 from textual.content import Content
@@ -11,9 +12,17 @@ BIEN, AVISO, MAL = TEMA.success, TEMA.warning, TEMA.error
 ANCHO_ETIQUETA = 9
 
 
+def sin_control(texto: str) -> str:
+    """Quita los caracteres de control, salvo el tabulador y el salto de línea.
+
+    El texto llega del móvil: una secuencia de escape daría órdenes a la terminal del PC.
+    """
+    return re.sub(r"[^\t\n\x20-\x7e\xa0-\U0010ffff]", "", texto)
+
+
 def una_linea(texto: str) -> str:
     """Junta en una sola las líneas de un texto, separadas por ` ⏎ `."""
-    return " ⏎ ".join(texto.splitlines())
+    return sin_control(" ⏎ ".join(texto.splitlines()))
 
 
 def hora_local(iso: str) -> str:

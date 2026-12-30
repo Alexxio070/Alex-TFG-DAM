@@ -42,7 +42,7 @@ The app interface is currently in Spanish.
 
 </div>
 
-The Notes screen currently shows sample data: it is not connected to the agent yet. The Home, Metrics and Terminal screens do work with the real agent, after logging in.
+All screens work with the real agent, after logging in.
 
 ### PC TUI (`sysmote`)
 
@@ -61,7 +61,7 @@ The Notes screen currently shows sample data: it is not connected to the agent y
 
 </div>
 
-Everything is on one screen and each action has a key. Notes are still missing: they arrive in phase 8. The screenshots use sample data.
+Everything is on one screen and each action has a key. The screenshots use sample data.
 
 ## Features
 
@@ -74,18 +74,20 @@ Everything is on one screen and each action has a key. Notes are still missing: 
 | Remote terminal with the user's real shell (persistent tmux sessions) | Available; tested on a physical phone over the local network and over iroh |
 | Quick actions (saved commands, with history) | Available; tested on a physical phone over the local network and over iroh |
 | PC notifications: `sysmote notify`, quick action finished and alert rules (CPU, RAM, temperature and disk) | Available; tested on a physical phone over iroh, with the phone locked |
-| Shared space for notes and links between phone and PC | Interface done, not connected to the agent yet |
+| Shared space for notes and links between phone and PC | Available; tested on a physical phone over iroh |
+| Pairing by scanning a QR | Available; tested on a physical phone |
+| Finding the PC on the local network (mDNS) | Available; tested on a physical phone, except for a change of the PC's IP |
 
 ## Current status
 
-December 2026. The app and the agent now have a login: the account is created with a one-time code given by the TUI, and the PC's real metrics only show with a session open, both over the local network (with HTTPS) and from another network through iroh. Both paths have been tested with the login on a physical phone. The remote terminal opens the PC's real shell over both paths, and its sessions keep running even if the app is closed. Quick actions run saved commands with one tap and keep their history. Notifications from the PC reach the phone even when it is locked; whether some manufacturers cut them off after hours in the background is still to be checked. The Notes screen has the final interface with sample data. The agent is installed with `pipx` and can keep running as a user service (see below); the service has not been tested on a clean machine yet.
+December 2026. The app and the agent now have a login: the account is created with a one-time code given by the TUI, and the PC's real metrics only show with a session open, both over the local network (with HTTPS) and from another network through iroh. Both paths have been tested with the login on a physical phone. The remote terminal opens the PC's real shell over both paths, and its sessions keep running even if the app is closed. Quick actions run saved commands with one tap and keep their history. Notifications from the PC reach the phone even when it is locked; whether some manufacturers cut them off after hours in the background is still to be checked. Notes are shared between the phone and the PC, and a new installation pairs and creates the account by scanning a QR. The agent is installed with `pipx` and can keep running as a user service (see below); the service has not been tested on a clean machine yet.
 
 > [!IMPORTANT]
 > The APK in the `v0.1-beta` release **predates the login** and does not work with the current agent. Until a new one is published, build the app from the source code (see below).
 
 ## Roadmap
 
-- [x] Complete app interface, with sample data
+- [x] App interface
 - [x] Agent with real metrics and TUI
 - [x] Remote access through iroh
 - [x] Login, secure pairing and encryption (TLS)
@@ -94,14 +96,15 @@ December 2026. The app and the agent now have a login: the account is created wi
 - [x] Quick actions
 - [x] Notifications and alert rules
 - [ ] Processes
-- [ ] Shared notes between phone and PC
-- [ ] QR scanner in the app and automatic discovery on the local network (the TUI already shows the QR)
+- [x] Shared notes between phone and PC (also from other apps' Share menu)
+- [x] QR scanner in the app
+- [x] Automatic discovery on the local network
 
 ## Known limitations
 
 - **Unpairing on uninstall:** uninstalling the app from the phone or the agent from the PC does not unpair them automatically. Android does not notify an app when it is uninstalled, and the app cannot tell an uninstalled agent from a PC that is switched off or offline. Use "Unpair" (the `d` key in the TUI or the button in the app); the session also expires by itself 7 days after login.
 - **Lockout by attempts:** the login attempt limit is per account, not per address, because over iroh every connection arrives from `127.0.0.1`. Anyone who can reach the agent can lock the owner out of login for a few minutes with five failed attempts. The `r` key in the TUI lifts the lockout.
-- **No QR scanner:** the TUI shows the pairing QR, but the app does not scan it yet. The address, the certificate fingerprint, the iroh identifier and the registration code are typed by hand in the app.
+- **Changing networks:** the app only chooses between the local network and iroh when it scans the QR. If it was paired over the local network, switch to iroh in Ajustes (Settings) when away from home.
 
 ## Installation and usage
 
@@ -138,10 +141,10 @@ Once there is an APK with the login in Releases, download it and install it on y
 ### 4. Create the account and test the connection
 
 1. Open the TUI: if no phone is connected, the **Emparejar el móvil** (Pair the phone) window opens by itself (also with the `e` key). It shows a one-time registration code that expires after 10 minutes, next to the PC's address, the certificate fingerprint and the iroh identifier.
-2. In the app, under **Conexión con el PC** (Connection to the PC, on the login screen or in Ajustes/Settings), choose how to connect:
-   - **Over the local network:** **Local** mode, with the phone on the same network as the PC. Type the address shown in the TUI (for example, `192.168.1.20:8443`) and the 64-character fingerprint. If it does not connect, check that the PC's firewall allows port 8443.
+2. In the app, tap **Escanear QR** (Scan QR) and point at the PC's screen. The app saves the connection, tries the local network and, if there is no answer, iroh. To type the data instead, use **Conectar con el agente** (Connect to the agent):
+   - **Over the local network:** **Local** mode, with the phone on the same network as the PC. Type the address shown in the TUI (for example, `192.168.1.20:8443`) or tap **Buscar en la red** (Search the network), and type the 64-character fingerprint. If it does not connect, check that the PC's firewall allows port 8443 (TCP) and, for the search, 5353 (UDP).
    - **From any network, through iroh:** **iroh** mode, and paste the identifier. To test it, turn off the phone's Wi-Fi and use mobile data.
-3. Register with the code, a username and a password (at least 5 characters, a number and a capital letter). Once logged in, **Métricas** (Metrics) shows the PC's real data.
+3. Register with the code (not needed if you scanned the QR: the app does not ask for it), a username and a password (at least 5 characters, a number and a capital letter). Once logged in, **Métricas** (Metrics) shows the PC's real data.
 
 > [!NOTE]
 > On 19/11/2026 this was tested with a physical phone (Xiaomi Redmi 13C, Android 15) and the TUI open: registration, login and metrics over the local network, and a full login over iroh with mobile data.
@@ -175,7 +178,7 @@ Tests are run with `.venv/bin/pytest` (in `agent/`) and `flutter test` (in `App-
                                                       metrics, terminal, notes...
 ```
 
-The app does not know which path the data takes: a single data repository chooses between a local connection (HTTP) and an iroh connection according to the Settings. On the PC, the agent exposes a local API and a small iroh tunnel that forwards the requests it receives to that API. iroh starts by using an encrypted relay and, when it can, switches to a direct connection between phone and PC.
+The app does not know which path the data takes: a single data repository chooses between a local connection (HTTPS) and an iroh connection according to the Settings. On the PC, the agent exposes a local API and a small iroh tunnel that forwards the requests it receives to that API. iroh starts by using an encrypted relay and, when it can, switches to a direct connection between phone and PC.
 
 ## Documentation
 

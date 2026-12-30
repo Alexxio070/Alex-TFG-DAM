@@ -39,6 +39,7 @@ El pie solo muestra las que se pueden usar en cada momento.
 | `d` | Desempareja el móvil, con confirmación: la app olvida el equipo en su siguiente petición (`401 desemparejado`) | Con una sesión abierta |
 | `c` | Cambia la contraseña | Con la cuenta creada |
 | `x` | Cierra la sesión, con confirmación: para volver a entrar hay que escribir la contraseña. Cierra también las terminales y lo que se ejecute en ellas | Con una sesión abierta |
+| `n` | Abre las notas compartidas con el móvil | Con la cuenta creada |
 | `s` | Abre la ventana del servicio | Siempre |
 | `b` | Abre la base de datos | Siempre |
 | `q` | Sale | Siempre |
@@ -55,7 +56,7 @@ siempre en la opción que no cambia nada.
   lado, los mismos datos en texto para escribirlos a mano: dirección, huella del certificado,
   identificador iroh, código de registro y el URI del contrato
   (`sysmote://emparejar?v=1&dir=…&huella=…&iroh=…[&codigo=…]`).
-- **Sin cuenta**, al abrirla genera el certificado TLS si falta y abre el registro: un código de un
+- **Sin cuenta**, al abrirla abre el registro (el certificado TLS ya se ha creado al arrancar el agente): un código de un
   solo uso (16 caracteres en base32, caduca a los 10 minutos), del que solo se guarda el hash. **La
   cuenta no se crea en la TUI:** la crea la app con `POST /registro` y ese código. Al caducar no se
   renueva solo: `n` genera otro.
@@ -73,6 +74,15 @@ pasar. **Aparece en cualquier pantalla.** Como sale sin haber pulsado nada, no t
 el foco empieza en «No»: una tecla suelta no puede dejar entrar a nadie. Si la solicitud caduca o
 se cancela en el móvil, se quita sola. La sesión abierta no se cierra al aceptar, sino cuando el otro
 móvil entra. Contrato: `contrato-api-fase3.md`.
+
+### Notas
+Las notas del espacio compartido ([`notas.md`](notas.md)), con la última modificada primero: cuándo se
+cambió, si se creó en el móvil o en el PC, y el texto entero. Se leen al entrar y al añadir una.
+- **Solo ver y añadir.** Editar, borrar y buscar se hace desde la app.
+- `a` abre un cuadro de texto de varias líneas; `Ctrl+S` guarda y `Esc` cancela. Si la nota está vacía o
+  pasa de 10 000 caracteres, lo dice y no se pierde lo escrito.
+- Los caracteres de control no se muestran: una secuencia de escape en una nota daría órdenes a la
+  terminal del PC. Lo mismo en «Últimas acciones» y en «Base de datos».
 
 ### Servicio
 - Situación del servicio, si arranca solo, si el agente responde y qué dependencias faltan (`tmux` o
@@ -129,5 +139,3 @@ ahí se escriben también contraseñas (`../documentos-generales-del-proyecto/07
 
 - Quitar servicio: el agente podría avisar a la app conectada antes de pararse, para que olvide el
   equipo (`contrato-api-fase3.md`, «Desemparejar», «Quitar el servicio»).
-- El escáner del QR en la app llega con la fase 8; hasta entonces los datos se escriben a mano.
-- Notas (fase 8): tendrán su propia tecla.

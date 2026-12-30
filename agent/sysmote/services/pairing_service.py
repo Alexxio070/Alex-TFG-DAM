@@ -12,8 +12,8 @@ PUERTO_HTTPS = 8443
 _BLOQUES = {(True, True): "█", (True, False): "▀", (False, True): "▄", (False, False): " "}
 
 
-def direccion_lan() -> str:
-    """Devuelve `ip:8443` con la IP del PC en la red local, o `127.0.0.1` si no hay red.
+def ip_lan() -> str | None:
+    """Devuelve la IP del PC en la red local, o `None` si no hay red.
 
     Conectar un socket UDP no envía ningún paquete: solo sirve para que el sistema elija la
     interfaz de salida y así saber la IP local.
@@ -21,10 +21,14 @@ def direccion_lan() -> str:
     with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as conexion:
         try:
             conexion.connect(("10.254.254.254", 1))
-            host = conexion.getsockname()[0]
+            return conexion.getsockname()[0]
         except OSError:
-            host = "127.0.0.1"
-    return f"{host}:{PUERTO_HTTPS}"
+            return None
+
+
+def direccion_lan() -> str:
+    """Devuelve `ip:8443` con la IP del PC en la red local, o `127.0.0.1` si no hay red."""
+    return f"{ip_lan() or '127.0.0.1'}:{PUERTO_HTTPS}"
 
 
 def identificador_iroh() -> str:

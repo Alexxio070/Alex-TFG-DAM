@@ -1,12 +1,12 @@
 # Tests del agente
 
-Documentación de los tests de [`agent/tests/`](../../agent/tests/): qué prueba cada archivo y para qué sirve. Hay 355 tests (342 del agente y 13 del túnel iroh), todos automáticos; ninguno requiere pasos manuales.
+Documentación de los tests de [`agent/tests/`](../../agent/tests/): qué prueba cada archivo y para qué sirve. Hay 399 tests (386 del agente y 13 del túnel iroh), todos automáticos; ninguno requiere pasos manuales.
 
 ```bash
 cd agent && .venv/bin/pytest -q
 ```
 
-**Aislamiento.** [`conftest.py`](../../agent/tests/conftest.py) redirige a una carpeta temporal, en todos los tests, la configuración (`config.toml`), la base de datos, el certificado TLS, la clave de iroh, el socket de los avisos y la unidad de systemd. Ningún test toca tu `~/.config/sysmote`, tu `~/.local/share/sysmote` ni tu `~/.config/systemd`. La fixture `systemd` sustituye en todos los tests las llamadas a `systemctl` y `loginctl` por un doble que solo apunta las órdenes, y cambia el puerto en el que se busca otro agente, para que uno real en marcha no influya. Las sesiones de tmux de los tests van a un servidor propio en esa carpeta: no se ven ni se tocan las terminales reales. También define la fixture `connection`: una base de datos vacía en esa carpeta, abierta igual que la abre el agente.
+**Aislamiento.** [`conftest.py`](../../agent/tests/conftest.py) redirige a una carpeta temporal, en todos los tests, la configuración (`config.toml`), la base de datos, el certificado TLS, la clave de iroh, el socket de los avisos y la unidad de systemd. Ningún test toca tu `~/.config/sysmote`, tu `~/.local/share/sysmote` ni tu `~/.config/systemd`. La fixture `systemd` sustituye en todos los tests las llamadas a `systemctl` y `loginctl` por un doble que solo apunta las órdenes, y cambia el puerto en el que se busca otro agente, para que uno real en marcha no influya. Las sesiones de tmux de los tests van a un servidor propio en esa carpeta: no se ven ni se tocan las terminales reales. La fixture `anuncios` sustituye el anuncio por mDNS: ningún test manda nada a la red. También define la fixture `connection`: una base de datos vacía en esa carpeta, abierta igual que la abre el agente.
 
 **Criterio.** Los repositorios no tienen tests propios: los tests de servicios, API y TUI los ejercitan sobre SQLite real. En la auditoría de simplificación se quitaron los tests repetidos; antes de quitar cada uno se rompió a propósito el código que protegía y se comprobó que otro test fallaba.
 
@@ -28,7 +28,8 @@ cd agent && .venv/bin/pytest -q
 | [`test_pairing_service.py`](../../agent/tests/test_pairing_service.py) | 6 | URI de emparejamiento y QR en texto | Unitario + lector real |
 | [`test_auth_service.py`](../../agent/tests/test_auth_service.py) | 63 | Registro, login, solicitud de login, sesiones y acciones de la TUI | Unitario (SQLite) |
 | [`test_api_auth.py`](../../agent/tests/test_api_auth.py) | 23 | Las rutas de autenticación y la protección de `/metrics` | Integración |
-| [`test_server.py`](../../agent/tests/test_server.py) | 11 | Los servidores reales (HTTPS, HTTP interno, iroh) y su ciclo de vida | Integración |
+| [`test_server.py`](../../agent/tests/test_server.py) | 13 | Los servidores reales (HTTPS, HTTP interno, iroh) y su ciclo de vida | Integración |
+| [`test_anuncio_lan.py`](../../agent/tests/test_anuncio_lan.py) | 6 | El anuncio en la red local: qué publica, cambio de IP, sin red, fallo de mDNS y desactivarlo | Unitario (mDNS simulado) |
 | [`test_tui_security.py`](../../agent/tests/test_tui_security.py) | 24 | El emparejamiento y las acciones de seguridad de la TUI | Interfaz (arnés de Textual) |
 | [`test_cli.py`](../../agent/tests/test_cli.py) | 4 | El comando `sysmote` y `sysmote serve` | Integración |
 | [`test_servicio_service.py`](../../agent/tests/test_servicio_service.py) | 13 | El servicio systemd de usuario, con `systemctl` y `loginctl` simulados | Unitario |
@@ -39,10 +40,12 @@ cd agent && .venv/bin/pytest -q
 | [`test_notificaciones.py`](../../agent/tests/test_notificaciones.py) | 13 | El historial de notificaciones y sus filtros | Integración |
 | [`test_notify.py`](../../agent/tests/test_notify.py) | 8 | `sysmote notify` y el socket del agente | Integración (socket real) |
 | [`test_reglas.py`](../../agent/tests/test_reglas.py) | 14 | Las rutas de las reglas de alerta | Integración |
+| [`test_notas.py`](../../agent/tests/test_notas.py) | 27 | Las notas del espacio compartido y sus rutas | Integración |
 | [`test_vigilancia_service.py`](../../agent/tests/test_vigilancia_service.py) | 16 | Cuándo avisa una regla de alerta, con métricas y reloj simulados | Unitario (SQLite) |
-| [`test_eventos.py`](../../agent/tests/test_eventos.py) | 10 | El envío de avisos al móvil por `WS /ws/events` | Integración |
+| [`test_eventos.py`](../../agent/tests/test_eventos.py) | 11 | El envío de avisos al móvil por `WS /ws/events` | Integración |
 | [`test_exportacion.py`](../../agent/tests/test_exportacion.py) | 5 | Exportar los datos y la estructura de la base de datos | Unitario (SQLite) |
 | [`test_tui_historial.py`](../../agent/tests/test_tui_historial.py) | 10 | Las últimas acciones y la base de datos en la TUI | Interfaz (arnés de Textual) |
+| [`test_tui_notas.py`](../../agent/tests/test_tui_notas.py) | 8 | La ventana «Notas» de la TUI | Interfaz (arnés de Textual) |
 
 ## `test_metrics.py`: endpoint `GET /metrics`
 
@@ -209,7 +212,7 @@ Arranca los servidores de `sysmote/server.py` en puertos libres, sin mocks. El d
 |---|---|---|
 | HTTPS | Responde, y el certificado que sirve tiene la huella de `tls_service`; no habla HTTP plano | Que la app compare una huella distinta de la mostrada en la TUI |
 | Extremo a extremo | `/metrics` da `401` sin token en los dos puertos; registro con el código, `/metrics` con el token por los dos puertos, login con solicitud pendiente y `429` al sexto intento fallido | Que el conjunto no funcione aunque cada pieza pase sola |
-| Ciclo de vida | `sysmote notify` llega al agente en marcha; detener libera los puertos, borra el socket y para la vigilancia de las reglas; salir de la TUI con `q` los para; un puerto ocupado se notifica sin tumbar el otro; con iroh el estado lo incluye y detener no se cuelga | Un agente que quede vivo tras cerrar la TUI |
+| Ciclo de vida | `sysmote notify` llega al agente en marcha; detener libera los puertos, borra el socket y para la vigilancia de las reglas; salir de la TUI con `q` los para; se anuncia en la red local mientras está en marcha, y arranca aunque el anuncio falle; un puerto ocupado se notifica sin tumbar el otro; con iroh el estado lo incluye y detener no se cuelga | Un agente que quede vivo tras cerrar la TUI |
 | Reinicio de iroh (2 casos: falla o termina), con el túnel simulado | El error se ve en el estado y el túnel vuelve a arrancar tras la espera | Quedarse sin acceso desde fuera hasta reiniciar el agente |
 
 ### `test_tui_security.py`: emparejamiento y seguridad
@@ -226,6 +229,17 @@ Usa el arnés de Textual con la base de datos real de la carpeta temporal.
 | Cambiar contraseña | Solo con el teclado; contraseña débil muestra los motivos; confirmación distinta da error; correcto cierra la sesión; cancelar no cambia nada | Cambios de contraseña sin validar |
 | Solicitud de login | Avisa en el panel y con cualquier ventana abierta (5 casos), una sola vez; `Intro` la rechaza; aprobarla cierra la sesión anterior cuando entra la nueva; si caduca o la app la cancela, el aviso se quita | Echar a un dispositivo sin confirmación, o no enterarse de la solicitud |
 | Servidores | El panel distingue cuál falla; un error se avisa con una notificación | Un servidor caído sin que se vea |
+
+## `test_anuncio_lan.py`: anuncio en la red local
+
+Usa la fixture `anuncios`, que apunta lo que se anunciaría.
+
+| Grupo | Qué comprueba | Qué fallo detecta |
+|---|---|---|
+| Contenido | Solo publica la IP, el puerto y la versión, por la interfaz de la red local, y se retira al parar | Dar a la red datos que identifiquen al PC, o seguir anunciado con el agente parado |
+| Red | Si cambia la IP, retira el anuncio y publica el nuevo; sin red espera | Que la app encuentre una dirección que ya no vale |
+| Fallos | Si mDNS falla, avisa una vez y lo reintenta | Llenar el registro del sistema o no volver a anunciarse |
+| Configuración | `anuncio = false`, u otro valor que no sea `true`, lo desactiva | Anunciarse cuando el usuario no quiere |
 
 ## Fase 4: instalación y servicio
 
@@ -325,6 +339,18 @@ Usa un tmux real, como `test_terminal.py`, y espera a que cada comando termine d
 | Validación | Datos fuera de rango, disco sin partición o partición en otra métrica dan `422` (10 casos); la temperatura puede pasar de 100 | Reglas que nunca avisarían o que avisarían sin parar |
 | Sesión | Las cuatro rutas dan `401` sin token | Reglas editables sin iniciar sesión |
 
+## `test_notas.py`: notas del espacio compartido
+
+| Grupo | Qué comprueba | Qué fallo detecta |
+|---|---|---|
+| CRUD | Crear, editar, listar y borrar; editar cambia la fecha y el tipo, pero no el origen | Datos que no se guardan |
+| Dos lados | Una nota creada en el PC se ve desde la API; si los dos editan la misma, queda el último cambio | Que la TUI y la app no vean lo mismo |
+| Listado | La última modificada, primero; la búsqueda no distingue mayúsculas y toma `%` y `_` como texto | Una búsqueda que devuelve de más |
+| Tipo | 13 textos con y sin enlaces, también con `ñ` y puntuación | Que el agente y la app no coincidan en qué es un enlace |
+| Validación | Vacía, solo espacios, demasiado larga, nula o con un texto no válido da `422`; cabe la longitud máxima | Notas vacías o un error `500` |
+| Errores | `404 nota_desconocida` si ya no existe; sin sesión, `401` | Una ruta abierta, o un error que la app confunda con un agente antiguo |
+| Base de datos anterior | Recibe la tabla sin perder datos | Un agente que no arranca al actualizar |
+
 ## `test_vigilancia_service.py`: comprobación de las reglas
 
 | Grupo | Qué comprueba | Qué fallo detecta |
@@ -344,6 +370,7 @@ Usa un tmux real, como `test_terminal.py`, y espera a que cada comando termine d
 | Otra base de datos | Un id que el agente no ha usado recibe todo | No volver a avisar tras reinstalar el agente |
 | Sesión | Sin ella, `401`; si se cierra, se desempareja o caduca con el WebSocket abierto, se corta con su motivo (3 casos) | Un móvil que sigue recibiendo avisos, o que no sabe por qué dejó de hacerlo |
 | Mensajes de la app | Se descartan sin cortar la conexión | Un corte por un mensaje inesperado |
+| Desconexión | Espera a que termine la consulta en marcha antes de cerrar la conexión a SQLite | Que el agente se caiga al desconectarse el móvil |
 
 ## `test_exportacion.py`: exportaciones
 
@@ -366,3 +393,14 @@ Usa un tmux real, como `test_terminal.py`, y espera a que cada comando termine d
 | Datos que dan acceso | Los tres hashes y el identificador de una solicitud de login no se ven | Enseñar un secreto al mostrar la pantalla |
 | Exportar | Las dos teclas crean sus archivos y dicen dónde | Teclas que no hacen nada |
 | Fallo al escribir | Avisa del error | Que la TUI se cierre |
+
+## `test_tui_notas.py`: ventana «Notas»
+
+| Test | Qué comprueba | Qué fallo detecta |
+|---|---|---|
+| Ver | Salen las notas del móvil, con sus corchetes tal cual | Una nota interpretada como formato de Textual |
+| Añadir | La nota se guarda con origen `pc` y sale la primera | Una nota que no llega al móvil |
+| No válida | Vacía, solo espacios o demasiado larga: avisa y conserva lo escrito (3 casos) | Perder el texto o cerrar la TUI |
+| Cancelar | `Esc` no guarda nada | Notas a medias |
+| Caracteres de control | No llegan a la terminal | Una nota que da órdenes a la terminal del PC |
+| Sin cuenta | La tecla no hace nada | Una nota sin dueño |

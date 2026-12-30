@@ -70,4 +70,7 @@ Switch:focus > .switch--slider { background: $primary 40%; }
 
 Input { border: round $foreground 25%; background: transparent; }
 Input:focus { border: round $primary; background-tint: transparent; }
+
+TextArea { border: round $foreground 25%; background: transparent; }
+TextArea:focus { border: round $primary; }
 """
