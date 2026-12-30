@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:provider/provider.dart';
 import 'package:provider/single_child_widget.dart';
 
+import 'data/repositories/agent_finder.dart';
 import 'data/repositories/auth_repository.dart';
 import 'data/repositories/macro_repository.dart';
 import 'data/repositories/metrics_repository.dart';
@@ -38,9 +39,11 @@ List<SingleChildWidget> buildProviders({
   required NoticeRepository Function(BuildContext) noticeRepositoryBuilder,
   required NoticeService noticeService,
   required RuleRepository Function(BuildContext) ruleRepositoryBuilder,
+  required AgentFinder agentFinder,
 }) {
   return [
     Provider<TokenStorage>(create: (_) => tokenStorage),
+    Provider<AgentFinder>(create: (_) => agentFinder),
     Provider<SettingsRepository>(create: (_) => settingsRepository),
     ChangeNotifierProvider(
       create: (context) => SettingsViewModel(context.read<SettingsRepository>()),

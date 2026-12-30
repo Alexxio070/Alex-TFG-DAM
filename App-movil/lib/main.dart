@@ -22,6 +22,7 @@ import 'data/iroh/iroh_auth_repository.dart';
 import 'data/iroh/iroh_connection.dart';
 import 'data/iroh/iroh_metrics_repository.dart';
 import 'data/local/android_notice_service.dart';
+import 'data/local/mdns_agent_finder.dart';
 import 'data/local/secure_token_storage.dart';
 import 'data/local/shared_preferences_settings_repository.dart';
 import 'features/auth/auth_viewmodel.dart';
@@ -87,6 +88,7 @@ Future<void> main() async {
         noticeRepositoryBuilder: (context) => AgentNoticeRepository(apiFor(context)),
         noticeService: AndroidNoticeService(),
         ruleRepositoryBuilder: (context) => AgentRuleRepository(apiFor(context)),
+        agentFinder: MdnsAgentFinder(),
       ),
       child: const SysmoteApp(),
     ),

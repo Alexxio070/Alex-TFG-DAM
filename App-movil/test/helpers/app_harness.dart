@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:sysmote/app.dart';
 import 'package:sysmote/app_providers.dart';
+import 'package:sysmote/data/repositories/agent_finder.dart';
 import 'package:sysmote/data/repositories/auth_repository.dart';
 import 'package:sysmote/data/repositories/macro_repository.dart';
 import 'package:sysmote/data/repositories/metrics_repository.dart';
@@ -13,6 +14,7 @@ import 'package:sysmote/data/repositories/notes_repository.dart';
 import 'package:sysmote/data/repositories/terminal_repository.dart';
 import 'package:sysmote/data/repositories/token_storage.dart';
 
+import '../fakes/fake_agent_finder.dart';
 import '../fakes/fake_auth_repository.dart';
 import '../fakes/fake_macro_repository.dart';
 import '../fakes/fake_metrics_repository.dart';
@@ -37,6 +39,7 @@ Widget app({
   FakeNoticeService? noticeService,
   FakeNoticeRepository? noticeRepository,
   FakeRuleRepository? ruleRepository,
+  AgentFinder? agentFinder,
 }) => MultiProvider(
   providers: buildProviders(
     authRepositoryBuilder: (_) => authRepository ?? FakeAuthRepository.loggedIn(),
@@ -53,6 +56,7 @@ Widget app({
     noticeRepositoryBuilder: (_) => noticeRepository ?? FakeNoticeRepository(),
     noticeService: noticeService ?? FakeNoticeService(),
     ruleRepositoryBuilder: (_) => ruleRepository ?? FakeRuleRepository(),
+    agentFinder: agentFinder ?? FakeAgentFinder(),
   ),
   child: const SysmoteApp(),
 );
