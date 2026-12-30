@@ -1,9 +1,9 @@
 """Servidores del agente: HTTPS para USB/LAN, HTTP interno para el túnel iroh y el túnel iroh.
 
-Los tres sirven la misma app de FastAPI (`main.py`) y corren, junto al socket de `sysmote notify`,
-en un hilo aparte con su propio bucle de eventos, para no bloquear la TUI ni quitarle el control de
-Ctrl+C. Por iroh no hace falta TLS propio: iroh ya cifra la conexión y autentica al agente por su
-identificador.
+Los tres sirven la misma app de FastAPI (`main.py`) y corren, junto al socket de `sysmote notify` y
+el anuncio en la red local, en un hilo aparte con su propio bucle de eventos, para no bloquear la
+TUI ni quitarle el control de Ctrl+C. Por iroh no hace falta TLS propio: iroh ya cifra la conexión y
+autentica al agente por su identificador.
 """
 
 import asyncio
@@ -12,7 +12,7 @@ import threading
 
 import uvicorn
 
-from sysmote import iroh_tunnel, rutas, socket_avisos
+from sysmote import anuncio_lan, iroh_tunnel, rutas, socket_avisos
 from sysmote.main import app
 from sysmote.services import pairing_service, tls_service, vigilancia_service
 from sysmote.services.servicio_service import PUERTO_INTERNO
@@ -42,6 +42,7 @@ class Servidores:
     ) -> None:
         cert, clave = tls_service.asegurar_certificado()
         self._puerto_interno = puerto_interno
+        self._puerto_https = puerto_https
         self._con_iroh = con_iroh
         self._https = uvicorn.Server(
             uvicorn.Config(
@@ -119,7 +120,8 @@ class Servidores:
             asyncio.create_task(self._ejecutar("interno", self._interno.serve())),
         ]
         avisos = asyncio.create_task(self._avisos())
-        tareas.append(avisos)
+        anuncio = asyncio.create_task(anuncio_lan.anunciar(self._puerto_https))
+        tareas += [avisos, anuncio]
         if self._con_iroh:
             tunel = asyncio.create_task(self._ejecutar("iroh", self._tunel()))
             tareas.append(tunel)
@@ -127,6 +129,7 @@ class Servidores:
         self._https.should_exit = True
         self._interno.should_exit = True
         avisos.cancel()
+        anuncio.cancel()
         if self._con_iroh:
             tunel.cancel()
         await asyncio.gather(*tareas, return_exceptions=True)

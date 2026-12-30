@@ -1,8 +1,10 @@
+import asyncio
 import subprocess
+from functools import partial
 
 import pytest
 
-from sysmote import database, rutas
+from sysmote import anuncio_lan, database, rutas
 from sysmote.services import servicio_service
 
 
@@ -45,6 +47,31 @@ def systemd(monkeypatch):
     monkeypatch.setattr(servicio_service, "_ejecutar", falso.ejecutar)
     monkeypatch.setattr(servicio_service, "PUERTO_INTERNO", 1)
     return falso
+
+
+class ZeroconfFalso:
+    """Sustituye a `AsyncZeroconf`: apunta lo que se anuncia y no manda nada a la red."""
+
+    def __init__(self, creados, interfaces, ip_version):
+        self.interfaces = interfaces
+        self.servicio = None
+        self.cerrado = False
+        creados.append(self)
+
+    async def async_register_service(self, servicio, allow_name_change):
+        self.servicio = servicio
+        return asyncio.sleep(0)
+
+    async def async_close(self):
+        self.cerrado = True
+
+
+@pytest.fixture(autouse=True)
+def anuncios(monkeypatch):
+    """Ningún test se anuncia en la red local; devuelve los anuncios que se habrían hecho."""
+    creados = []
+    monkeypatch.setattr(anuncio_lan, "AsyncZeroconf", partial(ZeroconfFalso, creados))
+    return creados
 
 
 @pytest.fixture
