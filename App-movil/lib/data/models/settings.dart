@@ -21,11 +21,17 @@ const kInvalidFingerprintMessage = 'La huella no es válida: son 64 caracteres h
 
 /// Unidad en la que se muestra la temperatura.
 enum TempUnit {
-  celsius,
-  fahrenheit;
+  celsius('°C'),
+  fahrenheit('°F');
+
+  const TempUnit(this.label);
+  final String label;
 
   /// Convierte [celsius] a esta unidad.
   double fromCelsius(double celsius) => this == fahrenheit ? celsius * 9 / 5 + 32 : celsius;
+
+  /// Convierte a °C un [value] en esta unidad.
+  double toCelsius(double value) => this == fahrenheit ? (value - 32) * 5 / 9 : value;
 }
 
 /// Cómo se llega al agente: red local/USB por HTTPS, o túnel iroh.

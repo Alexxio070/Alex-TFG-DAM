@@ -18,6 +18,7 @@ import '../fakes/fake_macro_repository.dart';
 import '../fakes/fake_metrics_repository.dart';
 import '../fakes/fake_notice_repository.dart';
 import '../fakes/fake_notice_service.dart';
+import '../fakes/fake_rule_repository.dart';
 import '../fakes/fake_terminal_repository.dart';
 import '../fakes/in_memory_settings_repository.dart';
 import '../fakes/in_memory_token_storage.dart';
@@ -33,6 +34,7 @@ Widget app({
   TerminalRepository? terminalRepository,
   FakeNoticeService? noticeService,
   FakeNoticeRepository? noticeRepository,
+  FakeRuleRepository? ruleRepository,
 }) => MultiProvider(
   providers: buildProviders(
     authRepositoryBuilder: (_) => authRepository ?? FakeAuthRepository.loggedIn(),
@@ -46,6 +48,7 @@ Widget app({
     metricsRepositoryBuilder: (_) => metricsRepository ?? FakeMetricsRepository(),
     noticeRepositoryBuilder: (_) => noticeRepository ?? FakeNoticeRepository(),
     noticeService: noticeService ?? FakeNoticeService(),
+    ruleRepositoryBuilder: (_) => ruleRepository ?? FakeRuleRepository(),
   ),
   child: const SysmoteApp(),
 );

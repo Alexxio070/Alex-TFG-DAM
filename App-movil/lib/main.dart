@@ -10,6 +10,7 @@ import 'app_providers.dart';
 import 'data/agent_api.dart';
 import 'data/agent_macro_repository.dart';
 import 'data/agent_notice_repository.dart';
+import 'data/agent_rule_repository.dart';
 import 'data/agent_terminal_repository.dart';
 import 'data/connection_mode_auth_repository.dart';
 import 'data/connection_mode_metrics_repository.dart';
@@ -38,7 +39,7 @@ Future<void> main() async {
   IrohConnection connectionFor(SettingsViewModel settings) =>
       irohConnection ??= IrohConnection(() => settings.irohId);
 
-  // Inicio, Terminal y avisos, por la conexión elegida en Ajustes.
+  // Inicio, Terminal, avisos y reglas, por la conexión elegida en Ajustes.
   AgentApi Function() apiFor(BuildContext context) {
     final settings = context.read<SettingsViewModel>();
     final auth = context.read<AuthViewModel>();
@@ -86,6 +87,7 @@ Future<void> main() async {
         },
         noticeRepositoryBuilder: (context) => AgentNoticeRepository(apiFor(context)),
         noticeService: AndroidNoticeService(),
+        ruleRepositoryBuilder: (context) => AgentRuleRepository(apiFor(context)),
       ),
       child: const SysmoteApp(),
     ),
