@@ -3,7 +3,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
-
+import 'package:sysmote/app.dart';
 import 'package:sysmote/data/models/home_item.dart';
 import 'package:sysmote/data/models/macro_run.dart';
 import 'package:sysmote/data/repositories/agent_exceptions.dart';
@@ -13,6 +13,7 @@ import 'package:sysmote/features/auth/auth_viewmodel.dart';
 import 'package:sysmote/features/home/power_command.dart';
 import 'package:sysmote/features/home/widgets/item_tile.dart';
 import 'package:sysmote/features/home/widgets/trash_indicator.dart';
+import 'package:sysmote/features/settings/settings_viewmodel.dart';
 
 import 'fakes/fake_macro_repository.dart';
 import 'fakes/fake_terminal_repository.dart';
@@ -63,6 +64,22 @@ void main() {
     await gesture.up();
     await tester.pumpAndSettle();
   }
+
+  testWidgets('pide el aviso al terminar solo si está activado en Ajustes', (tester) async {
+    await pumpHome(tester);
+    final context = tester.element(find.byType(SysmoteApp));
+    final settings = Provider.of<SettingsViewModel>(context, listen: false);
+
+    for (final notify in [false, true]) {
+      await settings.setNotifyOnFinish(notify);
+      await tester.tap(find.text('Silenciar'));
+      await tester.pumpAndSettle(const Duration(seconds: 3));
+      await tester.tap(find.text('Cerrar'));
+      await tester.pumpAndSettle();
+    }
+
+    expect(repo.notified, [false, true]);
+  });
 
   testWidgets('una macro rápida se queda en Inicio y enseña lo que ha escrito', (tester) async {
     await pumpHome(tester);
@@ -237,9 +254,9 @@ void main() {
   ) async {
     repo.output = 'línea uno';
     await pumpHome(tester);
-    await repo.run('m1', window: false);
+    await repo.run('m1', window: false, notify: false);
     repo.result = RunState.error;
-    await repo.run('m2', window: false);
+    await repo.run('m2', window: false, notify: false);
 
     await tester.tap(find.bySemanticsLabel('Historial de macros'));
     await tester.pumpAndSettle();

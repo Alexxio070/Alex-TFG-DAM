@@ -30,8 +30,9 @@ abstract class MacroRepository {
   /// Guarda el orden y el contenido de las carpetas. [items] debe traer toda la cuadrícula.
   Future<void> saveLayout(List<HomeItem> items);
 
-  /// Ejecuta la macro en una terminal nueva, con una ventana en el PC si [window].
-  Future<StartedRun> run(String id, {required bool window});
+  /// Ejecuta la macro en una terminal nueva, con una ventana en el PC si [window]. Con [notify],
+  /// el PC manda un aviso cuando termine.
+  Future<StartedRun> run(String id, {required bool window, required bool notify});
 
   /// Las últimas ejecuciones, de una macro o de todas, con la más reciente primero.
   Future<List<MacroRun>> runs({String? macroId});

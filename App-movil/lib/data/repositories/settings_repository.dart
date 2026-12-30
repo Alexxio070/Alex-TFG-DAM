@@ -32,7 +32,7 @@ class SettingsData {
   /// Las terminales nuevas abren también una ventana en el PC.
   final bool termWindow;
 
-  /// Avisar cuando termine una macro. Se usará desde la fase 6, con las notificaciones.
+  /// Pedir al PC un aviso cuando termine cada macro.
   final bool notifyOnFinish;
 
   /// Mantener la conexión en segundo plano para recibir los avisos del PC.

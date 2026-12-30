@@ -146,11 +146,11 @@ class AgentMacroRepository implements MacroRepository {
   );
 
   @override
-  Future<StartedRun> run(String id, {required bool window}) async {
+  Future<StartedRun> run(String id, {required bool window, required bool notify}) async {
     final body = await _api().request(
       'POST',
       '/acciones/${_number(id)}/ejecutar',
-      body: {'ventana': window},
+      body: {'ventana': window, 'notificar': notify},
     );
     return parseReply(
       () => (runId: (body as Map)['id'] as int, terminalId: body['terminal'] as String),

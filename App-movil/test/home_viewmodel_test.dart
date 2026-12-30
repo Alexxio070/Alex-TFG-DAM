@@ -24,7 +24,7 @@ void main() {
       InMemoryTokenStorage()..write('token-fake'),
     );
     await Future<void>.delayed(Duration.zero);
-    final vm = HomeViewModel(repo, auth, openWindow: () => false);
+    final vm = HomeViewModel(repo, auth, openWindow: () => false, notifyOnFinish: () => false);
     addTearDown(vm.dispose);
     await vm.load();
     return vm;

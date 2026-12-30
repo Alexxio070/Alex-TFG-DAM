@@ -117,7 +117,7 @@ void main() {
     await repo.saveLayout([folder, const Macro(id: 'm2', label: 'b', command: 'c')]);
     await repo.updateFolder('f5', name: 'Web', color: kAccentColors[1]);
     await repo.deleteFolder('f5', keepMacros: true);
-    final started = await repo.run('m1', window: true);
+    final started = await repo.run('m1', window: true, notify: true);
     await repo.clearRuns(macroId: 'm1');
 
     expect(started, (runId: 7, terminalId: 'abc'));
@@ -126,7 +126,7 @@ void main() {
       'PUT /orden {"elementos":[{"tipo":"grupo","id":5,"acciones":[1]},{"tipo":"accion","id":2}]}',
       'PUT /grupos/5 {"nombre":"Web","color":1}',
       'DELETE /grupos/5?modo=mover',
-      'POST /acciones/1/ejecutar {"ventana":true}',
+      'POST /acciones/1/ejecutar {"ventana":true,"notificar":true}',
       'DELETE /ejecuciones?accion=1',
     ]);
   });
