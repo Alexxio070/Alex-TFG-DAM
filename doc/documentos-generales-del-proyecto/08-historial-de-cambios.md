@@ -108,6 +108,7 @@ Este documento recoge, por orden cronológico, las cosas que **originalmente era
 | 30/12/2026 | App | Recepción de avisos en segundo plano | Aplicado |
 | 30/12/2026 | App | Recuperar los avisos cuando el móvil cierra la app | Aplicado |
 | 30/12/2026 | App | Sección «Avisos» con el historial | Aplicado |
+| 30/12/2026 | App | Pantallas de las reglas de alerta y retirada de «Alerta de temperatura» | Aplicado |
 
 ---
 
@@ -1019,4 +1020,13 @@ Correcciones aplicadas tras revisar todos los documentos frente al código:
 - **Decisiones:** abrir un aviso lo marca como leído; vaciar borra también los que ocultan los filtros, porque el agente no borra por filtro, y la confirmación lo dice.
 - **Límite conocido:** con «Recibir avisos» apagado la lista no se actualiza sola; hay que deslizar hacia abajo o volver a entrar. No se filtra por fecha, aunque el agente lo admite.
 - **Afecta a:** `09`, `doc/ui/`, `doc/agente/notificaciones.md` y esta entrada. Código: `App-movil/`.
+- **Estado:** aplicado. Comprobado con las pruebas automáticas y en el emulador.
+
+### 30/12/2026 — Pantallas de las reglas de alerta y retirada de «Alerta de temperatura»
+
+- **Qué era:** el agente ya comprobaba las reglas, pero no se podían crear desde la app. En Ajustes, «Alerta de temperatura» ponía el valor en rojo en Métricas al pasar de un límite, sin avisar.
+- **Qué es ahora:** desde «Avisos» se abren las reglas de alerta: lista con interruptor y formulario para crear, editar y borrar. «Alerta de temperatura» y su límite se han quitado.
+- **Decisiones:** se quita esa opción porque se confundía con las reglas, que sí avisan; las duraciones se escriben en minutos, con decimales; la app valida los mismos límites que el agente.
+- **Límite conocido:** la regla crea el aviso en el historial, pero para que llegue como notificación hace falta «Recibir avisos» activado. El mensaje del aviso lleva la temperatura siempre en °C.
+- **Afecta a:** `01` §3, `09`, `doc/ui/`, `doc/agente/notificaciones.md` y esta entrada. Código: `App-movil/`.
 - **Estado:** aplicado. Comprobado con las pruebas automáticas y en el emulador.
