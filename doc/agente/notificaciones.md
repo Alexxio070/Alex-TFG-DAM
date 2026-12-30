@@ -122,6 +122,6 @@ El código está en `api/eventos.py`; lo que comparte con la terminal, en `api/w
 
 ## Base de datos
 
-- **`notificacion`:** los `id` no se repiten aunque se vacíe el historial, porque el móvil pedirá los avisos posteriores al último que recibió. Al borrar una regla o una ejecución, sus avisos se conservan sin esa referencia.
+- **`notificacion`:** los `id` no se repiten aunque se vacíe el historial, porque el móvil pide los avisos posteriores al último que recibió. Al borrar una regla o una ejecución, sus avisos se conservan sin esa referencia.
 - **`regla_alerta`:** una fila por regla. `particion` solo se rellena en las de disco.
 - **`ejecucion.notificar`:** si hay que avisar cuando termine. Se añadió con la migración 2 (esquema 3).

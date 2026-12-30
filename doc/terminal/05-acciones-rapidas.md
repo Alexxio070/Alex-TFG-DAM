@@ -9,7 +9,7 @@ Ejecutar una acción es abrir una terminal como las demás, pero con su comando 
 1. El agente apunta la ejecución en la tabla `ejecucion`, en curso.
 2. Abre una sesión de tmux y ejecuta en ella `$SHELL -l -i -c "<comando>"`, para que valgan los alias y variables del usuario. Antes del comando limpia la pantalla, porque algunas configuraciones muestran un mensaje al arrancar.
 3. Cuando el comando termina, tmux conserva la pantalla (`remain-on-exit`) y lanza `python -m sysmote.fin_accion <terminal>` (*hook* `pane-died`).
-4. Ese proceso guarda el código de salida y los últimos 2000 caracteres de la salida. Después cierra la sesión, salvo si el comando ha fallado.
+4. Ese proceso guarda el código de salida, los últimos 2000 caracteres de la salida y, si se pidió, el aviso. Después cierra la sesión, salvo si el comando ha fallado.
 
 El paso 4 es un proceso aparte, así que el resultado se guarda aunque el agente se haya parado mientras tanto.
 
@@ -41,12 +41,12 @@ Todas las rutas exigen la sesión iniciada.
 | `POST /grupos` · `PUT /grupos/{id}` | `{"nombre", "color"}`, con el color de 0 a 5 | `201` · `200`, con el grupo |
 | `DELETE /grupos/{id}?modo=` | `mover` deja sueltas sus acciones; `borrar` las borra | `204` |
 | `GET /acciones` | — | `200 {"acciones": [{"id", "grupo_id", "nombre", "comando", "icono", "confirmar", "orden"}]}` |
-| `POST /acciones` · `PUT /acciones/{id}` | `{"nombre", "comando", "icono", "confirmar"}`; el comando, de hasta 4000 caracteres y sin el carácter nulo | `201` · `200`, con la acción |
+| `POST /acciones` · `PUT /acciones/{id}` | `{"nombre", "comando", "icono", "confirmar"}`; el nombre, de 1 a 50 caracteres; el comando, de hasta 4000 y sin el carácter nulo; el icono, `volume`, `lock`, `moon` o `bolt` (por defecto) | `201` · `200`, con la acción |
 | `DELETE /acciones/{id}` | — | `204`; borra también su historial |
 | `PUT /orden` | `{"elementos": [{"tipo": "accion", "id": 1}, {"tipo": "grupo", "id": 2, "acciones": [3]}]}` | `204` |
 | `POST /acciones/{id}/ejecutar` | `{"ventana": false, "notificar": false}`; `notificar` guarda un aviso cuando termine ([detalle](../agente/notificaciones.md)) | `201 {"id", "terminal", "ventana"}`: la ejecución y su terminal |
-| `GET /ejecuciones?accion=` | La acción es opcional | `200 {"ejecuciones": […]}`: las 200 últimas, sin la salida |
-| `GET /ejecuciones/{id}` | — | `200`, con la salida |
+| `GET /ejecuciones?accion=` | La acción es opcional | `200 {"ejecuciones": [{"id", "accion_id", "accion", "terminal_id", "comando", "inicio", "fin", "estado", "codigo_salida"}]}`: las 200 últimas, sin la salida. En curso, `estado` es `en_curso` y `fin` es `null` |
+| `GET /ejecuciones/{id}` | — | `200`, con los mismos datos y `salida` |
 | `DELETE /ejecuciones/{id}` · `DELETE /ejecuciones?accion=` | — | `204` |
 
 `PUT /orden` lleva la cuadrícula completa: si no coincide con lo que hay guardado (otro cambio se adelantó), se rechaza y la app vuelve a cargarla.

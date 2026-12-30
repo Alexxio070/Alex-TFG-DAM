@@ -1172,6 +1172,7 @@ Correcciones aplicadas tras revisar todos los documentos frente al código:
 - **Corregido frente al código:** los repositorios del agente son módulos con funciones, no clases; las métricas van por REST, no por WebSocket; `config.toml` solo tiene dos ajustes; la app no usa `/capacidades` ni avisa si cambia la versión de la API.
 - **Puesto al día:** el README del agente (avisos y escáner de QR), el estado de las fases, las secciones de la app, iroh en el emulador, las imágenes en las notas y la versión mínima de Android (7).
 - **Añadido:** la respuesta de `GET /metrics` en el contrato y las referencias que faltaban en el índice de funciones.
+- **Segunda pasada, cada documento junto a su código:** el diálogo de la TUI para dejar entrar a otro móvil, las fechas en UTC, cuándo se crea el certificado, los campos de `/ejecuciones`, qué ViewModels conservan su estado, la gráfica de métricas (empieza plana, sin historial) y el relé de iroh, que no se puede configurar.
 - **Índice de este documento:** faltaban las filas de cinco entradas del 17 y el 18/11/2026.
 - **Referencias:** los documentos ya no remiten a `CLAUDE.md`, que no está en el repositorio.
 - **Pendiente:** las capturas de las pantallas nuevas, la tabla de casos de prueba para la memoria y, en el código, el aviso de versión y la lista de `/capacidades`.

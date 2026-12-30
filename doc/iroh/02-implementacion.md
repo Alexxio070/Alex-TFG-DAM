@@ -6,8 +6,8 @@ Qué hace cada pieza de código de la integración de iroh, implementada en la f
 
 ```
 App                                                         Agente
-  modo Local → HttpMetricsRepository, HttpAuthRepository ── HTTPS (huella fijada) ──► API (8443, red local)
-  modo iroh  → IrohMetricsRepository, IrohAuthRepository
+  modo Local → HttpMetricsRepository, HttpAuthRepository, HttpAgentApi ── HTTPS (huella fijada) ──► API (8443, red local)
+  modo iroh  → IrohMetricsRepository, IrohAuthRepository, IrohAgentApi
                  └─ IrohConnection (una, compartida) ── iroh ──► iroh_tunnel.py ── TCP ──► API (127.0.0.1:8444, HTTP interno)
 ```
 
@@ -48,6 +48,7 @@ Patrón *dumbpipe* (ver `01-que-es-y-como-funciona.md` §5). Piezas:
 |---|---|---|
 | Conectar | 5 s | Si el identificador no es alcanzable, no se queda esperando para siempre |
 | Petición | 3 s | Mismo tiempo que usa `HttpMetricsRepository`; si el agente se cuelga a medias, no se congela la gráfica |
+| Petición de `IrohAgentApi` | 8 s | Suma los dos anteriores: cubre conectar y responder |
 
 ### Selección del modo: `App-movil/lib/data/connection_mode_metrics_repository.dart`
 

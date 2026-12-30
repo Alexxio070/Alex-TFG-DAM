@@ -198,7 +198,7 @@ GNU/Linux: /proc y /sys · systemd (usuario)
 **Agente:**
 - **Rutas de la API:** reciben peticiones, validan datos de entrada (Pydantic) y devuelven respuestas.
 - **Servicios:** lógica de negocio (ejecución de acciones, evaluación de reglas de alerta, gestión de sesiones…).
-- **Repositorios:** único punto de acceso a SQLite (un módulo por tabla: `usuario_repository.py`, `grupo_repository.py`, `accion_repository.py`, `nota_repository.py`…).
+- **Repositorios:** único punto de acceso a los datos: SQLite, las métricas (`psutil`) y las sesiones de tmux (para SQLite, un módulo por tabla: `usuario_repository.py`, `grupo_repository.py`, `accion_repository.py`, `nota_repository.py`…).
 - **Modelos:** clases de datos que representan cada entidad.
 
 ### 4.3 Comunicación
@@ -222,8 +222,7 @@ iroh identifica a cada equipo por su clave pública. La conexión empieza a trav
 ## 5. Seguridad
 
 ### 5.1 Configuración inicial, registro y emparejamiento
-El usuario escribe `sysmote` en el PC y se abre la **TUI** (interfaz de texto, ver 8.1). Si no hay ningún móvil con sesión, se abre sola la ventana de emparejamiento. Cuando aún no hay cuenta, además:
-- genera un certificado TLS autofirmado propio del equipo;
+El usuario escribe `sysmote` en el PC y se abre la **TUI** (interfaz de texto, ver 8.1). Si no hay ningún móvil con sesión, se abre sola la ventana de emparejamiento. El agente crea la primera vez que arranca un certificado TLS autofirmado propio del equipo. Cuando aún no hay cuenta, la ventana además:
 - abre el **modo registro** y muestra en la terminal un **código QR** con la dirección, la huella del certificado, el identificador iroh y un **código de registro de un solo uso** con caducidad corta.
 
 La app escanea el QR con la cámara (`flutter_zxing`), comprueba su formato, guarda la huella del certificado (**certificate pinning**) y busca el PC en la red local y, si no responde, por iroh. Después abre el formulario para crear el usuario y la contraseña, sin pedir el código. El código no se guarda en el móvil. Si el móvil ya estaba emparejado, pide confirmación antes de cambiar nada. El agente comprueba el código de registro, guarda la contraseña con hash **Argon2** y **cierra el modo registro** en cuanto se crea la primera cuenta. Un código caducado o ya usado no sirve.
@@ -235,7 +234,7 @@ La TUI no crea la cuenta: solo abre el modo registro. La cuenta la crea la app c
 ### 5.2 Autenticación
 - Login con usuario y contraseña; el agente devuelve un **token de sesión** aleatorio que se guarda con hash en SQLite.
 - El token se guarda en el móvil en almacenamiento cifrado (Android Keystore) y en memoria para las peticiones. Sin sesión, la app solo muestra el login. Si el agente no responde, un token guardado no se borra (puede ser solo un fallo de red); sí se borra con un `401`.
-- **Una sola sesión activa:** si ya hay una, un nuevo login no la sobrescribe hasta que el usuario lo confirme en la TUI del PC (diálogo «Hay una sesión activa en…, ¿quieres cerrarla e iniciar una nueva?»). La anterior se cierra cuando la nueva entra: si se cancela en el móvil, se mantiene.
+- **Una sola sesión activa:** si ya hay una, un nuevo login no la sobrescribe hasta que el usuario lo confirme en la TUI del PC (diálogo «… quiere entrar. ¿Cerrar la sesión de … y dejarlo pasar?»). La anterior se cierra cuando la nueva entra: si se cancela en el móvil, se mantiene.
 - **Revocación:** «Cerrar sesión» en la TUI (tecla `x`) invalida la sesión y cierra las terminales; cambiar la contraseña desde la TUI también.
 - **Límite de intentos:** se permiten 5 intentos fallidos seguidos y el 6.º queda bloqueado (`429`) durante 10 minutos por defecto, configurable (`doc/agente/contrato-api-fase3.md` §5).
 - **Mínimo privilegio:** el agente se ejecuta como servicio de usuario, nunca como root ni con `sudo`.
@@ -286,7 +285,7 @@ Los comandos escritos en la terminal remota no se guardan, ni en esta base de da
                          └──────────────┘
 ```
 
-*(`accion_rapida` también referencia a `usuario` para las acciones "Sin grupo". La tabla `nota` cuelga de `usuario` con relación 1:N; no se dibuja para no complicar el diagrama.)*
+*(`accion_rapida` también referencia a `usuario` para las acciones "Sin grupo". Para no complicar el diagrama no se dibujan `nota` y `solicitud_login`, que cuelgan de `usuario` con relación 1:N, ni `codigo_registro`, que no tiene relaciones.)*
 
 ### 6.2 Tablas
 
@@ -425,8 +424,8 @@ Métodos y alternativas descartadas: `02` §8.4. Tabla operativa del entorno de 
 - **Temperaturas:** dependen de los sensores que exponga el kernel en `/sys/class/hwmon`. Las GPU NVIDIA con controlador propietario no aparecen ahí; su soporte (vía `nvidia-smi`) es opcional.
 - **Apagado o reinicio con una acción rápida:** el control de energía queda fuera del proyecto (`07` §3.10), pero el usuario puede guardar un comando como `systemctl poweroff`. Con la política por defecto de systemd, polkit lo permite si el usuario tiene una sesión activa, pero pide autorización si no la tiene (por ejemplo, con *linger* y nadie conectado) o si la distribución endurece la política.
 - **Batería del móvil:** el servicio en primer plano consume algo de batería y muestra una notificación persistente, que es el comportamiento estándar de Android. Desde Android 14 el usuario puede descartarla, y sin el permiso `POST_NOTIFICATIONS` solo aparece en el gestor de tareas.
-- **Desemparejamiento al desinstalar:** desinstalar la app del móvil o el agente del PC **no desempareja automáticamente**. Android no avisa a una app cuando se desinstala, y la app no puede distinguir un agente desinstalado de un PC apagado. El emparejamiento se deshace con «Desemparejar» en la TUI o en la app o por caducidad de la sesión (7 días); quitar el servicio no avisa a la app; la TUI muestra la última conexión de cada dispositivo (contrato en `doc/agente/contrato-api-fase3.md`).
-- **Relés públicos de iroh:** gratuitos pero con límites de tráfico que pueden cambiar y sin garantía de disponibilidad; el propio proyecto iroh los considera aptos solo para desarrollo y uso aficionado (para un producto real recomienda relés gestionados o propios). Se puede configurar un relé propio.
+- **Desemparejamiento al desinstalar:** desinstalar la app del móvil o el agente del PC **no desempareja automáticamente**. Android no avisa a una app cuando se desinstala, y la app no puede distinguir un agente desinstalado de un PC apagado. El emparejamiento se deshace con «Desemparejar» en la TUI o en la app o por caducidad de la sesión (7 días); quitar el servicio no avisa a la app; la TUI muestra la última conexión del móvil que tiene la sesión (contrato en `doc/agente/contrato-api-fase3.md`).
+- **Relés públicos de iroh:** gratuitos pero con límites de tráfico que pueden cambiar y sin garantía de disponibilidad; el propio proyecto iroh los considera aptos solo para desarrollo y uso aficionado (para un producto real recomienda relés gestionados o propios). El agente usa siempre los públicos: un relé propio queda como idea de futuro (`06` §6).
 - **Android 17 y red local:** las apps que declaren `targetSdk` 37 o superior deben pedir el permiso `ACCESS_LOCAL_NETWORK` para conectar con equipos de la red local y usar mDNS. Flutter 3.47 declara `targetSdk` 36 y el móvil de pruebas usa Android 15, así que de momento no aplica; al subir a 37 habrá que pedirlo en la pantalla de conexión. *Pendiente de confirmar:* si afecta a iroh cuando la conexión pasa a directa dentro de la red local.
 
 ---

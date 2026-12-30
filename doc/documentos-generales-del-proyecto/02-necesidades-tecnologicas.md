@@ -47,6 +47,7 @@ Cada bloque sigue el mismo esquema:
 | Iconos | `flutter_svg` | Iconos del diseño como SVG, con el color del tema |
 | Abrir enlaces | `url_launcher` | Abrir en el navegador los enlaces de las notas |
 | Guardar token y huella de forma segura | `flutter_secure_storage` | Usa el Keystore de Android |
+| Comprobar la huella del certificado | `crypto` | Calcula el SHA-256 del certificado para compararlo con la huella guardada |
 | Descubrir el PC en la red local | `bonsoir` | Cliente mDNS/DNS-SD, sobre el buscador de servicios de Android (versión 7.1.6, comprobada en pub.dev el 30/12/2026) |
 | Escanear QR | `flutter_zxing` | Registro y emparejamiento con el QR de la TUI (versión 4.2.0, comprobada en pub.dev el 30/12/2026). Lee el QR en el móvil sin ML Kit ni servicios de Google; `mobile_scanner` se descartó por depender de ML Kit. Compila su motor en C++, así que hace falta un compilador también para los tests |
 | Gestión de estado (ViewModels del patrón MVVM) | `provider` | Sencillo para empezar; Riverpod como alternativa si crece |
@@ -58,7 +59,7 @@ Cada bloque sigue el mismo esquema:
 ## 2. Agente en el PC
 
 ### 2.1 Lenguaje y servidor
-- **Necesidad:** un programa que se ejecute en segundo plano, acceda al sistema (procesos, PTY, D-Bus) y atienda peticiones del móvil de forma concurrente.
+- **Necesidad:** un programa que se ejecute en segundo plano, acceda al sistema (procesos, métricas, sesiones de terminal) y atienda peticiones del móvil de forma concurrente.
 - **Tipo de tecnología:** lenguaje con buen acceso al sistema + framework web asíncrono.
 - **Elección:** **Python 3.11+ con FastAPI y Uvicorn.**
   - Python tiene las librerías de sistema más maduras para este caso (psutil, zeroconf, bindings de iroh) y permite desarrollar rápido.
@@ -119,7 +120,7 @@ Cada bloque sigue el mismo esquema:
 - **Elección (decidida el 12/10/2026):**
   - **Textual** para la TUI: al escribir `sysmote` se abre un panel que se maneja con el teclado. Es un framework de Python para aplicaciones de terminal (licencia MIT), con widgets como `DataTable`, pantallas modales y una API de *workers* para tareas largas o de red sin bloquear la interfaz.
   - **Typer** solo para `sysmote serve` y `sysmote notify`.
-  - **qrcode** para dibujar el QR en la terminal (licencia BSD; `print_ascii()` lo genera con caracteres de texto).
+  - **qrcode** para dibujar el QR en la terminal (licencia BSD; el agente usa su matriz, `get_matrix()`, y la pinta con bloques de texto).
 - **Alternativas descartadas:**
   - *Solo CLI con Typer:* el autor prefiere botones para no tener que recordar comandos.
   - *curses* (estándar de Python): de bajo nivel, hay que dibujar a mano cada elemento.
@@ -193,7 +194,7 @@ Cada bloque sigue el mismo esquema:
 ### 5.1 Cifrado del tráfico
 - **Necesidad:** que nadie pueda leer ni modificar el tráfico, incluida la terminal.
 - **Tipo de tecnología:** TLS con certificado autofirmado y fijado (*certificate pinning*).
-- **Elección:** **TLS** (el servidor acepta 1.2 y 1.3: no se fuerza la 1.3 para no dejar fuera a clientes antiguos) con un certificado generado desde la TUI en la configuración inicial (librería `cryptography` 50.0, versión comprobada en PyPI el 18/11/2026). La app guarda su huella al escanear el QR. Dentro del túnel iroh no se añade este TLS: iroh ya cifra con QUIC (TLS 1.3) y autentica al agente por su clave pública, así que el identificador iroh cumple el papel de la huella y el login sigue siendo obligatorio. Se descartó repetir el TLS dentro del túnel porque `SecureSocket` de Dart está pensado para sockets y no para un *stream* arbitrario como el de iroh (no se ha comprobado con una prueba).
+- **Elección:** **TLS** (el servidor acepta 1.2 y 1.3: no se fuerza la 1.3 para no dejar fuera a clientes antiguos) con un certificado que el agente genera la primera vez que arranca (librería `cryptography` 50.0, versión comprobada en PyPI el 18/11/2026). La app guarda su huella al escanear el QR. Dentro del túnel iroh no se añade este TLS: iroh ya cifra con QUIC (TLS 1.3) y autentica al agente por su clave pública, así que el identificador iroh cumple el papel de la huella y el login sigue siendo obligatorio. Se descartó repetir el TLS dentro del túnel porque `SecureSocket` de Dart está pensado para sockets y no para un *stream* arbitrario como el de iroh (no se ha comprobado con una prueba).
 - **Alternativas descartadas:** *certificados de una autoridad pública (Let's Encrypt):* requieren dominio público; no aplica a un PC doméstico.
 
 ### 5.2 Autenticación

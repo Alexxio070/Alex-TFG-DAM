@@ -18,7 +18,7 @@ La app nunca accede al PC directamente: siempre pide las cosas al agente, y es e
 **Qué se puede hacer con ella:**
 - usar una terminal real del PC desde el móvil, como si se estuviera delante;
 - ver en vivo cómo va el PC (uso de CPU, temperatura, memoria, disco);
-- ver qué procesos corren en el PC y cuánto consumen, buscarlos, congelarlos o cerrarlos;
+- ver qué procesos corren en el PC y cuánto consumen, buscarlos, congelarlos o cerrarlos (llega en la fase 8);
 - guardar comandos frecuentes como botones de un toque (por ejemplo, «actualizar el sistema» o «hacer una copia de seguridad»);
 - dejar notas de texto o enlaces compartidos entre el móvil y el PC;
 - recibir en el móvil un aviso cuando pase algo en el PC (un proceso largo termina, la CPU se calienta demasiado…).
@@ -37,7 +37,7 @@ Antes de poder usar la app, hay que emparejar el móvil con el PC una vez. En el
 
 ### Iniciar sesión y seguridad
 
-Una vez emparejados, cada vez que se usa la app hay que iniciar sesión con el usuario y la contraseña creados al emparejar. El PC guarda la contraseña de forma que ni él mismo puede leerla directamente (solo puede comprobar si una contraseña es correcta, no recuperarla). Si alguien intenta adivinar la contraseña a base de probar, el sistema bloquea el acceso diez minutos cada cinco fallos seguidos. Y en cualquier momento se puede, desde el propio PC, cerrar la sesión y todas las terminales abiertas, por ejemplo si se pierde el teléfono.
+Una vez emparejados, se inicia sesión con el usuario y la contraseña creados al emparejar. La sesión dura siete días; después hay que volver a escribirlos. El PC guarda la contraseña de forma que ni él mismo puede leerla directamente (solo puede comprobar si una contraseña es correcta, no recuperarla). Si alguien intenta adivinar la contraseña a base de probar, el sistema bloquea el acceso diez minutos cada cinco fallos seguidos. Y en cualquier momento se puede, desde el propio PC, cerrar la sesión y todas las terminales abiertas, por ejemplo si se pierde el teléfono.
 
 ### Terminal remota
 
@@ -48,6 +48,8 @@ Es la función principal del proyecto: usar la shell real del PC (la misma termi
 La app muestra en tiempo real cómo está el PC: cuánto está trabajando el procesador, a qué temperatura está, cuánta memoria y espacio en disco queda libre. Los datos se actualizan cada segundo y se ven como gráficas, no solo como números, para poder ver de un vistazo si algo se está disparando.
 
 ### Procesos
+
+*Prevista para la fase 8: todavía no está en la app.*
 
 Una sección de la app muestra todos los procesos que corren en el PC y cuánto consumen (procesador y memoria). Se pueden buscar por nombre o por identificador (PID) y actuar sobre ellos: cerrarlos (primero de forma ordenada y, si no responden, a la fuerza) o congelarlos para que dejen de consumir sin cerrarlos, y reanudarlos después. Ambas acciones piden confirmación. Solo se puede actuar sobre los procesos del propio usuario, no sobre los del sistema.
 

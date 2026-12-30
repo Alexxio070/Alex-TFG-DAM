@@ -53,7 +53,7 @@ Todas las rutas exigen el token de sesión. Los errores siguen el formato del [c
 
 | Ruta | Petición | Respuesta |
 |---|---|---|
-| `POST /terminales` | `{"ventana": false}`, opcional | `201 {"id": "3f9a1c02", "ventana": false}`; `ventana` dice si se ha lanzado la ventana en el PC |
+| `POST /terminales` | `{"ventana": false}`; el cuerpo es obligatorio y `ventana`, opcional | `201 {"id": "3f9a1c02", "ventana": false}`; `ventana` dice si se ha lanzado la ventana en el PC |
 | `GET /terminales` | — | `200 {"terminales": [{"id": "...", "creada": "2026-12-23T20:00:39+01:00"}]}`, de la más antigua a la más nueva |
 | `DELETE /terminales/{id}` | — | `204`; cierra la sesión, lo que se ejecute en ella y su ventana |
 | `WS /ws/terminal/{id}` | Token en la cabecera `Authorization` del *handshake* | Engancha: envía la pantalla con su historial y sigue en vivo |
