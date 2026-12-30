@@ -14,11 +14,13 @@ import 'data/repositories/notice_repository.dart';
 import 'data/repositories/notice_service.dart';
 import 'data/repositories/rule_repository.dart';
 import 'data/repositories/settings_repository.dart';
+import 'data/repositories/shared_text_source.dart';
 import 'data/repositories/terminal_repository.dart';
 import 'data/repositories/token_storage.dart';
 import 'features/auth/auth_viewmodel.dart';
 import 'features/home/home_viewmodel.dart';
 import 'features/metrics/metrics_viewmodel.dart';
+import 'features/notes/shared_text_viewmodel.dart';
 import 'features/notices/notice_receiver.dart';
 import 'features/notices/notice_status_viewmodel.dart';
 import 'features/pairing/agent_locator.dart';
@@ -41,6 +43,7 @@ List<SingleChildWidget> buildProviders({
   required NoticeService noticeService,
   required RuleRepository Function(BuildContext) ruleRepositoryBuilder,
   required AgentFinder agentFinder,
+  required SharedTextSource sharedTextSource,
 }) {
   return [
     Provider<TokenStorage>(create: (_) => tokenStorage),
@@ -104,6 +107,7 @@ List<SingleChildWidget> buildProviders({
         noticeService,
       ),
     ),
+    ChangeNotifierProvider(create: (_) => SharedTextViewModel(sharedTextSource)),
     ChangeNotifierProvider(create: (context) => ShellViewModel(context.read<AuthViewModel>())),
     ChangeNotifierProvider(
       create: (context) {

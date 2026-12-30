@@ -16,19 +16,21 @@ import 'notes_viewmodel.dart';
 // El límite que admite el agente.
 const _maxLength = 10000;
 
-/// Crea una nota nueva o, con [note], la edita y permite borrarla.
+/// Crea una nota nueva, vacía o con [initialText], o edita [note] y permite borrarla. Al guardar, la
+/// ruta devuelve `true`.
 class NoteFormView extends StatefulWidget {
-  const NoteFormView({super.key, required this.vm, this.note});
+  const NoteFormView({super.key, required this.vm, this.note, this.initialText = ''});
 
   final NotesViewModel vm;
   final Note? note;
+  final String initialText;
 
   @override
   State<NoteFormView> createState() => _NoteFormViewState();
 }
 
 class _NoteFormViewState extends State<NoteFormView> {
-  late final _content = TextEditingController(text: widget.note?.content ?? '');
+  late final _content = TextEditingController(text: widget.note?.content ?? widget.initialText);
   bool _saving = false;
   String? _error;
 
@@ -51,7 +53,7 @@ class _NoteFormViewState extends State<NoteFormView> {
     });
     try {
       await widget.vm.save(id: widget.note?.id, content: _text);
-      if (mounted) navigator.pop();
+      if (mounted) navigator.pop(true);
     } catch (error) {
       if (mounted) {
         setState(() {
