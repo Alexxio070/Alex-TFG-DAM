@@ -21,6 +21,7 @@ import 'features/home/home_viewmodel.dart';
 import 'features/metrics/metrics_viewmodel.dart';
 import 'features/notices/notice_receiver.dart';
 import 'features/notices/notice_status_viewmodel.dart';
+import 'features/pairing/agent_locator.dart';
 import 'features/settings/settings_viewmodel.dart';
 import 'features/shell/shell_viewmodel.dart';
 import 'features/terminal/terminal_tabs_viewmodel.dart';
@@ -74,6 +75,7 @@ List<SingleChildWidget> buildProviders({
           markPaired: () => settings.setPaired(true),
           isCurrentAgent: settings.isCurrentAgent,
           saveAgent: settings.setAgent,
+          relocate: AgentLocator(context.read<AgentFinder>(), settings).relocate,
         );
       },
     ),

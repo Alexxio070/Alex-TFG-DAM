@@ -122,6 +122,23 @@ class SettingsViewModel extends ChangeNotifier {
     _irohId = data.irohId ?? '';
   });
 
+  /// Cambia solo la dirección del PC emparejado, que sigue siendo el mismo. No hace nada si, mientras
+  /// se buscaba, ha cambiado la conexión que había.
+  Future<bool> moveAgent({
+    required String from,
+    required String fingerprint,
+    required String to,
+  }) async {
+    if (!_paired ||
+        _connectionMode != ConnectionMode.local ||
+        _agentAddress != from ||
+        _fingerprint != fingerprint) {
+      return false;
+    }
+    await _update(() => _agentAddress = to);
+    return true;
+  }
+
   Future<void> _update(VoidCallback change) async {
     change();
     notifyListeners();
