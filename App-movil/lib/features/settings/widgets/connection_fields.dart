@@ -11,8 +11,6 @@ import '../../../core/widgets/app_segmented.dart';
 import '../../../core/widgets/app_text_field.dart';
 import '../settings_viewmodel.dart';
 
-final _addressFormat = RegExp(r'^[\w.-]+:\d+$');
-
 /// Valida y guarda en Ajustes los datos del modo elegido. Se usa en Ajustes y en el login.
 class ConnectionFields extends StatefulWidget {
   const ConnectionFields({super.key});
@@ -27,7 +25,7 @@ class _ConnectionFieldsState extends State<ConnectionFields> {
   String? _error;
   String? _saved;
   Timer? _savedTimer;
-  ConnectionMode? _lastMode;
+  Object? _shown;
 
   @override
   void dispose() {
@@ -40,7 +38,7 @@ class _ConnectionFieldsState extends State<ConnectionFields> {
   Future<void> _save(SettingsViewModel s) async {
     final value = _controller.text.trim();
     if (s.connectionMode == ConnectionMode.local) {
-      if (!_addressFormat.hasMatch(value)) {
+      if (!isValidAgentAddress(value)) {
         setState(() => _error = 'Formato esperado: host:puerto');
         return;
       }
@@ -76,8 +74,9 @@ class _ConnectionFieldsState extends State<ConnectionFields> {
     final t = context.tokens;
     final s = context.watch<SettingsViewModel>();
     final local = s.connectionMode == ConnectionMode.local;
-    if (_lastMode != s.connectionMode) {
-      _lastMode = s.connectionMode;
+    final current = (s.connectionMode, s.agentAddress, s.fingerprint, s.irohId);
+    if (_shown != current) {
+      _shown = current;
       _controller.text = local ? s.agentAddress : s.irohId;
       _fingerprintController.text = s.fingerprint;
       _error = null;

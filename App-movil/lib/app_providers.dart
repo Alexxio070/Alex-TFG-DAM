@@ -69,6 +69,8 @@ List<SingleChildWidget> buildProviders({
           },
           isPaired: () => settings.paired,
           markPaired: () => settings.setPaired(true),
+          isCurrentAgent: settings.isCurrentAgent,
+          saveAgent: settings.setAgent,
         );
       },
     ),

@@ -25,7 +25,7 @@ class RegistrationForm extends StatefulWidget {
 }
 
 class _RegistrationFormState extends State<RegistrationForm> {
-  final _codigo = TextEditingController();
+  late final _codigo = TextEditingController(text: widget.vm.takeRegistrationCode());
   final _usuario = TextEditingController();
   final _contrasena = TextEditingController();
   final _dispositivo = TextEditingController();
@@ -91,7 +91,7 @@ class _RegistrationFormState extends State<RegistrationForm> {
               controller: _codigo,
               focusColor: t.accent,
               mono: true,
-              autofocus: true,
+              autofocus: _codigo.text.isEmpty,
               hint: 'K7QX-M2PD-9WTR-4HNB',
             ),
           ),
