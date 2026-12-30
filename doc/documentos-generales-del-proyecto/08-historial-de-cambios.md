@@ -110,6 +110,7 @@ Este documento recoge, por orden cronológico, las cosas que **originalmente era
 | 30/12/2026 | App | Sección «Avisos» con el historial | Aplicado |
 | 30/12/2026 | App | Pantallas de las reglas de alerta y retirada de «Alerta de temperatura» | Aplicado |
 | 30/12/2026 | App | «Notificar al terminar» funciona; fase 6 implementada | Aplicado |
+| 30/12/2026 | Plan / Documentación | La fase 6 se da por cerrada | Aplicado en la documentación |
 
 ---
 
@@ -1040,3 +1041,12 @@ Correcciones aplicadas tras revisar todos los documentos frente al código:
 - **Estado de la fase:** todos sus objetivos están hechos, pero no se cierra hasta probarla en un móvil Xiaomi con datos móviles.
 - **Afecta a:** `04`, `07`, `README.md`, `README.en.md`, `doc/ui/`, `doc/agente/notificaciones.md` y esta entrada. Código: `App-movil/`.
 - **Estado:** aplicado. Comprobado con las pruebas automáticas y en el emulador.
+
+### 30/12/2026 — La fase 6 se da por cerrada
+
+- **Qué era:** la fase 6 figuraba como implementada, sin cerrar, a falta de probarla en un móvil Xiaomi.
+- **Qué es ahora:** figura como cerrada. En un Xiaomi Redmi 13C bloqueado, por iroh con datos móviles, llegan el aviso al terminar una macro y el de una regla de alerta.
+- **Por qué:** se cumple su «Terminada cuando»; lo que queda no impide empezar la fase 7.
+- **Límite conocido:** el móvil estaba cargando y llevaba bloqueado alrededor de un minuto. Falta saber si Xiaomi corta los avisos tras una hora o más; está en los pendientes de `04`.
+- **Afecta a:** `04`, `README.md`, `README.en.md`, `doc/agente/notificaciones.md`, `doc/ui/segundo-plano.md`, `doc/ui/interfaz-app.md` y esta entrada.
+- **Estado:** aplicado en la documentación.
