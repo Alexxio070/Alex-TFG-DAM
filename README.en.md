@@ -87,7 +87,7 @@ December 2026. The app and the agent now have a login: the account is created wi
 
 ## Roadmap
 
-- [x] Complete app interface, with sample data
+- [x] App interface
 - [x] Agent with real metrics and TUI
 - [x] Remote access through iroh
 - [x] Login, secure pairing and encryption (TLS)
@@ -178,7 +178,7 @@ Tests are run with `.venv/bin/pytest` (in `agent/`) and `flutter test` (in `App-
                                                       metrics, terminal, notes...
 ```
 
-The app does not know which path the data takes: a single data repository chooses between a local connection (HTTP) and an iroh connection according to the Settings. On the PC, the agent exposes a local API and a small iroh tunnel that forwards the requests it receives to that API. iroh starts by using an encrypted relay and, when it can, switches to a direct connection between phone and PC.
+The app does not know which path the data takes: a single data repository chooses between a local connection (HTTPS) and an iroh connection according to the Settings. On the PC, the agent exposes a local API and a small iroh tunnel that forwards the requests it receives to that API. iroh starts by using an encrypted relay and, when it can, switches to a direct connection between phone and PC.
 
 ## Documentation
 
