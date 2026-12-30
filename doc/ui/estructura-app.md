@@ -48,7 +48,7 @@ lib/
     connection_mode_auth_repository.dart     lo mismo para la autenticación
     http/                        implementación real contra el agente por HTTPS con la huella fijada (HttpAuthRepository, HttpMetricsRepository, HttpAgentApi; pinned_http_client.dart: cliente de huella fijada y envío común con timeout y errores)
     iroh/                        implementación real contra el agente por un túnel iroh (IrohConnection compartida, IrohAuthRepository, IrohMetricsRepository, IrohAgentApi; iroh_socket.dart: un stream de iroh con forma de Socket)
-    local/                       implementación real con shared_preferences (ajustes) y flutter_secure_storage (token de sesión), y el servicio de Android que recibe avisos (AndroidNoticeService)
+    local/                       implementación real con shared_preferences (ajustes) y flutter_secure_storage (token de sesión), el servicio de Android que recibe avisos (AndroidNoticeService) y la búsqueda del PC por mDNS (MdnsAgentFinder)
   features/                      una carpeta por sección
     shell/                       AppBar, drawer, estado de sesión, navegación
     home/                        cuadrícula de macros, carpetas y arrastre; ejecutar una macro (run_macro), ficha (macro_detail_view) e historial (run_history_view y su ViewModel)
@@ -57,7 +57,7 @@ lib/
     notes/                       lista de notas, búsqueda y formulario
     notices/                     historial de avisos (notices_view y su ViewModel); NoticeReceiver: recibe los avisos del PC, también en segundo plano; NoticeStatusViewModel: cortes y permisos que faltan; notice_help_view: ayuda por marca (ver segundo-plano.md)
     rules/                       reglas de alerta: lista (rules_view), formulario (rule_form_view) y su ViewModel
-    pairing/                     escáner del QR (scan_view) y qué se hace con él, con confirmación si ya hay un PC (scan_and_pair)
+    pairing/                     escáner del QR (scan_view) y qué se hace con él, con confirmación si ya hay un PC (scan_and_pair); dirección nueva del PC emparejado (agent_locator)
     settings/                    ajustes
     auth/                        AuthViewModel y LoginView (login, fase 3); widgets/: bienvenida (welcome_view), popup de aviso (info_dialog), formularios de registro y login (con «Volver»), espera de confirmación y avisos
 test/
@@ -119,6 +119,7 @@ class AgentNotesRepository implements NotesRepository { ... }  // agente Python
 | `RuleRepository` | listar, crear, editar y borrar las reglas de alerta | `AgentRuleRepository`, sobre `HttpAgentApi` o `IrohAgentApi` según el modo |
 | `NoticeService` | permisos, servicio en primer plano, cortes, ajustes y notificaciones de Android | `AndroidNoticeService`, por un *platform channel* con la parte Kotlin |
 | `TokenStorage` | guardar, leer y borrar el token de sesión | `SecureTokenStorage`, con `flutter_secure_storage` (Android Keystore) |
+| `AgentFinder` | buscar en la red local y comprobar si en una dirección está el PC de una huella | `MdnsAgentFinder`, con `bonsoir` y `presentsFingerprint` |
 | `SettingsRepository` | cargar y guardar tema, acento, unidades, tamaño de fuente, conexión y huella del certificado; `load()` devuelve `null` en el primer arranque | `SharedPreferencesSettingsRepository`, con persistencia local |
 
 Los ajustes ya no son solo del móvil: se guardan con `SettingsRepository`, pero los lee un único `SettingsViewModel` compartido (registrado en `app_providers.dart`), no cada pantalla por su cuenta. `ShellViewModel` y `NotesViewModel` dependen de `AuthViewModel`, que es quien de verdad sabe si hay sesión.

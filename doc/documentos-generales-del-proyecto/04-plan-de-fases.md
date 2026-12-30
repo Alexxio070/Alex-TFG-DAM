@@ -249,7 +249,7 @@ Detalle técnico: `01` §3 (Módulo G) y `02` §4.1 (servicio en primer plano) y
 
 Detalle técnico: `01` §3 (Módulo F) y §5.1 (registro por QR).
 
-**Estado (30/12/2026):** en curso. Hechas las notas en el agente (tabla y rutas), en la TUI y en la app, y el escáner de QR; falta probarlos en el móvil. Falta mDNS.
+**Estado (30/12/2026):** en curso. Hechas las notas en el agente (tabla y rutas), en la TUI y en la app, el escáner de QR y mDNS; falta probarlos en el móvil.
 
 **Terminada cuando:** una instalación nueva se empareja y crea la cuenta escaneando un QR, y una nota guardada desde el móvil aparece en el PC al consultarla (y al revés).
 

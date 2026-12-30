@@ -117,6 +117,7 @@ Este documento recoge, por orden cronológico, las cosas que **originalmente era
 | 30/12/2026 | Agente | Los WebSocket esperan a las consultas en marcha antes de cerrarse | Aplicado |
 | 30/12/2026 | App | Notas conectadas al agente; ya no quedan datos simulados | Aplicado, falta probarlo en el móvil |
 | 30/12/2026 | App | Escáner de QR con `flutter_zxing`, en lugar de `mobile_scanner` | Aplicado, falta probarlo en el móvil |
+| 30/12/2026 | Agente y app | mDNS: el agente se anuncia y la app encuentra su dirección | Aplicado, falta probarlo en el móvil |
 
 ---
 
@@ -1115,3 +1116,15 @@ Correcciones aplicadas tras revisar todos los documentos frente al código:
 - **Corregido:** el código de ejemplo del contrato llevaba un 9, que no existe en base32.
 - **Afecta a:** `01`, `02`, `04`, `05`, `07`, `doc/agente/`, `doc/ui/`, los README y esta entrada. Código: `App-movil/`.
 - **Estado:** aplicado. Comprobado con las pruebas automáticas y en el emulador (Android 15), con un QR real delante de la cámara simulada y un agente aislado, por HTTPS y por iroh. Falta probarlo en un móvil.
+
+### 30/12/2026 — Descubrimiento del PC en la red local (mDNS)
+
+- **Qué era:** la dirección salía del QR o se escribía a mano. Si el PC cambiaba de IP, había que volver a escanear o corregirla.
+- **Qué es ahora, en el agente:** se anuncia como `_sysmote._tcp` solo por la interfaz de la red local, sigue los cambios de IP y se retira al parar. Si mDNS falla, el agente arranca igual y lo reintenta. Se desactiva en `config.toml` (`[red] anuncio = false`).
+- **Qué es ahora, en la app:** «Buscar en la red» rellena la dirección en la conexión manual. Si el PC emparejado no responde en modo local, la app lo busca y guarda su dirección nueva sin perder la sesión.
+- **Seguridad:** el anuncio no lleva usuario, nombre del equipo, huella ni identificador iroh. mDNS no autentica: la dirección nueva solo se guarda si allí responde el certificado de la huella guardada, y se comprueba abriendo la conexión TLS sin enviar datos.
+- **Límites:** hasta 30 segundos entre búsquedas. Con la app en segundo plano y la sesión abierta no se busca: los avisos vuelven al abrir la app. El cambio automático entre red local e iroh sigue en la fase 9.
+- **Paquetes:** `zeroconf` en el agente y `bonsoir` en la app, los previstos en `02`.
+- **Corregido:** el autor de `bonsoir` en las referencias.
+- **Afecta a:** `01`, `02`, `04`, `05`, `07`, `doc/agente/`, `doc/ui/`, los README y esta entrada. Código: `agent/` y `App-movil/`.
+- **Estado:** aplicado. Comprobado con las pruebas automáticas; el anuncio, en vivo junto a Avahi; la búsqueda, en el emulador (Android 15) con anuncios creados dentro de él, porque su red está aislada. Falta probarlo entre un móvil y el PC.

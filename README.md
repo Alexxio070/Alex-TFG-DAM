@@ -94,7 +94,7 @@ Diciembre de 2026. La app y el agente ya tienen login: se crea la cuenta con un 
 - [ ] Procesos
 - [x] Notas compartidas entre móvil y PC
 - [x] Escáner de QR en la app
-- [ ] Descubrimiento automático en red local
+- [x] Descubrimiento automático en red local
 
 ## Limitaciones conocidas
 
@@ -138,7 +138,7 @@ Cuando haya un APK con login en Releases, descárgalo e instálalo en el móvil.
 
 1. Abre la TUI: si no hay ningún móvil conectado, la ventana **Emparejar el móvil** sale sola (también con la tecla `e`). Muestra un código de registro de un solo uso que caduca a los 10 minutos, junto a la dirección del PC, la huella del certificado y el identificador de iroh.
 2. En la app, pulsa **Escanear QR** y apunta a la pantalla del PC. La app guarda la conexión, prueba la red local y, si no responde, iroh. Si prefieres escribir los datos, usa **Conectar con el agente**:
-   - **Por red local:** modo **Local**, con el móvil en la misma red que el PC. Escribe la dirección que muestra la TUI (por ejemplo, `192.168.1.20:8443`) y la huella de 64 caracteres. Si no conecta, comprueba que el cortafuegos del PC permite el puerto 8443.
+   - **Por red local:** modo **Local**, con el móvil en la misma red que el PC. Escribe la dirección que muestra la TUI (por ejemplo, `192.168.1.20:8443`) o pulsa **Buscar en la red**, y escribe la huella de 64 caracteres. Si no conecta, comprueba que el cortafuegos del PC permite el puerto 8443 (TCP) y, para la búsqueda, el 5353 (UDP).
    - **Desde cualquier red, por iroh:** modo **iroh**, y pega el identificador. Para probarlo, apaga el Wi-Fi del móvil y usa los datos.
 3. Regístrate con el código (ya viene puesto si escaneaste el QR), un usuario y una contraseña (mínimo 5 caracteres, un número y una mayúscula). Con la sesión iniciada, **Métricas** muestra los datos reales del PC.
 

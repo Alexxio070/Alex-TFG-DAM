@@ -23,6 +23,7 @@ agent/sysmote/
   cierre_ventana.py  lo ejecuta systemd al terminar la ventana del PC de una terminal
   fin_accion.py   lo ejecuta tmux al terminar el comando de una acción rápida
   socket_avisos.py  socket Unix por el que `sysmote notify` entrega sus avisos al agente
+  anuncio_lan.py  anuncio del agente en la red local por mDNS
   iroh_tunnel.py  túnel iroh (fase 2): fuera de las capas, reenvía las conexiones iroh al puerto local del agente
 agent/tests/      tests (ver tests.md)
 ```
@@ -46,6 +47,8 @@ llama directamente a `services/`, igual que la API.
 | 8 | listar, buscar, finalizar y congelar procesos | procesos (`psutil`, señales) | — | — | — |
 
 Cada fase solo añade un archivo en la capa que le toca; las carpetas vacías de la fase 1 (`repositories/` sobre todo) se van llenando a partir de la fase 3, cuando aparece la primera tabla. La estructura y el comportamiento completos de la TUI están en [`tui.md`](tui.md).
+
+**Fase 7 (mDNS).** `anuncio_lan.py` también queda fuera de las capas. Lo arranca `Servidores` y publica `_sysmote._tcp` con el nombre «Sysmote», la IP, el puerto y la versión de la API (`v`), solo por la interfaz de la red local. Cada 10 segundos mira si ha cambiado la IP. Si falla, lo registra y lo reintenta. Se desactiva con `anuncio = false` en la sección `[red]` de `config.toml`.
 
 **Fase 6 (notificaciones).** `socket_avisos.py` queda fuera de las capas, como `iroh_tunnel.py`: tiene el lado del agente, que `Servidores` arranca con el resto, y el del comando `sysmote notify`. Si no puede abrir el socket lo registra y el agente sigue. `vigilancia_service` comprueba las reglas en su propio hilo, que también arranca `Servidores`. Detalle en [`notificaciones.md`](notificaciones.md).
 

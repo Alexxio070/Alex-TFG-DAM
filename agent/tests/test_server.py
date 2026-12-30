@@ -10,9 +10,9 @@ import time
 
 import pytest
 
-from sysmote import database, iroh_tunnel, rutas, server, socket_avisos
+from sysmote import anuncio_lan, database, iroh_tunnel, rutas, server, socket_avisos
 from sysmote.server import Servidores
-from sysmote.services import auth_service, tls_service, vigilancia_service
+from sysmote.services import auth_service, pairing_service, tls_service, vigilancia_service
 from sysmote.tui.app import SysmoteApp
 
 
@@ -150,6 +150,32 @@ def test_los_servidores_vigilan_las_reglas_hasta_que_se_detienen(monkeypatch):
     servidores.detener()
 
     assert eventos == ["empieza", "termina"]
+
+
+def test_se_anuncia_en_la_red_local_mientras_esta_en_marcha(monkeypatch, anuncios):
+    monkeypatch.setattr(pairing_service, "ip_lan", lambda: "192.168.1.20")
+    https = _puerto_libre()
+    servidores = Servidores(puerto_https=https, puerto_interno=_puerto_libre(), con_iroh=False)
+    servidores.iniciar()
+    _esperar_a_que_esten_activos(servidores)
+    assert anuncios[0].servicio.port == https
+    assert not anuncios[0].cerrado
+
+    servidores.detener()
+
+    assert anuncios[0].cerrado
+
+
+def test_el_agente_arranca_aunque_falle_el_anuncio(monkeypatch):
+    monkeypatch.setattr(anuncio_lan, "AsyncZeroconf", None)
+    servidores = Servidores(
+        puerto_https=_puerto_libre(), puerto_interno=_puerto_libre(), con_iroh=False
+    )
+    servidores.iniciar()
+    try:
+        _esperar_a_que_esten_activos(servidores)
+    finally:
+        servidores.detener()
 
 
 def test_detener_libera_los_puertos():

@@ -42,6 +42,24 @@ HttpClient pinnedHttpClient(String Function() fingerprint) => HttpClient(context
   ..badCertificateCallback = (certificate, host, port) =>
       fingerprintMatches(certificate.der, fingerprint());
 
+/// Indica si en [address] responde un servidor con el certificado de huella [fingerprint]. Solo abre
+/// y cierra la conexión TLS: no envía ningún dato.
+Future<bool> presentsFingerprint(String address, String fingerprint) async {
+  final uri = Uri.parse('https://$address');
+  try {
+    final socket = await SecureSocket.connect(
+      uri.host,
+      uri.port,
+      context: SecurityContext(),
+      onBadCertificate: (certificate) => fingerprintMatches(certificate.der, fingerprint),
+    ).timeout(_timeout);
+    socket.destroy();
+    return true;
+  } on Exception {
+    return false;
+  }
+}
+
 /// Envía [request] al agente con un límite de 3 s para toda la respuesta y
 /// traduce cualquier fallo de red a [AgentUnavailableException].
 Future<http.Response> sendToAgent(http.Client client, http.BaseRequest request) async {

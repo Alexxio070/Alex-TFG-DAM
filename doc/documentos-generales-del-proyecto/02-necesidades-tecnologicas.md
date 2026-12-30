@@ -47,7 +47,7 @@ Cada bloque sigue el mismo esquema:
 | Iconos | `flutter_svg` | Iconos del diseño como SVG, con el color del tema |
 | Abrir enlaces | `url_launcher` | Abrir en el navegador los enlaces de las notas |
 | Guardar token y huella de forma segura | `flutter_secure_storage` | Usa el Keystore de Android |
-| Descubrir el PC en la red local | `bonsoir` | Cliente mDNS/DNS-SD |
+| Descubrir el PC en la red local | `bonsoir` | Cliente mDNS/DNS-SD, sobre el buscador de servicios de Android (versión 7.1.6, comprobada en pub.dev el 30/12/2026) |
 | Escanear QR | `flutter_zxing` | Registro y emparejamiento con el QR de la TUI (versión 4.2.0, comprobada en pub.dev el 30/12/2026). Lee el QR en el móvil sin ML Kit ni servicios de Google; `mobile_scanner` se descartó por depender de ML Kit. Compila su motor en C++, así que hace falta un compilador también para los tests |
 | Gestión de estado (ViewModels del patrón MVVM) | `provider` | Sencillo para empezar; Riverpod como alternativa si crece |
 
@@ -141,7 +141,7 @@ Cada bloque sigue el mismo esquema:
 ### 3.2 Descubrimiento en red local
 - **Necesidad:** que la app encuentre el PC en la Wi-Fi de casa sin escribir la IP.
 - **Tipo de tecnología:** mDNS / DNS-SD (Zeroconf).
-- **Elección:** **zeroconf** (Python) para anunciar el servicio y **bonsoir** (Flutter) para encontrarlo. Es el mismo estándar que usan impresoras y Chromecast.
+- **Elección:** **zeroconf** (Python) para anunciar el servicio y **bonsoir** (Flutter) para encontrarlo. Es el mismo estándar que usan impresoras y Chromecast. `zeroconf` (versión 0.154.1, comprobada en PyPI el 30/12/2026; LGPL-2.1 o posterior) convive con Avahi, el servicio mDNS habitual en Linux.
 - **Alternativas descartadas:** *broadcast UDP propio:* reinventar un estándar existente.
 - **Nota sobre Android 17 (`ACCESS_LOCAL_NETWORK`):** detalle y estado en `01-memoria-tecnica.md` §10.
 

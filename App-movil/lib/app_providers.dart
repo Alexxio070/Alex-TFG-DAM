@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:provider/provider.dart';
 import 'package:provider/single_child_widget.dart';
 
+import 'data/repositories/agent_finder.dart';
 import 'data/repositories/auth_repository.dart';
 import 'data/repositories/macro_repository.dart';
 import 'data/repositories/metrics_repository.dart';
@@ -20,6 +21,7 @@ import 'features/home/home_viewmodel.dart';
 import 'features/metrics/metrics_viewmodel.dart';
 import 'features/notices/notice_receiver.dart';
 import 'features/notices/notice_status_viewmodel.dart';
+import 'features/pairing/agent_locator.dart';
 import 'features/settings/settings_viewmodel.dart';
 import 'features/shell/shell_viewmodel.dart';
 import 'features/terminal/terminal_tabs_viewmodel.dart';
@@ -38,9 +40,11 @@ List<SingleChildWidget> buildProviders({
   required NoticeRepository Function(BuildContext) noticeRepositoryBuilder,
   required NoticeService noticeService,
   required RuleRepository Function(BuildContext) ruleRepositoryBuilder,
+  required AgentFinder agentFinder,
 }) {
   return [
     Provider<TokenStorage>(create: (_) => tokenStorage),
+    Provider<AgentFinder>(create: (_) => agentFinder),
     Provider<SettingsRepository>(create: (_) => settingsRepository),
     ChangeNotifierProvider(
       create: (context) => SettingsViewModel(context.read<SettingsRepository>()),
@@ -71,6 +75,7 @@ List<SingleChildWidget> buildProviders({
           markPaired: () => settings.setPaired(true),
           isCurrentAgent: settings.isCurrentAgent,
           saveAgent: settings.setAgent,
+          relocate: AgentLocator(context.read<AgentFinder>(), settings).relocate,
         );
       },
     ),

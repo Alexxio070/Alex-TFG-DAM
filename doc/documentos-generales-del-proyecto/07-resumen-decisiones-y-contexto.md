@@ -52,6 +52,7 @@ Este documento complementa a los archivos 01–06, 08 y 09. Aquellos describen *
 ### 3.2 Seguridad
 - **Registro por QR (12/10/2026):** la TUI muestra un QR con un código de registro de un solo uso (desde la fase 3); la app lo escanea y crea la cuenta. La TUI no crea la cuenta. Detalle en `01-memoria-tecnica.md` §5.1.
 - **Tras escanear (30/12/2026):** se prueba la red local y, si no responde, iroh; solo en ese momento. El cambio automático entre redes es de la fase 9. Lector: `flutter_zxing`, sin ML Kit.
+- **mDNS (30/12/2026):** el agente se anuncia por defecto, sin datos que identifiquen al PC. mDNS no autentica, así que solo aporta la dirección. Si el PC emparejado cambia de IP, la app guarda la nueva solo si coincide la huella, y solo en modo local.
 - **TLS autofirmado con certificate pinning.** La huella llega en el QR o se escribe a mano comparándola con la que muestra la TUI. Solo en red local (USB/LAN): por iroh no hay TLS propio, porque iroh ya cifra y autentica al agente con su identificador (decisión del 17/11/2026, ver `08`).
 - **2FA descartado** porque choca con la configuración mínima. Se compensa con contraseña robusta, límite de intentos y revocación.
 - **Un solo dispositivo.**

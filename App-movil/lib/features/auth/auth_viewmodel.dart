@@ -47,6 +47,7 @@ class AuthViewModel extends ChangeNotifier {
     this.markPaired,
     this.isCurrentAgent,
     this.saveAgent,
+    this.relocate,
   }) {
     start();
   }
@@ -69,6 +70,9 @@ class AuthViewModel extends ChangeNotifier {
   /// Dice si un QR es del PC guardado y guarda su conexión en los ajustes.
   final bool Function(PairingData data)? isCurrentAgent;
   final Future<void> Function(PairingData data, ConnectionMode mode)? saveAgent;
+
+  /// Busca el PC en la red local por si ha cambiado de dirección; devuelve si la ha actualizado.
+  final Future<bool> Function()? relocate;
 
   String? _token;
   bool _hasSavedToken = false;
@@ -136,7 +140,13 @@ class AuthViewModel extends ChangeNotifier {
     await _check();
     if (_stage == AuthStage.loggedIn) return;
     if (!paired) _unreachableCause = null;
+    if (_unreachableCause == null) return _toWelcome();
+    // La búsqueda tarda unos segundos: se espera en la bienvenida, no en la pantalla de carga.
+    _checking = true;
     _toWelcome();
+    if (await _relocated(_unreachableCause)) await _check();
+    _checking = false;
+    notifyListeners();
   }
 
   /// Comprueba el agente tras guardar la hoja de conexión; si responde, queda emparejada.
@@ -246,11 +256,20 @@ class AuthViewModel extends ChangeNotifier {
   Future<AgentStatus?> _checkFromWelcome() async {
     _checking = true;
     notifyListeners();
-    final status = await _check();
+    var status = await _check();
+    if (await _relocated(_unreachableCause)) status = await _check();
     _checking = false;
     notifyListeners();
     return status;
   }
+
+  // Con otra causa el PC ha respondido, así que no ha cambiado de dirección.
+  Future<bool> _relocated(AgentUnavailableCause? cause) async => switch (cause) {
+    AgentUnavailableCause.timeout ||
+    AgentUnavailableCause.unreachable ||
+    AgentUnavailableCause.fingerprint => await relocate?.call() ?? false,
+    _ => false,
+  };
 
   // Entra si el token guardado sigue valiendo; si no, consulta /estado. Devuelve el estado, o
   // `null` si ya ha entrado o el agente no responde. Un fallo de red no borra el token.
@@ -511,21 +530,24 @@ class AuthViewModel extends ChangeNotifier {
   }
 
   /// Comprueba con el agente que la sesión sigue abierta; si se ha cerrado, vuelve a la bienvenida
-  /// con su popup. Sin conexión solo cambia [connected].
+  /// con su popup. Sin conexión cambia [connected] y busca el PC por si ha cambiado de dirección.
   Future<void> checkSession() async {
     if (_stage != AuthStage.loggedIn || _checkingSession) return;
     final token = _token;
+    var relocated = false;
     _checkingSession = true;
     try {
       await _repository.session();
       if (token == _token) _setConnected(true);
     } on Exception catch (e) {
-      if (token == _token && !handleSessionError(e)) {
-        _setConnected(e is! AgentUnavailableException);
-      }
+      if (token != _token || handleSessionError(e)) return;
+      final cause = e is AgentUnavailableException ? e.cause : null;
+      _setConnected(cause == null);
+      relocated = await _relocated(cause);
     } finally {
       _checkingSession = false;
     }
+    if (relocated) await checkSession();
   }
 
   void _setConnected(bool value) {
