@@ -123,6 +123,7 @@ def test_agente_en_marcha_detecta_si_alguien_escucha_en_el_puerto_interno(monkey
     [
         ({"tmux", "kitty"}, []),
         ({"tmux"}, ["una terminal gráfica (kitty, Konsole…)"]),
+        ({"tmux", "xterm"}, ["una terminal gráfica (kitty, Konsole…)"]),
         ({"konsole"}, ["tmux"]),
     ],
 )

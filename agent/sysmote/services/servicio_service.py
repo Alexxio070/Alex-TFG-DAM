@@ -7,22 +7,10 @@ import subprocess
 import sys
 
 from sysmote import rutas
+from sysmote.services.ventana_service import EMULADORES
 
 NOMBRE = "sysmote.service"
 PUERTO_INTERNO = 8444
-TERMINALES = (
-    "kitty",
-    "konsole",
-    "alacritty",
-    "foot",
-    "wezterm",
-    "ghostty",
-    "gnome-terminal",
-    "kgx",
-    "ptyxis",
-    "xfce4-terminal",
-    "xterm",
-)
 
 _UNIDAD = """\
 [Unit]
@@ -129,8 +117,8 @@ def agente_en_marcha() -> bool:
 
 
 def dependencias_que_faltan() -> list[str]:
-    """Devuelve las dependencias del sistema sin instalar: `tmux` y una terminal gráfica."""
+    """Devuelve las dependencias del sistema sin instalar: `tmux` y una terminal gráfica que se sepa abrir."""
     faltan = [] if shutil.which("tmux") else ["tmux"]
-    if not any(shutil.which(terminal) for terminal in TERMINALES):
+    if not any(shutil.which(terminal) for terminal in EMULADORES):
         faltan.append("una terminal gráfica (kitty, Konsole…)")
     return faltan
