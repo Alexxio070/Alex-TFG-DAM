@@ -7,7 +7,7 @@ import 'package:provider/provider.dart';
 import '../../core/open_link.dart';
 import '../../core/theme/app_tokens.dart';
 import '../../core/widgets/app_fab.dart';
-import '../../core/widgets/app_icon.dart';
+import '../../core/widgets/app_search_field.dart';
 import '../../core/widgets/app_toast.dart';
 import '../../data/models/note.dart';
 import 'note_form_view.dart';
@@ -42,7 +42,7 @@ class NotesView extends StatelessWidget {
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(12, 12, 12, 4),
-              child: _SearchField(onChanged: vm.search),
+              child: AppSearchField(hint: 'Buscar notas', onChanged: vm.search),
             ),
             Expanded(
               child: _NotesList(vm: vm, onOpen: _open, onCopy: _copy, onEdit: _openForm),
@@ -142,46 +142,6 @@ class _Placeholder extends StatelessWidget {
                 style: TextStyle(fontSize: 13, color: t.muted),
               ),
           ],
-        ),
-      ),
-    );
-  }
-}
-
-class _SearchField extends StatelessWidget {
-  const _SearchField({required this.onChanged});
-
-  final ValueChanged<String> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.tokens;
-    return SizedBox(
-      height: 36,
-      child: TextField(
-        onChanged: onChanged,
-        textInputAction: TextInputAction.search,
-        style: TextStyle(fontSize: 14, color: t.ink),
-        decoration: InputDecoration(
-          isCollapsed: true,
-          filled: true,
-          fillColor: t.surface,
-          hintText: 'Buscar notas',
-          hintStyle: TextStyle(color: t.muted),
-          contentPadding: const EdgeInsets.symmetric(vertical: 10),
-          prefixIcon: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 10),
-            child: AppIconView(AppIcon.search, color: t.muted, size: 16),
-          ),
-          prefixIconConstraints: const BoxConstraints(minWidth: 36),
-          enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-            borderSide: BorderSide(color: t.borderStrong),
-          ),
-          focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-            borderSide: BorderSide(color: t.accent, width: 2),
-          ),
         ),
       ),
     );

@@ -9,6 +9,7 @@ import '../../core/widgets/app_icon.dart';
 import '../../core/widgets/app_top_bar.dart';
 import '../../core/widgets/confirm_card.dart';
 import '../../data/models/home_item.dart';
+import '../../data/repositories/auth_repository.dart';
 import 'home_viewmodel.dart';
 import 'run_history_view.dart';
 import 'widgets/macro_form.dart';
@@ -75,7 +76,7 @@ class _MacroDetailViewState extends State<MacroDetailView> {
       if (!mounted) return;
       setState(() {
         _saving = false;
-        _error = macroErrorText(error);
+        _error = agentErrorText(error);
       });
     }
   }

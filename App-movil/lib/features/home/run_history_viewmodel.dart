@@ -3,9 +3,9 @@
 import 'package:flutter/foundation.dart';
 
 import '../../data/models/macro_run.dart';
+import '../../data/repositories/auth_repository.dart';
 import '../../data/repositories/macro_repository.dart';
 import '../auth/auth_viewmodel.dart';
-import 'home_viewmodel.dart';
 
 /// Carga y borra las ejecuciones de una macro ([macroId]) o de todas.
 class RunHistoryViewModel extends ChangeNotifier {
@@ -43,7 +43,7 @@ class RunHistoryViewModel extends ChangeNotifier {
       _error = null;
     } catch (error) {
       if (_auth.handleSessionError(error)) return;
-      _error = macroErrorText(error);
+      _error = agentErrorText(error);
     }
     if (!_disposed) notifyListeners();
   }
