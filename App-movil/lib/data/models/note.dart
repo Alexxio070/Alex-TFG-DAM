@@ -13,7 +13,7 @@ class Note {
     required this.updatedAt,
   });
 
-  final String id;
+  final int id;
   final String content;
   final NoteOrigin origin;
   final DateTime createdAt;
