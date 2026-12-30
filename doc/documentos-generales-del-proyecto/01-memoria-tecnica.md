@@ -3,7 +3,7 @@
 **Título del proyecto:** Sysmote — Administración remota de tu PC Linux desde el móvil
 **Tipo:** Proyecto final de DAM — aplicación móvil Android con backend propio
 **Plataformas:** Android (cliente) — GNU/Linux con systemd (agente)
-**Entorno de referencia:** Android 10+ (probado en Android 15) · KDE Plasma 6 · systemd · Python 3.11+
+**Entorno de referencia:** Android 7+ (probado en Android 15) · KDE Plasma 6 · systemd · Python 3.11+
 **Estado:** implementación en curso; estado por fase en `04-plan-de-fases.md`. Decisiones vigentes en `07-resumen-decisiones-y-contexto.md` §3.
 
 ---
@@ -131,14 +131,16 @@ Rutas de la API: ver «API REST (resumen)» al final de esta sección.
 - El resto de la app no distingue entre ambos modos: usa exactamente el mismo código de comunicación.
 
 ### Navegación y pantallas de la app
-La app se organiza con un **menú lateral (drawer)** con seis secciones: **Inicio** (cuadrícula de acciones rápidas, Módulo E), **Métricas** (Módulo B), **Procesos** (Módulo D), **Terminal** (Módulo A), **Notas** (espacio compartido, Módulo F) y **Avisos** (historial de notificaciones, con las reglas de alerta en el icono de arriba a la derecha, Módulo G). En el pie del menú están el botón de **Ajustes** (engranaje) y el estado de conexión ("Conectado" / "Desconectado").
+La app se organiza con un **menú lateral (drawer)** con seis secciones, contando Procesos, que llega en la fase 8: **Inicio** (cuadrícula de acciones rápidas, Módulo E), **Métricas** (Módulo B), **Procesos** (Módulo D), **Terminal** (Módulo A), **Notas** (espacio compartido, Módulo F) y **Avisos** (historial de notificaciones, con las reglas de alerta en el icono de arriba a la derecha, Módulo G). En el pie del menú están el botón de **Ajustes** (engranaje) y el estado de conexión ("Conectado" / "Desconectado").
 
 - **Ajustes:** unidades de temperatura (°C / °F) y de almacenamiento (GB / GiB), tamaño de fuente de la terminal, tema claro u oscuro, color de acento (uno de seis), modo de conexión **Local / iroh** con la dirección del agente (`host:puerto` en Local, identificador a mano en iroh) y emparejar o desemparejar el móvil. Se guardan en el propio móvil. También permite cerrar la sesión.
 - **Pantallas secundarias de Inicio:** carpeta, edición de carpeta, creación rápida, ficha de la acción e historial de ejecuciones (ver Módulo E). A la ficha se llega manteniendo pulsada la acción, y al historial, desde el icono de Inicio o desde la ficha.
 - **Escáner de QR:** se abre con «Escanear QR», en la bienvenida y en Ajustes (ver 5.1).
 
 ### API REST (resumen)
-Rutas de los módulos con CRUD completo. Las de grupos, acciones y ejecuciones están implementadas (detalle en [`../terminal/05-acciones-rapidas.md`](../terminal/05-acciones-rapidas.md)); las de reglas, las del historial de notificaciones y `/ws/events`, igual (detalle en [`../agente/notificaciones.md`](../agente/notificaciones.md)); las de notas, también (detalle en [`../agente/notas.md`](../agente/notas.md)). El resto de módulos aún no tiene rutas concretas documentadas.
+Rutas de los módulos con CRUD completo, todas implementadas. Las de grupos, acciones y ejecuciones se detallan en [`../terminal/05-acciones-rapidas.md`](../terminal/05-acciones-rapidas.md); las de reglas, el historial de notificaciones y `/ws/events`, en [`../agente/notificaciones.md`](../agente/notificaciones.md); las de notas, en [`../agente/notas.md`](../agente/notas.md).
+
+Fuera de este resumen están las de seguridad y métricas ([contrato](../agente/contrato-api-fase3.md) §2) y las de la terminal ([`../terminal/02-implementacion.md`](../terminal/02-implementacion.md) §2). Las de procesos se definen en la fase 8.
 
 ```
 GET    /grupos                         POST   /grupos
@@ -190,19 +192,19 @@ GNU/Linux: /proc y /sys · systemd (usuario)
 **App (patrón MVVM):**
 - **Vistas:** pantallas y *widgets*; solo muestran datos y recogen acciones del usuario.
 - **ViewModels:** estado de cada pantalla y lógica de presentación (gestionados con `provider`).
-- **Repositorios:** punto único de acceso a los datos. Cada repositorio tiene una versión real (llama al agente) y una **versión simulada** con datos inventados, útil para desarrollar pantallas sin el agente.
+- **Repositorios:** punto único de acceso a los datos. Cada repositorio tiene una versión real (llama al agente) y una **versión simulada** en memoria, que hoy solo usan los tests.
 - **Servicios de red:** cliente HTTP/WebSocket, gestión del token y del certificado fijado.
 
 **Agente:**
 - **Rutas de la API:** reciben peticiones, validan datos de entrada (Pydantic) y devuelven respuestas.
 - **Servicios:** lógica de negocio (ejecución de acciones, evaluación de reglas de alerta, gestión de sesiones…).
-- **Repositorios:** único punto de acceso a SQLite (`UsuarioRepository`, `GrupoRepository`, `AccionRepository`, `EjecucionRepository`, `ReglaAlertaRepository`, `NotificacionRepository`, `NotaRepository`…).
+- **Repositorios:** único punto de acceso a SQLite (un módulo por tabla: `usuario_repository.py`, `grupo_repository.py`, `accion_repository.py`, `nota_repository.py`…).
 - **Modelos:** clases de datos que representan cada entidad.
 
 ### 4.3 Comunicación
 - **REST (HTTP/JSON):** peticiones puntuales, como el login y el CRUD de grupos, acciones, notas, reglas y notificaciones.
-- **WebSocket:** canales continuos para la terminal, las métricas en vivo y los eventos o notificaciones.
-- En la beta las métricas se obtienen por consulta periódica REST (cada 1 s) por simplicidad.
+- **WebSocket:** canales continuos para la terminal y los avisos.
+- **Métricas:** por consulta periódica REST (cada 1 s), por simplicidad.
 
 ### 4.4 Diseño del acceso remoto: túnel local
 Para no duplicar código entre LAN y WAN, el acceso remoto funciona como un **túnel transparente**, siguiendo el patrón de la herramienta *dumbpipe* del proyecto iroh:
@@ -220,9 +222,9 @@ iroh identifica a cada equipo por su clave pública. La conexión empieza a trav
 ## 5. Seguridad
 
 ### 5.1 Configuración inicial, registro y emparejamiento
-El usuario escribe `sysmote` en el PC y se abre la **TUI** (interfaz de texto, ver 8.1). Si aún no hay cuenta, se abre sola la ventana de emparejamiento, que:
+El usuario escribe `sysmote` en el PC y se abre la **TUI** (interfaz de texto, ver 8.1). Si no hay ningún móvil con sesión, se abre sola la ventana de emparejamiento. Cuando aún no hay cuenta, además:
 - genera un certificado TLS autofirmado propio del equipo;
-- abre el **modo registro** y muestra en la terminal un **código QR** con la dirección, la huella del certificado, el identificador iroh (cuando exista) y un **código de registro de un solo uso** con caducidad corta.
+- abre el **modo registro** y muestra en la terminal un **código QR** con la dirección, la huella del certificado, el identificador iroh y un **código de registro de un solo uso** con caducidad corta.
 
 La app escanea el QR con la cámara (`flutter_zxing`), comprueba su formato, guarda la huella del certificado (**certificate pinning**) y busca el PC en la red local y, si no responde, por iroh. Después abre el formulario para crear el usuario y la contraseña, sin pedir el código. El código no se guarda en el móvil. Si el móvil ya estaba emparejado, pide confirmación antes de cambiar nada. El agente comprueba el código de registro, guarda la contraseña con hash **Argon2** y **cierra el modo registro** en cuanto se crea la primera cuenta. Un código caducado o ya usado no sirve.
 
@@ -404,7 +406,7 @@ Con *linger* activado, el agente arranca al encender el PC aunque nadie inicie s
 ## 9. Metodología, control de versiones y pruebas
 
 ### 9.1 Control de versiones
-Un repositorio Git con `App-movil/` (Flutter) y `agent/` (Python). Ramas y convención de commits: `CLAUDE.md`.
+Un repositorio Git con `App-movil/` (Flutter) y `agent/` (Python). Ramas: `07` §7. Formato de los commits: [`CONTRIBUTING.md`](../../CONTRIBUTING.md).
 
 ### 9.2 Entorno de pruebas
 Métodos y alternativas descartadas: `02` §8.4. Tabla operativa del entorno de pruebas: `07` §6; matriz de pruebas de iroh: `doc/iroh/04-pruebas.md`.

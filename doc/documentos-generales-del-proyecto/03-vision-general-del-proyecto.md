@@ -87,15 +87,15 @@ Según los requisitos mínimos del proyecto final de DAM (apartados generales y 
 | Arquitectura con capas diferenciadas | MVVM en la app (vistas → ViewModels → repositorios → servicios de red); capas en el agente (rutas de la API → servicios → repositorios → modelos) |
 | Control de versiones con Git, ramas y commits | Git con rama `main` y una `feature/<nombre>` por tarea o fase, commits convencionales |
 | Manual de instalación y ejecución | README del repositorio |
-| Interfaz gráfica funcional y usable | Interfaz definitiva de la app, con sus seis pantallas |
-| Navegación fluida entre pantallas | Menú lateral (drawer) entre Inicio, Métricas, Procesos, Terminal y Notas, con Ajustes en el pie del menú |
-| Validaciones en formularios | Validaciones en el login, en el formulario de acciones rápidas y en los ajustes |
+| Interfaz gráfica funcional y usable | Interfaz definitiva de la app, con sus pantallas de Inicio, Métricas, Terminal, Notas, Avisos y Ajustes; Procesos llega en la fase 8 |
+| Navegación fluida entre pantallas | Menú lateral (drawer) entre Inicio, Métricas, Terminal, Notas y Avisos (y Procesos, en la fase 8), con Ajustes en el pie del menú |
+| Validaciones en formularios | Validaciones en el login, en los formularios de acciones rápidas, reglas de alerta y notas, y en los ajustes |
 | Gestión de usuarios y autenticación (registro/login) | Emparejamiento por QR, login con token de sesión, contraseña con Argon2 |
 | CRUD de al menos dos entidades relacionadas | Grupos y acciones rápidas (fase 5); reforzado con reglas de alerta/notificaciones y notas |
 | Lógica de negocio (búsquedas, cálculos, filtrado) | Reglas y validaciones de la cuadrícula (orden, nombres únicos, límites), estados e historial de las ejecuciones, reglas de alerta por umbral |
 | Gestión de errores y feedback al usuario | Avisos de conexión con reintento, confirmaciones antes de acciones destructivas, mensajes de error claros |
 | Base de datos con mínimo 3-4 tablas y relaciones | 11 tablas en `schema.sql` |
-| Acceso a datos mediante clases o funciones estructuradas | Patrón repository, una clase por tabla, sin ORM |
+| Acceso a datos mediante clases o funciones estructuradas | Patrón repository, un módulo de funciones por tabla, sin ORM |
 | Script de creación o exportación de la base de datos | `schema.sql`, más exportación de datos y estructura desde la TUI |
 | Documentación completa (introducción, planificación, tecnologías, BD, pruebas, manual, estado del arte) | `doc/documentos-generales-del-proyecto/` (01-09) |
 | Elemento diferenciador — uso de sensores del dispositivo | Cámara para escanear el QR de emparejamiento y registro |

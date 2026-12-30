@@ -26,9 +26,9 @@ Abreviaturas: `01` [memoria técnica](01-memoria-tecnica.md), `02` [necesidades 
 | ↳ Reglas de alerta en la app | En el proyecto | `01` §3 Módulo G · [interfaz-app](../ui/interfaz-app.md) §6 bis · [notificaciones del agente](../agente/notificaciones.md) |
 | ↳ `sysmote notify` | En el proyecto | `01` §3 Módulo G, §8.1 · `02` §2.6 · [notificaciones del agente](../agente/notificaciones.md) |
 | ↳ Servicio en primer plano de Android | En el proyecto | `01` §3 Módulo G · `02` §4.1 · `04` fase 6 · `07` §3.4 · [segundo plano](../ui/segundo-plano.md) |
-| **Descubrimiento en red local** (mDNS) | En el proyecto | `01` §3 Módulo H, §10 · `02` §3.2 · `04` fase 7 y recortes |
+| **Descubrimiento en red local** (mDNS) | En el proyecto | `01` §3 Módulo H, §10 · `02` §3.2 · `04` fase 7 y recortes · `07` §3.2 · [interfaz-app](../ui/interfaz-app.md) §7 y §7 bis · [ESTRUCTURA agente](../agente/estructura.md) |
 | **Acceso remoto P2P** (iroh) | En el proyecto | `01` §4.4, §10 · `02` §3.3, §4.2 · `03` §2 «Cómo se conectan» · `04` fase 2 · `07` §3.1 · `06` §6 (relé propio) · [doc/iroh/](../iroh/README.md) |
-| **Emparejamiento y registro por QR** | En el proyecto | `01` §5.1 · `03` §2 «Primera configuración» · `04` fases 3 y 7 · [tui](../agente/tui.md) «Emparejar el móvil» · `07` §3.2 |
+| **Emparejamiento y registro por QR** | En el proyecto | `01` §5.1 · `03` §2 «Primera configuración» · `04` fases 3 y 7 · [tui](../agente/tui.md) «Emparejar el móvil» · [interfaz-app](../ui/interfaz-app.md) §7 bis · [contrato](../agente/contrato-api-fase3.md) §6 · `07` §3.2 |
 | **Login, sesiones y seguridad** (TLS, Argon2, tokens, límite de intentos) | En el proyecto | `01` §5.2, §5.3 · `02` §5 · `03` §2 «Iniciar sesión» · `04` fase 3 · `07` §3.2 · `06` §6 (2FA, biométrico) |
 | **Ajustes de la app** | En el proyecto | `01` §3 «Navegación y pantallas» · [interfaz-app](../ui/interfaz-app.md) §7 |
 | **Exportación de datos y estructura de la BD** | En el proyecto | `01` §6.3 · `04` fase 5 · `07` §3.7 · [tui](../agente/tui.md) «Base de datos» |
@@ -40,7 +40,7 @@ Abreviaturas: `01` [memoria técnica](01-memoria-tecnica.md), `02` [necesidades 
 |---|---|
 | **App Android** (Flutter, MVVM + provider) | `01` §4.2 · `02` §1 · [estructura-app](../ui/estructura-app.md) · [interfaz-app](../ui/interfaz-app.md) |
 | **Agente** (FastAPI, capas, servicio systemd de usuario) | `01` §4.2, §8 · `02` §2, §7 · [README agente](../agente/README.md) · [ESTRUCTURA agente](../agente/estructura.md) |
-| **API REST y WebSocket** | `01` §3 (resumen de rutas), §4.3 · `02` §3.1 · [terminal](../terminal/02-implementacion.md) §2 |
+| **API REST y WebSocket** | `01` §3 (resumen de rutas), §4.3 · `02` §3.1 · [contrato: seguridad y métricas](../agente/contrato-api-fase3.md) · [terminal](../terminal/02-implementacion.md) §2 · [acciones rápidas](../terminal/05-acciones-rapidas.md) §2 · [notificaciones y reglas](../agente/notificaciones.md) · [notas](../agente/notas.md) |
 | **Base de datos** (SQLite, `schema.sql`, repositorios) | `01` §6 · `02` §6 · `04` tareas transversales |
 | **Instalación y servicio** (pipx, systemd, linger) | `01` §8 · `02` §7 · `04` fase 4 · [README](../../README.md) |
 | **Pruebas** | `01` §9.3 · `02` §8.3, §8.4 · `04` entorno de pruebas · [tests del agente](../agente/tests.md) · [tests de la app](../ui/tests.md) · [pruebas de iroh](../iroh/04-pruebas.md) · [pruebas de la terminal](../terminal/04-pruebas.md) |

@@ -62,6 +62,11 @@ Este documento recoge, por orden cronológico, las cosas que **originalmente era
 | 16/11/2026 | Plan | Prueba 5 de la matriz de iroh completada: el identificador sobrevive al reinicio del PC | Aplicado en la documentación |
 | 16/11/2026 | Interfaz / Agente | Un solo intento de conexión iroh a la vez (el intento nativo no se cancela) y test de fugas de tareas del túnel | Aplicado en código y en la documentación |
 | 16/11/2026 | Interfaz / Agente | Blindaje de iroh: identificador cambiado en caliente y validado, un solo refresco de Métricas, clave secreta con `0600`; el endurecimiento del túnel pasa a la fase 3 | Aplicado en código y en la documentación |
+| 17/11/2026 | Agente / Interfaz | Sin TLS propio dentro del túnel iroh | Aplicado en código y en la documentación |
+| 17/11/2026 | Agente / Interfaz | Una sesión activa solo se sobrescribe con confirmación en la TUI | Aplicado en código y en la documentación |
+| 17/11/2026 | Agente / Interfaz | Desemparejamiento: TUI, app y limitación al desinstalar | Aplicado en código y en la documentación |
+| 18/11/2026 | Agente | Fase 3 implementada en el agente: registro con código y QR en la TUI | Aplicado en código y en la documentación |
+| 18/11/2026 | Interfaz | App: login, registro y token de sesión (fase 3) | Aplicado en código y en la documentación |
 | 18/11/2026 | Agente | Túnel iroh endurecido (límites de conexiones y *streams*, inactividad, excepciones inesperadas) y puerto HTTP interno de referencia | Aplicado en código y en la documentación |
 | 18/11/2026 | Agente / Interfaz | Limpieza de la parte de iroh: fuera `iroh_poc.py`, clave secreta con función pública, repositorio de métricas iroh con la conexión compartida y tests de la conexión aparte | Aplicado en código y en la documentación |
 | 19/11/2026 | Plan / Agente / Interfaz | Auditorías de simplificación y legibilidad del agente y de la interfaz y revisión de la documentación general frente al código: `07` sobre la creación de la cuenta y el QR, tabla de errores del contrato, README y `CONTRIBUTING.md` | Aplicado en código y en la documentación |
@@ -121,6 +126,7 @@ Este documento recoge, por orden cronológico, las cosas que **originalmente era
 | 30/12/2026 | App | «Compartir con…» pasa de idea futura a la fase 7 | Aplicado |
 | 30/12/2026 | App | Crear la cuenta e iniciar sesión, sin campos innecesarios | Aplicado |
 | 30/12/2026 | Plan / Documentación | La fase 7 se da por cerrada | Aplicado en la documentación |
+| 30/12/2026 | Documentación | Revisión completa de la documentación tras la fase 7 | Aplicado |
 
 ---
 
@@ -1159,3 +1165,14 @@ Correcciones aplicadas tras revisar todos los documentos frente al código:
 - **Corregido:** los README decían que el código de registro aparece puesto al escanear el QR y que Notas usaba datos de ejemplo.
 - **Afecta a:** `01`, `04`, los README, `doc/ui/interfaz-app.md` y esta entrada.
 - **Estado:** aplicado en la documentación.
+
+### 30/12/2026 — Revisión completa de la documentación tras la fase 7
+
+- **Qué era:** varias frases contradecían el código o se habían quedado en fases anteriores.
+- **Corregido frente al código:** los repositorios del agente son módulos con funciones, no clases; las métricas van por REST, no por WebSocket; `config.toml` solo tiene dos ajustes; la app no usa `/capacidades` ni avisa si cambia la versión de la API.
+- **Puesto al día:** el README del agente (avisos y escáner de QR), el estado de las fases, las secciones de la app, iroh en el emulador, las imágenes en las notas y la versión mínima de Android (7).
+- **Añadido:** la respuesta de `GET /metrics` en el contrato y las referencias que faltaban en el índice de funciones.
+- **Índice de este documento:** faltaban las filas de cinco entradas del 17 y el 18/11/2026.
+- **Referencias:** los documentos ya no remiten a `CLAUDE.md`, que no está en el repositorio.
+- **Pendiente:** las capturas de las pantallas nuevas, la tabla de casos de prueba para la memoria y, en el código, el aviso de versión y la lista de `/capacidades`.
+- **Afecta a:** `01`, `02`, `03`, `04`, `06`, `07`, `09`, `doc/agente/`, `doc/iroh/`, `doc/terminal/`, `doc/ui/`, los README y esta entrada. El código no cambia.

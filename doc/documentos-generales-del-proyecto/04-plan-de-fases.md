@@ -30,7 +30,7 @@ Las fases van numeradas en el orden en que se hacen.
 | 5 | Terminal y acciones rápidas (v0.2) | 🔴 | Dic (cerrada el 24/12/2026, con pruebas pendientes) |
 | **Hito** | iroh + terminal + gráficas | | **Febrero** |
 | 6 | Notificaciones, reglas de alerta y servicio en primer plano | 🟡🔴 | Dic (cerrada el 30/12/2026) |
-| 7 | mDNS, escáner de QR en la app y espacio compartido | 🟡 | Mediados de mar – principios de abr |
+| 7 | mDNS, escáner de QR en la app y espacio compartido | 🟡 | Dic (cerrada el 30/12/2026, con pruebas pendientes) |
 | 8 | Procesos | 🟢 | Mediados – finales de abr |
 | 9 | Pulido | 🟢 | May (cierre funcional el 14/05) |
 | Memoria | Redacción final | | May – jun |
@@ -277,7 +277,7 @@ Detalle técnico: `01` §3 (Módulo F) y §5.1 (registro por QR).
 - Agente: lista de procesos con consumo (CPU y memoria), búsqueda por nombre o PID, finalizar (SIGTERM → SIGKILL) y congelar.
 - App: sección «Procesos» en el menú lateral, con confirmación al finalizar o congelar.
 
-Detalle técnico: `01` §3 (Módulo D). El control de energía (apagar, reiniciar, suspender, hibernar, bloquear) queda fuera del proyecto (`07` §3.2 y §3.10); solo se avisa al crear acciones rápidas que apaguen o reinicien el PC.
+Detalle técnico: `01` §3 (Módulo D). El control de energía (apagar, reiniciar, suspender, hibernar, bloquear) queda fuera del proyecto (`07` §3.10); solo se avisa al crear acciones rápidas que apaguen o reinicien el PC.
 
 **Terminada cuando:** puedes ver qué procesos consumen más, buscar uno, congelarlo y finalizarlo desde el móvil.
 
@@ -401,7 +401,7 @@ Si la red lo permite, hacerlo todo desde datos móviles contra el PC de casa a t
 
 Se hacen de forma continua, no como una fase aparte. Son requisitos mínimos del proyecto.
 
-- **Git y ramas:** ver `CLAUDE.md`.
+- **Git y ramas:** ver `07` §7.
 - **Arquitectura en capas** (App MVVM, Agente por capas): ver `01` §4.2.
 - **Base de datos:** `agent/sysmote/schema.sql`, acceso siempre a través de repositorios (ver `01` §6).
 - **Pruebas:** pytest en el agente, `flutter_test` en la app (ver `02` §8.3), más una tabla de casos de prueba manuales por fase.

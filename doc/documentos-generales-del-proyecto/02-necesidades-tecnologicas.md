@@ -39,7 +39,7 @@ Cada bloque sigue el mismo esquema:
 | Necesidad | Paquete previsto | Motivo |
 |---|---|---|
 | Peticiones HTTP | `http` | Llamadas REST al agente |
-| WebSocket | El de Dart (`dart:io`) | Terminal; sin dependencia extra, y funciona también sobre un *stream* de iroh |
+| WebSocket | El de Dart (`dart:io`) | Terminal y avisos; sin dependencia extra, y funciona también sobre un *stream* de iroh |
 | Persistencia local de ajustes | `shared_preferences` | Guardar la dirección del agente, el modo de conexión y el resto de ajustes en el móvil |
 | Nombre del móvil | `device_info_plus` | Enviar el fabricante y el modelo como nombre del dispositivo al entrar (versión 13.3.0, comprobada en pub.dev el 19/11/2026) |
 | Gráficas | `CustomPainter` (del propio Flutter) | Gráficas de área de CPU, temperatura y RAM en vivo; sin dependencia extra |
@@ -62,7 +62,7 @@ Cada bloque sigue el mismo esquema:
 - **Tipo de tecnología:** lenguaje con buen acceso al sistema + framework web asíncrono.
 - **Elección:** **Python 3.11+ con FastAPI y Uvicorn.**
   - Python tiene las librerías de sistema más maduras para este caso (psutil, zeroconf, bindings de iroh) y permite desarrollar rápido.
-  - FastAPI es asíncrono (*asyncio*): una misma instancia puede atender REST y varios WebSocket (terminal, métricas, eventos) a la vez sin bloquearse. Valida los datos automáticamente (con **Pydantic**, declarado como dependencia directa) y genera documentación de la API, útil para probar sin la app.
+  - FastAPI es asíncrono (*asyncio*): una misma instancia puede atender REST y varios WebSocket (terminal y avisos) a la vez sin bloquearse. Valida los datos automáticamente (con **Pydantic**, declarado como dependencia directa). La documentación de la API que genera (`/docs`) está desactivada en el agente.
 - **Alternativas descartadas:**
   - *Go:* muy buen rendimiento y binario único, pero menos librerías listas para D-Bus y un segundo lenguaje nuevo que aprender a la vez que Dart.
   - *Rust:* máximo rendimiento y acceso nativo a iroh, pero curva de aprendizaje demasiado alta para el plazo.
@@ -131,7 +131,7 @@ Cada bloque sigue el mismo esquema:
 ## 3. Comunicación
 
 ### 3.1 Protocolo de comunicación entre app y agente
-- **Necesidad:** peticiones puntuales (login, apagar, guardar una nota) y flujos continuos (terminal, métricas, avisos).
+- **Necesidad:** peticiones puntuales (login, métricas, guardar una nota) y flujos continuos (terminal, avisos).
 - **Tipo de tecnología:** API HTTP + canal bidireccional persistente.
 - **Elección:** **REST (HTTP/JSON)** para lo puntual y **WebSocket** para lo continuo. Ambos los ofrece FastAPI de forma nativa; para WebSocket hay que instalar además el paquete `websockets`.
 - **Alternativas descartadas:**
@@ -224,8 +224,8 @@ Cada bloque sigue el mismo esquema:
 - **Alternativas descartadas:** *ORM (SQLAlchemy):* añade otra herramienta que aprender; con pocas tablas sencillas, SQL directo en repositorios es más claro y más fácil de explicar en la memoria.
 
 ### 6.3 Configuración
-- **Necesidad:** ajustes editables a mano (puertos, relés, umbrales por defecto).
-- **Elección:** fichero **TOML** en `~/.config/sysmote/config.toml` (lectura con `tomllib`, estándar desde Python 3.11). `tomllib` solo lee TOML; si la TUI tiene que escribir el fichero, hace falta el paquete `tomli-w`.
+- **Necesidad:** ajustes editables a mano. Hoy son dos: la duración del bloqueo por intentos de login y si el agente se anuncia en la red local.
+- **Elección:** fichero **TOML** en `~/.config/sysmote/config.toml` (lectura con `tomllib`, estándar desde Python 3.11). El agente solo lo lee: ni la TUI ni la app lo escriben.
 - **Alternativas descartadas:** *guardarlo en la BD:* menos cómodo de editar y de documentar.
 
 ---
@@ -263,13 +263,13 @@ Cada bloque sigue el mismo esquema:
 - **Necesidad:** capas diferenciadas y código mantenible (requisito del proyecto).
 - **Tipo de tecnología:** patrones de arquitectura.
 - **Elección:**
-  - **App:** patrón **MVVM** (vistas → ViewModels con `provider` → repositorios → servicios de red). Cada repositorio tiene una versión simulada para desarrollar pantallas sin el agente.
+  - **App:** patrón **MVVM** (vistas → ViewModels con `provider` → repositorios → servicios de red). Cada repositorio tiene una versión simulada, que hoy solo usan los tests.
   - **Agente:** capas **rutas de la API → servicios → repositorios → modelos**.
 - **Alternativas descartadas:** *BLoC (Flutter):* más potente pero con más código repetitivo; excesivo para quien empieza.
 
 ### 8.2 Control de versiones
 - **Necesidad:** historial del trabajo y uso adecuado de ramas y commits (requisito del proyecto).
-- **Elección:** **Git**, un repositorio (`App-movil/` + `agent/`) alojado en GitHub, que además sirve para publicar el APK en *releases*. Ramas y convención de commits: `CLAUDE.md`.
+- **Elección:** **Git**, un repositorio (`App-movil/` + `agent/`) alojado en GitHub, que además sirve para publicar el APK en *releases*. Ramas: `07` §7. Formato de los commits: [`CONTRIBUTING.md`](../../CONTRIBUTING.md).
 - **Alternativas descartadas:** *dos repositorios separados:* complica mantener sincronizadas app y agente.
 
 ### 8.3 Pruebas automáticas
@@ -282,6 +282,6 @@ Cada bloque sigue el mismo esquema:
 - **Tipo de tecnología:** conexión directa entre dispositivos sin red externa.
 - **Elección:**
   - **móvil físico por red local** (método principal): el móvil y el portátil en la misma Wi-Fi;
-  - **emulador de Android Studio** (`10.0.2.2` apunta al anfitrión); iroh se prueba en el móvil físico (no se ha comprobado si `iroh_flutter` funciona en el emulador);
+  - **emulador de Android Studio** (`10.0.2.2` apunta al anfitrión); iroh también funciona en él (30/12/2026), pero la red real solo se prueba en el móvil físico;
   - **punto de acceso del móvil** para probar como LAN real.
 - **Alternativas descartadas:** *`adb reverse` por USB:* se usó en la fase 1 y está obsoleto desde el 19/11/2026, porque la red local y iroh ya funcionan en el móvil; *usar la red del centro:* no garantizada; *máquina virtual accesible por red:* mismo problema de red.
