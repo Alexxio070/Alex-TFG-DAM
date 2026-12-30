@@ -59,7 +59,7 @@ La pantalla de Notas muestra hoy datos de ejemplo: todavía no está conectada a
 
 </div>
 
-Todo se ve en una sola pantalla y cada acción tiene una tecla. Faltan las notas, que llegan con la fase 7. Las capturas usan datos de ejemplo.
+Todo se ve en una sola pantalla y cada acción tiene una tecla. Las capturas usan datos de ejemplo.
 
 ## Funciones
 
@@ -72,7 +72,7 @@ Todo se ve en una sola pantalla y cada acción tiene una tecla. Faltan las notas
 | Terminal remota con la shell real del usuario (sesiones persistentes con tmux) | Disponible; probada en un móvil físico por red local y por iroh |
 | Acciones rápidas (comandos guardados, con historial) | Disponible; probada en un móvil físico por red local y por iroh |
 | Notificaciones del PC: `sysmote notify`, fin de una acción rápida y reglas de alerta (CPU, RAM, temperatura y disco) | Disponible; probadas en un móvil físico por iroh, con el móvil bloqueado |
-| Espacio compartido de notas y enlaces entre móvil y PC | Interfaz hecha, falta conectarla al agente |
+| Espacio compartido de notas y enlaces entre móvil y PC | Hecho en el PC, falta conectar la app |
 
 ## Estado actual
 

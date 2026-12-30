@@ -113,6 +113,7 @@ Este documento recoge, por orden cronológico, las cosas que **originalmente era
 | 30/12/2026 | Plan / Documentación | La fase 6 se da por cerrada | Aplicado en la documentación |
 | 30/12/2026 | Plan | Se intercambian las fases 7 y 8 | Aplicado en la documentación |
 | 30/12/2026 | Agente | Notas del espacio compartido, sin imágenes | Aplicado |
+| 30/12/2026 | TUI | Ventana «Notas», solo para ver y añadir | Aplicado |
 
 ---
 
@@ -1070,3 +1071,13 @@ Correcciones aplicadas tras revisar todos los documentos frente al código:
 - **Detección de enlaces:** la expresión de la app no se podía copiar tal cual, porque Python cuenta la `ñ` y las tildes como letras y Dart no. El prefijo se busca en modo ASCII para que den lo mismo.
 - **Afecta a:** `01`, `02`, `03`, `04`, `06`, `07`, `09`, `doc/agente/` y esta entrada. Código: `agent/`.
 - **Estado:** aplicado. Comprobado con las pruebas automáticas y con un agente aislado, por HTTPS y por el puerto interno. Falta usarlo desde la TUI y la app.
+
+### 30/12/2026 — Ventana «Notas» en la TUI, solo para ver y añadir
+
+- **Qué era:** la TUI no tenía notas, y `01` §7 decía que desde el PC también se editaban y borraban.
+- **Qué es ahora:** la tecla `n` abre las notas y `a` añade una. Editar, borrar y buscar se hace desde la app.
+- **Por qué:** en el PC basta con consultar y dejar notas; repetir el CRUD en la TUI serían más ventanas para lo mismo.
+- **Pie del panel:** «Cerrar sesión» pasa a «Sesión», para que las teclas quepan en 80 columnas.
+- **Caracteres de control:** la TUI ya no los muestra, tampoco en los comandos ni en «Base de datos». El texto llega del móvil y una secuencia de escape daría órdenes a la terminal del PC.
+- **Afecta a:** `01`, `04`, `07`, `doc/agente/`, los README y esta entrada. Código: `agent/`.
+- **Estado:** aplicado y comprobado con las pruebas automáticas.

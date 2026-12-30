@@ -100,7 +100,7 @@ En la app se llaman **macros** y aparecen como una **cuadrícula de botones** en
 - **CRUD completo desde la app:** crear, editar, borrar y buscar notas.
 - **Tipo deducido por el agente:** el usuario solo pega o escribe el contenido. Al guardar, el agente marca la nota como `enlace` si incluye alguna dirección web (`http://`, `https://` o `www.`) en cualquier parte del texto, y como `texto` en caso contrario. La app usa la misma regla solo para mostrar los enlaces como pulsables.
 - **Pantalla:** lista de tarjetas con texto seleccionable y enlaces que se abren al pulsarlos, botones de copiar y editar, y un formulario de un único campo.
-- **En el PC:** desde la TUI (`sysmote`), en una ventana con su propia tecla para añadir y ver notas.
+- **En el PC:** desde la TUI (`sysmote`), en una ventana con su propia tecla para añadir y ver notas. Editar, borrar y buscar se hace desde la app.
 - La app pide las notas al agente al abrir la pantalla del espacio compartido y al deslizar hacia abajo para recargar; no hace falta actualización al momento, porque es una app pensada para usarla lejos del PC.
 - Si los dos lados editan la misma nota a la vez, se guarda el último cambio.
 - **Longitud máxima:** 10 000 caracteres por nota.
@@ -339,7 +339,8 @@ La ventana Base de datos de la TUI tiene dos teclas de exportación, `d` y `e` (
 | Ejecutar una acción rápida y ver su salida | Usuario | E |
 | Consultar y borrar el historial de ejecuciones | Usuario | E |
 | Usar la terminal remota | Usuario | A |
-| Gestionar notas del espacio compartido (crear, editar, borrar, buscar) | Usuario (en el móvil o en el PC) | F |
+| Gestionar notas del espacio compartido (crear, editar, borrar, buscar) | Usuario (en el móvil) | F |
+| Ver y añadir notas del espacio compartido | Usuario (en el PC) | F |
 | Gestionar reglas de alerta | Usuario | G |
 | Consultar y gestionar notificaciones | Usuario | G |
 | Enviar una notificación (`sysmote notify`) | Programa del PC | G |
