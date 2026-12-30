@@ -10,8 +10,6 @@ const _keyDark = 'settings_dark';
 const _keyAccent = 'settings_accent';
 const _keyTempUnit = 'settings_temp_unit';
 const _keyStorageUnit = 'settings_storage_unit';
-const _keyTempAlert = 'settings_temp_alert';
-const _keyTempLimit = 'settings_temp_limit';
 const _keyTermFont = 'settings_term_font';
 const _keyTermWindow = 'settings_term_window';
 const _keyNotifyOnFinish = 'settings_notify_on_finish';
@@ -34,8 +32,6 @@ class SharedPreferencesSettingsRepository implements SettingsRepository {
       accent: Color(prefs.getInt(_keyAccent) ?? 0),
       tempUnit: TempUnit.values[prefs.getInt(_keyTempUnit) ?? 0],
       storageUnit: StorageUnit.values[prefs.getInt(_keyStorageUnit) ?? 0],
-      tempAlert: prefs.getBool(_keyTempAlert) ?? true,
-      tempLimit: prefs.getInt(_keyTempLimit) ?? 85,
       termFont: prefs.getInt(_keyTermFont) ?? 13,
       termWindow: prefs.getBool(_keyTermWindow) ?? false,
       notifyOnFinish: prefs.getBool(_keyNotifyOnFinish) ?? false,
@@ -56,8 +52,6 @@ class SharedPreferencesSettingsRepository implements SettingsRepository {
     await prefs.setInt(_keyAccent, data.accent.toARGB32());
     await prefs.setInt(_keyTempUnit, data.tempUnit.index);
     await prefs.setInt(_keyStorageUnit, data.storageUnit.index);
-    await prefs.setBool(_keyTempAlert, data.tempAlert);
-    await prefs.setInt(_keyTempLimit, data.tempLimit);
     await prefs.setInt(_keyTermFont, data.termFont);
     await prefs.setBool(_keyTermWindow, data.termWindow);
     await prefs.setBool(_keyNotifyOnFinish, data.notifyOnFinish);

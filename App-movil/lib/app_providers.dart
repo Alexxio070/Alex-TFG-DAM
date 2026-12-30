@@ -11,6 +11,7 @@ import 'data/repositories/metrics_repository.dart';
 import 'data/repositories/notes_repository.dart';
 import 'data/repositories/notice_repository.dart';
 import 'data/repositories/notice_service.dart';
+import 'data/repositories/rule_repository.dart';
 import 'data/repositories/settings_repository.dart';
 import 'data/repositories/terminal_repository.dart';
 import 'data/repositories/token_storage.dart';
@@ -37,6 +38,7 @@ List<SingleChildWidget> buildProviders({
   required MetricsRepository Function(BuildContext) metricsRepositoryBuilder,
   required NoticeRepository Function(BuildContext) noticeRepositoryBuilder,
   required NoticeService noticeService,
+  required RuleRepository Function(BuildContext) ruleRepositoryBuilder,
 }) {
   return [
     Provider<TokenStorage>(create: (_) => tokenStorage),
@@ -76,6 +78,7 @@ List<SingleChildWidget> buildProviders({
     Provider<TerminalRepository>(create: terminalRepositoryBuilder),
     Provider<MacroRepository>(create: macroRepositoryBuilder),
     Provider<NoticeRepository>(create: noticeRepositoryBuilder),
+    Provider<RuleRepository>(create: ruleRepositoryBuilder),
     Provider<NoticeService>(create: (_) => noticeService),
     Provider(
       // Sin esperar a una pantalla: con la app cerrada no se dibuja ninguna.

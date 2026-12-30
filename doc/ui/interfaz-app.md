@@ -12,7 +12,7 @@
 ## 1. Estructura general
 
 - Pantalla base: `Scaffold` con `AppBar` propia arriba, cuerpo con la sección activa debajo, y el drawer y su scrim superpuestos en un `Stack`.
-- **AppBar:** 64 dp + el margen superior del sistema, fondo `surface`, borde inferior 1 dp `border`. Botón de menú 44×44, título 18 sp/700, `letterSpacing -0.18`. En Inicio hay además un icono a la derecha que abre el historial de macros.
+- **AppBar:** 64 dp + el margen superior del sistema, fondo `surface`, borde inferior 1 dp `border`. Botón de menú 44×44, título 18 sp/700, `letterSpacing -0.18`. En Inicio hay además un icono a la derecha que abre el historial de macros y, en Avisos, uno que abre las reglas de alerta.
 - **Drawer** (`AppDrawer`, 280 dp de ancho, fondo `surface`, sombra lateral):
   - Se abre con el botón de menú, **o arrastrando desde una franja de 24 dp en el borde izquierdo**, y se cierra arrastrando hacia la izquierda (sobre el drawer o el scrim) o tocando el scrim. El panel sigue al dedo; al soltar, se completa la apertura o el cierre según la posición (>50 %) o la velocidad (>365 dp/s, con `AnimationController.fling`).
   - Animación de 280 ms, curva `Cubic(0.2, 0.8, 0.2, 1)`; el scrim (negro al 45 %) se desvanece en los primeros 240 ms.
@@ -98,7 +98,7 @@ Si la macro pide confirmación, o su comando parece apagar o reiniciar el PC, an
 Lista con scroll (`ListView`, padding 16/16/16/32+margen inferior del sistema) con 4 tarjetas, separadas 16 dp:
 
 1. **Uso de CPU** — 0–100 %.
-2. **Temperatura de CPU** — escala 30–100 °C u 86–212 °F según el ajuste; si la alerta está activa y se supera el límite, valor en rojo (`kRed`) con la etiqueta «Alta». **Si el agente no encuentra sensor** (`cpu_temp_c: null`), la tarjeta se sustituye por un aviso: «No se ha podido mostrar la temperatura».
+2. **Temperatura de CPU** — escala 30–100 °C u 86–212 °F según el ajuste. **Si el agente no encuentra sensor** (`cpu_temp_c: null`), la tarjeta se sustituye por un aviso: «No se ha podido mostrar la temperatura».
 3. **Uso de RAM** — «usado / total», en GB o GiB según el ajuste.
 4. **Uso de disco** (`DiskCard`): barra de progreso, usado/libre y %, con chip de partición (mantener pulsado el chip o la tarjeta 1 s —la tarjeta se encoge a 0,97 con borde de acento— abre el menú de particiones, superpuesto con `OverlayPortal`).
 
@@ -158,6 +158,16 @@ Historial de los avisos que guarda el agente ([`../agente/notificaciones.md`](..
 - **Papelera**, junto al buscador: borra todos los avisos del PC, también los que ocultan los filtros. Pide confirmación.
 - Si falla, el motivo y «Reintentar». El agente devuelve como mucho los 200 últimos.
 
+### Reglas de alerta
+
+Se abren con el icono de la derecha en Avisos. Las guarda y las comprueba el agente ([`../agente/notificaciones.md`](../agente/notificaciones.md)); la app solo las crea, edita y borra.
+
+- **Lista:** cada tarjeta tiene el nombre, la condición («CPU a más de 90 % durante 2 min»), cada cuánto puede avisar y un interruptor que la activa o desactiva al momento. Tocarla abre el formulario; «+» crea una nueva.
+- **Formulario:** nombre, métrica (CPU, RAM, Temperatura o Disco), partición (solo en las de disco, con las que tiene montadas el PC), a más o a menos de, límite, minutos seguidos antes de avisar y minutos entre avisos. Admite decimales con coma o punto. Una regla nueva empieza activa y propone un límite de 90, 2 minutos seguidos y 10 entre avisos.
+- «Guardar» solo se activa con valores que el agente admite; debajo de cada campo se dice el rango. La temperatura se escribe en la unidad de Ajustes y se guarda en °C.
+- «Eliminar» pide confirmación. Los avisos que ya creó la regla se conservan.
+- Si el PC no responde al guardar, el formulario sigue abierto con el motivo y lo escrito no se pierde.
+
 ## 7. Ajustes
 
 Lista de grupos (`SettingsGroup`, radio 20, cabecera 13 sp `muted`), cada fila con mínimo 60 dp de alto:
@@ -166,8 +176,6 @@ Lista de grupos (`SettingsGroup`, radio 20, cabecera 13 sp `muted`), cada fila c
 |---|---|---|
 | Unidades | Temperatura | Segmentado °C / °F |
 | Unidades | Almacenamiento | Segmentado GB / GiB |
-| Métricas | Alerta de temperatura | Interruptor |
-| Métricas | Límite (si la alerta está activa) | Stepper 60–95 °C, pasos de 5 |
 | Terminal | Tamaño de fuente | Stepper 10–22, con vista previa (misma fuente que la terminal real) |
 | Terminal | Ventana en el PC | Interruptor, desactivado por defecto: cada terminal nueva abre también una ventana en el escritorio |
 | Avisos | Recibir avisos | Interruptor, desactivado por defecto: mantiene la conexión con el PC en segundo plano ([`segundo-plano.md`](segundo-plano.md)). Al activarlo pide los permisos; sin el de notificaciones no se activa y lo explica |
@@ -255,6 +263,7 @@ La comprobación empieza por el token guardado: si el agente lo acepta, la app e
 Se registra en `main.dart`; para conectar el agente real basta con escribir la implementación nueva y cambiarla ahí. `FakeMetricsRepository` (CPU/RAM aleatorias, temperatura derivada de la CPU, 3 particiones de ejemplo) ya no está en `lib/`: vive en `test/fakes/` y solo lo usan los tests.
 
 **Repositorios ya no simulados:**
+- `RuleRepository`: `AgentRuleRepository`, sobre el mismo `AgentApi`. Probado contra el agente real en el emulador (30/12/2026).
 - `NoticeRepository`: `AgentNoticeRepository`, sobre el mismo `AgentApi`. Probado contra el agente real en el emulador (30/12/2026).
 - `MacroRepository`: `AgentMacroRepository`, sobre el mismo `AgentApi` que la terminal. Probado contra el agente real en un Xiaomi Redmi 13C, por red local y por iroh con datos móviles (24/12/2026).
 - `TerminalRepository`: `AgentTerminalRepository`, sobre un `AgentApi` (`HttpAgentApi` o `IrohAgentApi`, según el modo de Ajustes). Los dos usan el cliente HTTP y el WebSocket de Dart; por iroh, sobre un *stream* de la conexión compartida. Probado el 23/12/2026 contra el agente real en un Xiaomi Redmi 13C, por red local y por iroh con datos móviles: `vim`, un comando largo que sigue tras cerrar la app, el corte de red y la ventana en el PC.

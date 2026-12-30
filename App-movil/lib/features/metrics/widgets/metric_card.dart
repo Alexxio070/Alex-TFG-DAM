@@ -102,11 +102,10 @@ class MetricSurface extends StatelessWidget {
 
 /// Número grande con su unidad al lado.
 class MetricValue extends StatelessWidget {
-  const MetricValue({super.key, required this.number, required this.unit, this.color});
+  const MetricValue({super.key, required this.number, required this.unit});
 
   final String number;
   final String unit;
-  final Color? color;
 
   @override
   Widget build(BuildContext context) {
@@ -118,7 +117,7 @@ class MetricValue extends StatelessWidget {
           fontSize: 28,
           fontWeight: FontWeight.w700,
           letterSpacing: -0.56,
-          color: color ?? t.ink,
+          color: t.ink,
         ),
         children: [
           TextSpan(

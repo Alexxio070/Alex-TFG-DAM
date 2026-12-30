@@ -17,6 +17,7 @@ import '../notes/notes_view.dart';
 import '../notices/notice_help_view.dart';
 import '../notices/notice_status_viewmodel.dart';
 import '../notices/notices_view.dart';
+import '../rules/rules_view.dart';
 import '../settings/settings_view.dart';
 import '../terminal/terminal_view.dart';
 import 'shell_viewmodel.dart';
@@ -158,13 +159,19 @@ class _ShellViewState extends State<ShellView> with SingleTickerProviderStateMix
                   AppTopBar(
                     title: vm.active.label,
                     onIcon: _controller.forward,
-                    trailing: vm.active == Section.home
-                        ? TopBarButton(
-                            icon: AppIcon.history,
-                            label: 'Historial de macros',
-                            onTap: () => showRunHistory(context),
-                          )
-                        : null,
+                    trailing: switch (vm.active) {
+                      Section.home => TopBarButton(
+                        icon: AppIcon.history,
+                        label: 'Historial de macros',
+                        onTap: () => showRunHistory(context),
+                      ),
+                      Section.notices => TopBarButton(
+                        icon: AppIcon.rules,
+                        label: 'Reglas de alerta',
+                        onTap: () => showRules(context),
+                      ),
+                      _ => null,
+                    },
                   ),
                   Expanded(
                     child: switch (vm.active) {

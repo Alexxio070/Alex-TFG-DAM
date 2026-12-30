@@ -21,8 +21,6 @@ class SettingsViewModel extends ChangeNotifier {
   Color _accent = kAccentColors.first;
   TempUnit _tempUnit = TempUnit.celsius;
   StorageUnit _storageUnit = StorageUnit.gb;
-  bool _tempAlert = true;
-  int _tempLimit = 85;
   int _termFont = 13;
   bool _termWindow = false;
   bool _notifyOnFinish = false;
@@ -39,8 +37,6 @@ class SettingsViewModel extends ChangeNotifier {
   Color get accent => _accent;
   TempUnit get tempUnit => _tempUnit;
   StorageUnit get storageUnit => _storageUnit;
-  bool get tempAlert => _tempAlert;
-  int get tempLimit => _tempLimit;
   int get termFont => _termFont;
   bool get termWindow => _termWindow;
   bool get notifyOnFinish => _notifyOnFinish;
@@ -60,8 +56,6 @@ class SettingsViewModel extends ChangeNotifier {
         _accent = saved.accent;
         _tempUnit = saved.tempUnit;
         _storageUnit = saved.storageUnit;
-        _tempAlert = saved.tempAlert;
-        _tempLimit = saved.tempLimit;
         _termFont = saved.termFont;
         _termWindow = saved.termWindow;
         _notifyOnFinish = saved.notifyOnFinish;
@@ -86,8 +80,6 @@ class SettingsViewModel extends ChangeNotifier {
   Future<void> setAccent(Color value) => _update(() => _accent = value);
   Future<void> setTempUnit(TempUnit value) => _update(() => _tempUnit = value);
   Future<void> setStorageUnit(StorageUnit value) => _update(() => _storageUnit = value);
-  Future<void> setTempAlert(bool value) => _update(() => _tempAlert = value);
-  Future<void> setTempLimit(int value) => _update(() => _tempLimit = value.clamp(60, 95));
   Future<void> setTermFont(int value) => _update(() => _termFont = value.clamp(10, 22));
   Future<void> setTermWindow(bool value) => _update(() => _termWindow = value);
   Future<void> setNotifyOnFinish(bool value) => _update(() => _notifyOnFinish = value);
@@ -121,8 +113,6 @@ class SettingsViewModel extends ChangeNotifier {
         accent: _accent,
         tempUnit: _tempUnit,
         storageUnit: _storageUnit,
-        tempAlert: _tempAlert,
-        tempLimit: _tempLimit,
         termFont: _termFont,
         termWindow: _termWindow,
         notifyOnFinish: _notifyOnFinish,

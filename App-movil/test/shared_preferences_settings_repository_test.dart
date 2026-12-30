@@ -25,8 +25,6 @@ void main() {
       accent: Color(0xFF3346C7),
       tempUnit: TempUnit.fahrenheit,
       storageUnit: StorageUnit.gib,
-      tempAlert: false,
-      tempLimit: 90,
       termFont: 18,
       termWindow: true,
       notifyOnFinish: true,
@@ -47,8 +45,6 @@ void main() {
     expect(loaded.accent, data.accent);
     expect(loaded.tempUnit, data.tempUnit);
     expect(loaded.storageUnit, data.storageUnit);
-    expect(loaded.tempAlert, data.tempAlert);
-    expect(loaded.tempLimit, data.tempLimit);
     expect(loaded.termFont, data.termFont);
     expect(loaded.termWindow, data.termWindow);
     expect(loaded.notifyOnFinish, data.notifyOnFinish);
