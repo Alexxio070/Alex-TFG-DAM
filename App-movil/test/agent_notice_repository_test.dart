@@ -46,7 +46,14 @@ void main() {
         jsonEncode({
           'ultimo': 9,
           'notificaciones': [
-            {'id': 9, 'origen': 'manual', 'titulo': 'pc', 'mensaje': 'Hecho', 'leida': false},
+            {
+              'id': 9,
+              'origen': 'manual',
+              'titulo': 'pc',
+              'mensaje': 'Hecho',
+              'fecha': '2026-12-30T10:00:00+00:00',
+              'leida': false,
+            },
           ],
         }),
       );
@@ -105,6 +112,56 @@ void main() {
 
     await server.close(force: true);
     await expectLater(repo.watch(), emitsError(isA<AgentUnavailableException>()));
+  });
+
+  test('el historial manda los filtros y lee los avisos', () async {
+    final seen = <String>[];
+    handle = (request) async {
+      seen.add('${request.uri}');
+      request.response.write(
+        jsonEncode({
+          'notificaciones': [
+            {
+              'id': 3,
+              'origen': 'accion',
+              'titulo': 'Compilar',
+              'mensaje': 'Ha terminado bien',
+              'fecha': '2026-12-30T10:00:00+00:00',
+              'leida': true,
+            },
+          ],
+        }),
+      );
+      await request.response.close();
+    };
+
+    final notice = (await repo.list()).single;
+    await repo.list(origin: NoticeOrigin.macro, unreadOnly: true, query: 'a&b');
+
+    expect((notice.id, notice.origin, notice.read), (3, NoticeOrigin.macro, true));
+    expect(notice.date, DateTime.utc(2026, 12, 30, 10).toLocal());
+    expect(seen.map(Uri.parse).map((uri) => uri.queryParameters), [
+      <String, String>{},
+      {'origen': 'accion', 'leida': 'false', 'q': 'a&b'},
+    ]);
+  });
+
+  test('marcar, borrar y vaciar usan su ruta', () async {
+    final seen = <String>[];
+    handle = (request) async {
+      seen.add('${request.method} ${request.uri.path} ${await utf8.decodeStream(request)}'.trim());
+      await request.response.close();
+    };
+
+    await repo.setRead(3, read: true);
+    await repo.delete(3);
+    await repo.clear();
+
+    expect(seen, [
+      'PATCH /notificaciones/3 {"leida":true}',
+      'DELETE /notificaciones/3',
+      'DELETE /notificaciones',
+    ]);
   });
 
   test('dejar de escuchar cierra la conexión', () async {

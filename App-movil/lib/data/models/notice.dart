@@ -1,12 +1,32 @@
 // Avisos que el agente manda al móvil.
 
+/// Qué creó un aviso: `sysmote notify`, una regla de alerta o una macro.
+enum NoticeOrigin {
+  manual('PC'),
+  rule('Reglas'),
+  macro('Macros');
+
+  const NoticeOrigin(this.label);
+  final String label;
+}
+
 /// Un aviso del PC, con el identificador que le da el agente.
 class Notice {
-  const Notice({required this.id, required this.title, required this.message});
+  const Notice({
+    required this.id,
+    required this.origin,
+    required this.title,
+    required this.message,
+    required this.date,
+    required this.read,
+  });
 
   final int id;
+  final NoticeOrigin origin;
   final String title;
   final String message;
+  final DateTime date;
+  final bool read;
 }
 
 /// Rato en que la app dejó de recibir avisos porque la cerraron sin que el usuario lo pidiera.

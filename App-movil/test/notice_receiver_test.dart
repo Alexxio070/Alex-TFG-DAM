@@ -14,10 +14,8 @@ import 'fakes/fake_notice_service.dart';
 import 'fakes/in_memory_settings_repository.dart';
 import 'fakes/in_memory_token_storage.dart';
 
-NoticeBatch batch(int lastId, [List<int> ids = const []]) => NoticeBatch(
-  lastId: lastId,
-  notices: [for (final id in ids) Notice(id: id, title: 'Aviso $id', message: 'Mensaje $id')],
-);
+NoticeBatch batch(int lastId, [List<int> ids = const []]) =>
+    NoticeBatch(lastId: lastId, notices: [for (final id in ids) testNotice(id)]);
 
 void main() {
   late FakeNoticeRepository notices;

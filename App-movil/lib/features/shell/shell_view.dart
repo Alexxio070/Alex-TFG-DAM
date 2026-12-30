@@ -16,6 +16,7 @@ import '../metrics/metrics_view.dart';
 import '../notes/notes_view.dart';
 import '../notices/notice_help_view.dart';
 import '../notices/notice_status_viewmodel.dart';
+import '../notices/notices_view.dart';
 import '../settings/settings_view.dart';
 import '../terminal/terminal_view.dart';
 import 'shell_viewmodel.dart';
@@ -170,6 +171,7 @@ class _ShellViewState extends State<ShellView> with SingleTickerProviderStateMix
                       Section.home => const HomeView(),
                       Section.metrics => const MetricsView(),
                       Section.notes => const NotesView(),
+                      Section.notices => const NoticesView(),
                       Section.terminal => const TerminalView(),
                       Section.settings => const SettingsView(),
                     },

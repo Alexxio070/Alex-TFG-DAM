@@ -32,6 +32,7 @@ Widget app({
   MacroRepository? macroRepository,
   TerminalRepository? terminalRepository,
   FakeNoticeService? noticeService,
+  FakeNoticeRepository? noticeRepository,
 }) => MultiProvider(
   providers: buildProviders(
     authRepositoryBuilder: (_) => authRepository ?? FakeAuthRepository.loggedIn(),
@@ -43,7 +44,7 @@ Widget app({
     terminalRepositoryBuilder: (_) => terminalRepository ?? FakeTerminalRepository(),
     settingsRepository: InMemorySettingsRepository(),
     metricsRepositoryBuilder: (_) => metricsRepository ?? FakeMetricsRepository(),
-    noticeRepositoryBuilder: (_) => FakeNoticeRepository(),
+    noticeRepositoryBuilder: (_) => noticeRepository ?? FakeNoticeRepository(),
     noticeService: noticeService ?? FakeNoticeService(),
   ),
   child: const SysmoteApp(),

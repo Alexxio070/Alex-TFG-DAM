@@ -7,13 +7,20 @@ import '../../../core/widgets/app_icon.dart';
 import '../shell_viewmodel.dart';
 import '../../../core/widgets/app_top_bar.dart';
 
-const _navSections = [Section.home, Section.metrics, Section.terminal, Section.notes];
+const _navSections = [
+  Section.home,
+  Section.metrics,
+  Section.terminal,
+  Section.notes,
+  Section.notices,
+];
 
 const _icons = {
   Section.home: AppIcon.home,
   Section.metrics: AppIcon.metrics,
   Section.terminal: AppIcon.terminal,
   Section.notes: AppIcon.notes,
+  Section.notices: AppIcon.bell,
 };
 
 /// Lista de secciones; elegir una llama a [onSelect].
