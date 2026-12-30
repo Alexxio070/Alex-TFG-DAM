@@ -5,6 +5,8 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 import '../../data/models/auth.dart';
+import '../../data/models/pairing_data.dart';
+import '../../data/models/settings.dart';
 import '../../data/repositories/auth_repository.dart';
 import '../../data/repositories/agent_exceptions.dart';
 import '../../data/repositories/token_storage.dart';
@@ -43,6 +45,8 @@ class AuthViewModel extends ChangeNotifier {
     this.onSessionLost,
     this.isPaired,
     this.markPaired,
+    this.isCurrentAgent,
+    this.saveAgent,
   }) {
     start();
   }
@@ -62,6 +66,10 @@ class AuthViewModel extends ChangeNotifier {
   final bool Function()? isPaired;
   final Future<void> Function()? markPaired;
 
+  /// Dice si un QR es del PC guardado y guarda su conexión en los ajustes.
+  final bool Function(PairingData data)? isCurrentAgent;
+  final Future<void> Function(PairingData data, ConnectionMode mode)? saveAgent;
+
   String? _token;
   bool _hasSavedToken = false;
   AuthStage _stage = AuthStage.loading;
@@ -69,6 +77,7 @@ class AuthViewModel extends ChangeNotifier {
   bool _checking = false;
   String? _sessionNotice;
   AgentUnavailableCause? _unreachableCause;
+  String? _registrationCode;
   String? _error;
   String? _pendingSolicitudId;
   bool _polling = false;
@@ -101,6 +110,16 @@ class AuthViewModel extends ChangeNotifier {
   }
 
   bool get hasSessionNotice => _sessionNotice != null;
+
+  /// Devuelve el código de registro del último QR escaneado, una sola vez. No se guarda en el móvil.
+  String? takeRegistrationCode() {
+    final code = _registrationCode;
+    _registrationCode = null;
+    return code;
+  }
+
+  /// Hay un PC emparejado o una sesión que se perdería al cambiar de PC.
+  bool get hasAgent => paired || _hasSavedToken;
 
   /// Por qué no responde el PC; `null` si respondió o no hay nada que avisar.
   AgentUnavailableCause? get unreachableCause => _unreachableCause;
@@ -140,11 +159,64 @@ class AuthViewModel extends ChangeNotifier {
     if (status == null) return null;
     final popup = login ? _loginPopup(status) : _registrationPopup(status);
     if (popup != null) return popup;
+    _showForm(status, login: login);
+    return null;
+  }
+
+  void _showForm(AgentStatus status, {required bool login}) {
     _error = null;
     _sesionActivaAviso = status.sesionActiva;
     _stage = login ? AuthStage.needsLogin : AuthStage.needsRegistration;
     notifyListeners();
+  }
+
+  /// Usa la conexión de un QR: prueba la red local y, si no responde, iroh. Si es de otro PC, antes
+  /// cierra la sesión que hubiera. Después entra, o abre el login o el registro según el agente.
+  Future<void> pair(PairingData data) async {
+    _checking = true;
+    if (!(isCurrentAgent?.call(data) ?? false)) await _leaveAgent();
+    _registrationCode = data.code;
+    final status = await _findAgent(data);
+    _checking = false;
+    if (status == null) {
+      if (_token == null) return _toWelcome();
+      return _setConnected(_unreachableCause == null);
+    }
+    _sessionNotice = null;
+    if (status.configurado) _registrationCode = null;
+    if (status.configurado || status.registroAbierto) {
+      return _showForm(status, login: status.configurado);
+    }
+    _sessionNotice = kRegistrationClosedPopup;
+    _toWelcome();
+  }
+
+  Future<void> _leaveAgent() async {
+    _token = null;
+    _toWelcome();
+    if (_hasSavedToken) await _tryRevoking(_repository.logout);
+    await _forgetSession();
+    notifyListeners();
+  }
+
+  Future<AgentStatus?> _findAgent(PairingData data) async {
+    final status = await _tryAgent(data, ConnectionMode.local);
+    final localCause = _unreachableCause;
+    if (localCause == null || data.irohId == null) return status;
+    final irohStatus = await _tryAgent(data, ConnectionMode.iroh);
+    if (_unreachableCause == null) return irohStatus;
+    await saveAgent?.call(data, ConnectionMode.local);
+    _unreachableCause = localCause;
     return null;
+  }
+
+  Future<AgentStatus?> _tryAgent(PairingData data, ConnectionMode mode) async {
+    await saveAgent?.call(data, mode);
+    final status = await _check();
+    if (isCurrentAgent?.call(data) ?? true) return status;
+    // El PC había desemparejado este móvil y eso borra la conexión: se guarda otra vez, ya sin token.
+    await saveAgent?.call(data, mode);
+    return _check();
   }
 
   String? _loginPopup(AgentStatus status) => status.configurado

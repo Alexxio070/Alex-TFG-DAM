@@ -95,13 +95,14 @@ December 2026. The app and the agent now have a login: the account is created wi
 - [x] Notifications and alert rules
 - [ ] Processes
 - [x] Shared notes between phone and PC
-- [ ] QR scanner in the app and automatic discovery on the local network (the TUI already shows the QR)
+- [x] QR scanner in the app
+- [ ] Automatic discovery on the local network
 
 ## Known limitations
 
 - **Unpairing on uninstall:** uninstalling the app from the phone or the agent from the PC does not unpair them automatically. Android does not notify an app when it is uninstalled, and the app cannot tell an uninstalled agent from a PC that is switched off or offline. Use "Unpair" (the `d` key in the TUI or the button in the app); the session also expires by itself 7 days after login.
 - **Lockout by attempts:** the login attempt limit is per account, not per address, because over iroh every connection arrives from `127.0.0.1`. Anyone who can reach the agent can lock the owner out of login for a few minutes with five failed attempts. The `r` key in the TUI lifts the lockout.
-- **No QR scanner:** the TUI shows the pairing QR, but the app does not scan it yet. The address, the certificate fingerprint, the iroh identifier and the registration code are typed by hand in the app.
+- **Changing networks:** the app only chooses between the local network and iroh when it scans the QR. If it was paired over the local network, switch to iroh in Ajustes (Settings) when away from home.
 
 ## Installation and usage
 
@@ -138,10 +139,10 @@ Once there is an APK with the login in Releases, download it and install it on y
 ### 4. Create the account and test the connection
 
 1. Open the TUI: if no phone is connected, the **Emparejar el móvil** (Pair the phone) window opens by itself (also with the `e` key). It shows a one-time registration code that expires after 10 minutes, next to the PC's address, the certificate fingerprint and the iroh identifier.
-2. In the app, under **Conexión con el PC** (Connection to the PC, on the login screen or in Ajustes/Settings), choose how to connect:
+2. In the app, tap **Escanear QR** (Scan QR) and point at the PC's screen. The app saves the connection, tries the local network and, if there is no answer, iroh. To type the data instead, use **Conectar con el agente** (Connect to the agent):
    - **Over the local network:** **Local** mode, with the phone on the same network as the PC. Type the address shown in the TUI (for example, `192.168.1.20:8443`) and the 64-character fingerprint. If it does not connect, check that the PC's firewall allows port 8443.
    - **From any network, through iroh:** **iroh** mode, and paste the identifier. To test it, turn off the phone's Wi-Fi and use mobile data.
-3. Register with the code, a username and a password (at least 5 characters, a number and a capital letter). Once logged in, **Métricas** (Metrics) shows the PC's real data.
+3. Register with the code (already filled in if you scanned the QR), a username and a password (at least 5 characters, a number and a capital letter). Once logged in, **Métricas** (Metrics) shows the PC's real data.
 
 > [!NOTE]
 > On 19/11/2026 this was tested with a physical phone (Xiaomi Redmi 13C, Android 15) and the TUI open: registration, login and metrics over the local network, and a full login over iroh with mobile data.

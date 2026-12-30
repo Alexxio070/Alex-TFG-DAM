@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_tokens.dart';
+import '../../data/models/pairing_data.dart';
 import '../../data/models/settings.dart';
 import '../../data/repositories/settings_repository.dart';
 
@@ -100,6 +101,25 @@ class SettingsViewModel extends ChangeNotifier {
   Future<void> setIrohId(String value) => _update(() {
     if (value != _irohId) _paired = false;
     _irohId = value;
+  });
+
+  /// Si [data] es del PC guardado: solo puede cambiar su dirección. El identificador iroh también
+  /// cuenta, porque por iroh no se comprueba la huella.
+  bool isCurrentAgent(PairingData data) =>
+      data.fingerprint == _fingerprint.toLowerCase() &&
+      (data.irohId ?? '') == _irohId.toLowerCase();
+
+  /// Guarda de una vez la conexión de un QR. Si es de otro PC, deja de estar emparejada y olvida el
+  /// último aviso recibido.
+  Future<void> setAgent(PairingData data, ConnectionMode mode) => _update(() {
+    if (!isCurrentAgent(data)) {
+      _paired = false;
+      _lastNoticeId = null;
+    }
+    _connectionMode = mode;
+    _agentAddress = data.address;
+    _fingerprint = data.fingerprint;
+    _irohId = data.irohId ?? '';
   });
 
   Future<void> _update(VoidCallback change) async {

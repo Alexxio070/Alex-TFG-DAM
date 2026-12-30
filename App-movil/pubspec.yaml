@@ -20,6 +20,7 @@ dependencies:
   flutter_secure_storage: ^11.2.0
   crypto: ^3.0.8
   device_info_plus: ^13.3.0
+  flutter_zxing: 4.2.0
 
 dev_dependencies:
   flutter_test:

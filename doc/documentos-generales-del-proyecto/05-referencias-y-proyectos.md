@@ -203,7 +203,7 @@ Equipo de Flutter. (s.f.). *flutter_secure_storage* [Paquete de Dart]. pub.dev. 
 
 Juliand665. (s.f.). *bonsoir* [Paquete de Dart]. pub.dev. https://pub.dev/packages/bonsoir
 
-Equipo de mobile_scanner. (s.f.). *mobile_scanner* [Paquete de Dart]. pub.dev. https://pub.dev/packages/mobile_scanner
+khoren93. (s.f.). *flutter_zxing* [Paquete de Dart]. pub.dev. https://pub.dev/packages/flutter_zxing
 
 ### Documentación oficial — Agente (Python)
 
