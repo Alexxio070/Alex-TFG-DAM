@@ -88,7 +88,7 @@ El agente revisa cada 5 s la sesión de usuario. Uvicorn envía un *ping* cada 2
 |---|---|
 | `data/repositories/terminal_repository.dart` | La interfaz: `create`, `list`, `close` y `attach`, que devuelve un `TerminalLink` |
 | `data/agent_terminal_repository.dart` | La implementación: rutas y WebSocket |
-| `data/agent_api.dart` | Peticiones al agente y sus errores, común a la terminal y las macros. `main.dart` elige una de las dos siguientes según el modo de Ajustes |
+| `data/agent_api.dart` | Peticiones al agente y sus errores, común a la terminal, las macros, los avisos, las reglas y las notas. `main.dart` elige una de las dos siguientes según el modo de Ajustes |
 | `data/http/http_agent_api.dart` | Red local: HTTPS con la huella fijada; espera hasta 3 s |
 | `data/iroh/iroh_agent_api.dart` | iroh: el mismo protocolo sobre un *stream*; espera hasta 8 s |
 | `data/iroh/iroh_socket.dart` | Da a un *stream* de iroh la forma de un `Socket` |

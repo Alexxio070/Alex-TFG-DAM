@@ -1,6 +1,6 @@
 # Contrato de la API: seguridad (fase 3)
 
-**Estado: implementado en el agente y en la app** (18/11/2026). La app, con sus clientes reales por HTTPS con huella fijada y por iroh, se ha probado contra el agente real por HTTPS y, desde el 19/11/2026, en un móvil físico, también por iroh. Define lo que el agente y la app se prometen entre sí en la fase 3; el diseño de fondo (flujo de registro, Argon2, amenazas) está en `01-memoria-tecnica.md` §5, y las tablas en §6.2. Los puntos marcados como **[Decisión]** son propuestas a confirmar y los marcados como **[Abierto]** se deciden más adelante; se recogen al final.
+**Estado: implementado en el agente y en la app** (18/11/2026). La app, con sus clientes reales por HTTPS con huella fijada y por iroh, se ha probado contra el agente real por HTTPS y, desde el 19/11/2026, en un móvil físico, también por iroh. Define lo que el agente y la app se prometen entre sí en la fase 3; el diseño de fondo (flujo de registro, Argon2, amenazas) está en `01-memoria-tecnica.md` §5, y las tablas en §6.2. Los puntos marcados como **[Decisión]** son elecciones de diseño ya implementadas y los marcados como **[Abierto]** se deciden más adelante; se recogen al final.
 
 ## Emparejamiento y login son cosas distintas
 
@@ -131,6 +131,21 @@ Diferencia con `POST /logout`: el logout cierra la sesión pero **mantiene el em
 { "usuario": "alex", "dispositivo": "Pixel 8", "creada": "2026-12-20T18:30:00+01:00" }
 ```
 
+### `GET /metrics`
+
+**Para qué sirve:** la pantalla de Métricas la pide cada segundo. Los datos son del momento de la petición; el agente no los guarda.
+
+```json
+{
+  "cpu_percent": 12.5, "cpu_temp_c": 48.0, "ram_used_gb": 7.9, "ram_total_gb": 16.5,
+  "partitions": [ { "id": "/", "mount": "/", "device": "/dev/nvme0n1p2", "used_gb": 120.4, "total_gb": 500.1 } ]
+}
+```
+
+- `cpu_percent`: uso desde la lectura anterior, de 0 a 100. `cpu_temp_c`: `null` si no hay ningún sensor conocido.
+- Los tamaños van en GB decimales (1 GB = 1000³ bytes).
+- `partitions`: solo discos reales, uno por dispositivo. `id` es el punto de montaje, y es lo que guardan las reglas de alerta de disco.
+
 ### Lo que NO tiene ruta HTTP
 
 Cambiar la contraseña y «Cerrar sesión» se hacen **solo desde la TUI del PC** (`01` §5.2). Desde el móvil no se puede ni cambiar la contraseña ni expulsar a otros dispositivos. Las dos cierran además las terminales del PC, con lo que se ejecute en ellas.
@@ -257,15 +272,13 @@ El mismo contenido se introduce a mano: dirección, huella y, si procede, códig
 
 ## 7. Versiones y capacidades
 
-- `GET /estado` devuelve `api`. La app admite una versión (la `1`). Si el agente devuelve una mayor, muestra «Actualiza la app»; si es menor, «Actualiza el agente».
+- `GET /estado` devuelve `api`. Hoy solo existe la versión `1`. **La app lee el valor, pero todavía no avisa si no coincide.** Lo que sí hace es pedir «Actualiza el agente del PC para usar esta función» cuando al agente le falta una ruta.
 - Añadir campos o rutas no cambia `api`. Cambiarlos o quitarlos, sí. **[Decisión 6]**
-- `GET /capacidades` (protegida). **Para qué sirve:** que la app sepa qué funciones tiene realmente el agente. Lista los módulos implementados:
+- `GET /capacidades` (protegida). **Para qué sirve:** que un cliente sepa qué funciones tiene el agente. **La app no la usa**, y la lista no se ha ampliado desde la fase 5: faltan las acciones, los avisos, las reglas y las notas.
 
 ```json
 { "modulos": ["metricas", "terminal"] }
 ```
-
-La app usa la lista para elegir entre el repositorio real y el *placeholder* de cada función.
 
 ## 8. Fuera de esta fase
 
@@ -280,10 +293,10 @@ La app usa la lista para elegir entre el repositorio real y el *placeholder* de 
 | 2 | Cerrado | Caducidad de la sesión: 7 días desde el inicio de sesión, sin renovarse con el uso. Antes eran 30 días sin uso; cambio del 19/11/2026 (ver `08`). | Confirmado. |
 | 3 | Cerrado | `POST /registro` devuelve ya el token. | Confirmado. |
 | 4 | Cerrado | Límite de intentos: 5 fallos y bloqueo de 10 min (2 min en testeo), con reinicio manual desde la TUI. «Se resetea a los 2 min» se entiende como un bloqueo de 2 min tras el 5.º fallo. | Confirmado. |
-| 5 | Decisión | Formato del QR: URI `sysmote://emparejar?...`. | Propuesta. |
-| 6 | Decisión | Versionado: entero `api` en `/estado`, sin prefijo `/v1`. | Propuesta. |
+| 5 | Decisión | Formato del QR: URI `sysmote://emparejar?...`. | Implementada. |
+| 6 | Decisión | Versionado: entero `api` en `/estado`, sin prefijo `/v1`. | Implementada, sin el aviso en la app (§7). |
 | 7 | Cerrado | Una sesión activa solo se sobrescribe si el usuario lo confirma en la TUI del PC; la app avisa antes del login. | Confirmado. |
 | 11 | Cerrado | Desemparejamiento: TUI, botón en la app, caducidad de la sesión a los 7 días y última conexión en la TUI. Quitar el servicio no avisa a la app (23/12/2026). Sin desemparejamiento automático al desinstalar (limitación de Android). | Confirmado. |
-| 10 | Decisión | La solicitud de login pendiente caduca a los 5 minutos. | Propuesta. |
+| 10 | Decisión | La solicitud de login pendiente caduca a los 5 minutos. | Implementada. |
 | 8 | **Abierto** | Si los límites de intentos sobreviven a la defensa del TFG. | Se decide después. |
 | 9 | **Abierto** | Varios ordenadores desde una misma app. | Si sobra tiempo. |

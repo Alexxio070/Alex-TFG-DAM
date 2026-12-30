@@ -1,6 +1,6 @@
 # Estructura de la app Flutter
 
-Documento de la organización de carpetas de `App-movil/lib/` y de cómo encajan las piezas. Arquitectura: **MVVM + provider** (ver `CLAUDE.md`). Árbol verificado leyendo `App-movil/lib/` el 30/12/2026.
+Documento de la organización de carpetas de `App-movil/lib/` y de cómo encajan las piezas. Arquitectura: **MVVM + provider** (ver `01-memoria-tecnica.md` §4.2). Árbol verificado leyendo `App-movil/lib/` el 30/12/2026.
 
 La interfaz sigue [`interfaz-app.md`](interfaz-app.md), que refleja el código real de cada pantalla. `historico/ui-v1` y `historico/ui-v2` se conservan como historial (el prototipo inicial y la primera especificación de Notas).
 
@@ -38,7 +38,7 @@ lib/
     device_name.dart             nombre del dispositivo que se envía al iniciar sesión o registrar la cuenta (fabricante y modelo del móvil)
     agent_metrics_repository.dart  parte común de los repositorios de métricas del agente (parseo del JSON, loadInfo, loadHistory, watch)
     agent_auth_repository.dart   parte común de los repositorios de autenticación (traduce las respuestas y errores del contrato de la fase 3)
-    agent_api.dart               peticiones al agente y sus errores, común a la terminal y las macros
+    agent_api.dart               peticiones al agente y sus errores, común a la terminal, las macros, los avisos, las reglas y las notas
     agent_terminal_repository.dart  sesiones de terminal, sobre AgentApi
     agent_macro_repository.dart  macros, carpetas, ejecución e historial, sobre AgentApi
     agent_notice_repository.dart  avisos del PC (WebSocket de eventos e historial), sobre AgentApi
@@ -76,7 +76,7 @@ Todo lo relacionado con los datos.
 
 - `models/`: clases simples que solo guardan datos. `note_links.dart` contiene la detección de enlaces; `settings.dart` tiene los enums de ajustes (`TempUnit`, `StorageUnit`, `ConnectionMode`) y sus conversiones; el valor `SettingsData`, con todos los ajustes tal como se guardan (incluida la marca de emparejada), está con su interfaz en `repositories/settings_repository.dart`; `auth.dart` tiene los tipos del login (`AgentStatus`, `LoginOutcome`, `LoginRequestStatus`, `SessionInfo`), según el contrato de la fase 3.
 - `repositories/`: interfaces que dicen qué se puede hacer, sin decir cómo. `agent_exceptions.dart` reúne los errores que comparten métricas y autenticación: `AgentUnavailableException`, con su causa (`AgentUnavailableCause`: sin respuesta a tiempo, sin conexión, huella, identificador iroh no válido o respuesta inesperada) para que la bienvenida diga por qué no responde el PC, y los tres 401 de sesión (`no_autenticado`, `sesion_caducada` y `desemparejado`, con `throwIfSessionError`).
-- `http/`, `iroh/` y `local/`: implementaciones reales (agente por HTTPS, agente por iroh, ajustes con `shared_preferences`, token de sesión con `flutter_secure_storage`). Métricas y autenticación tienen una parte común (`agent_metrics_repository.dart`, `agent_auth_repository.dart`) y cada transporte solo implementa cómo enviar la petición; los `connection_mode_*` eligen uno u otro según el ajuste. La terminal y las macros tienen un único repositorio cada una, que recibe el `AgentApi` del transporte elegido (`HttpAgentApi` o `IrohAgentApi`, lo decide `main.dart`). En HTTPS, el cliente no trae ninguna CA y solo acepta el certificado cuya huella (SHA-256 del DER) coincide con la guardada en Ajustes; por iroh no hay TLS propio y Métricas, Autenticación, Terminal y Macros comparten una única `IrohConnection`.
+- `http/`, `iroh/` y `local/`: implementaciones reales (agente por HTTPS, agente por iroh, ajustes con `shared_preferences`, token de sesión con `flutter_secure_storage`). Métricas y autenticación tienen una parte común (`agent_metrics_repository.dart`, `agent_auth_repository.dart`) y cada transporte solo implementa cómo enviar la petición; los `connection_mode_*` eligen uno u otro según el ajuste. La terminal, las macros, los avisos, las reglas y las notas tienen un único repositorio cada una, que recibe el `AgentApi` del transporte elegido (`HttpAgentApi` o `IrohAgentApi`, lo decide `main.dart`). En HTTPS, el cliente no trae ninguna CA y solo acepta el certificado cuya huella (SHA-256 del DER) coincide con la guardada en Ajustes; por iroh no hay TLS propio y todos comparten una única `IrohConnection`.
 - Los dobles de pruebas viven en `test/fakes/`, no en `lib/`.
 
 ### features/
@@ -170,5 +170,7 @@ Ejemplo con un repositorio ya real, Métricas:
 4. Terminal
 5. Notas
 6. Ajustes
+7. Avisos y reglas de alerta (fase 6)
+8. Escáner de QR (fase 7)
 
-Las seis secciones están implementadas y hablan con implementaciones reales (agente por HTTPS o iroh, `shared_preferences` y `flutter_secure_storage`).
+Todas están implementadas y hablan con implementaciones reales (agente por HTTPS o iroh, `shared_preferences` y `flutter_secure_storage`).
