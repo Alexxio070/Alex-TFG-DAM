@@ -1,6 +1,7 @@
 // Interfaz de autenticación con el agente y las excepciones de su contrato.
 
 import '../models/auth.dart';
+import 'agent_exceptions.dart';
 
 /// Login, registro y sesión con el agente.
 abstract class AuthRepository {
@@ -80,3 +81,9 @@ class AgentErrorException implements Exception {
   @override
   String toString() => message;
 }
+
+/// Mensaje para mostrar un error al hablar con el agente.
+String agentErrorText(Object error) =>
+    error is AgentUnavailableException || error is AgentErrorException
+    ? '$error'
+    : 'No se pudo completar la acción';

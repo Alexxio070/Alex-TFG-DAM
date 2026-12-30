@@ -13,6 +13,7 @@ class AppTextField extends StatelessWidget {
     required this.focusColor,
     this.hint,
     this.mono = false,
+    this.numeric = false,
     this.multiline = false,
     this.autofocus = false,
     this.obscureText = false,
@@ -23,6 +24,9 @@ class AppTextField extends StatelessWidget {
   final Color focusColor;
   final String? hint;
   final bool mono;
+
+  /// Teclado de números con decimales.
+  final bool numeric;
   final bool multiline;
   final bool autofocus;
   final bool obscureText;
@@ -44,7 +48,9 @@ class AppTextField extends StatelessWidget {
       obscureText: obscureText,
       minLines: multiline ? 6 : 1,
       maxLines: multiline ? null : 1,
-      keyboardType: multiline ? TextInputType.multiline : null,
+      keyboardType: multiline
+          ? TextInputType.multiline
+          : (numeric ? const TextInputType.numberWithOptions(decimal: true) : null),
       autocorrect: !mono,
       enableSuggestions: !mono,
       textCapitalization: TextCapitalization.none,

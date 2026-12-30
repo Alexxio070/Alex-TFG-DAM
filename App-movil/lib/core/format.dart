@@ -4,6 +4,12 @@
 String formatNumber(double value, [int decimals = 1]) =>
     value.toStringAsFixed(decimals).replaceAll('.', ',');
 
+/// Número con los decimales que necesite, hasta 2: `90`, `0,5`.
+String formatShortNumber(double value) => formatNumber(value, 2).replaceFirst(RegExp(r',?0+$'), '');
+
+/// Lee un número con coma o punto decimal; `null` si no lo es.
+double? parseNumber(String text) => double.tryParse(text.trim().replaceAll(',', '.'));
+
 /// Fecha relativa a [now]: «ahora», «hace N min», «hoy», «ayer», el día de la semana o
 /// `dd/mm/aaaa`.
 String formatRelativeDate(DateTime date, DateTime now) {

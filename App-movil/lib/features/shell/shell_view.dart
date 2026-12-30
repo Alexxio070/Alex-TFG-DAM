@@ -8,11 +8,16 @@ import 'package:provider/provider.dart';
 
 import '../../core/theme/app_tokens.dart';
 import '../../core/widgets/app_icon.dart';
+import '../../core/widgets/confirm_card.dart';
 import '../auth/auth_viewmodel.dart';
 import '../home/home_view.dart';
 import '../home/run_history_view.dart';
 import '../metrics/metrics_view.dart';
 import '../notes/notes_view.dart';
+import '../notices/notice_help_view.dart';
+import '../notices/notice_status_viewmodel.dart';
+import '../notices/notices_view.dart';
+import '../rules/rules_view.dart';
 import '../settings/settings_view.dart';
 import '../terminal/terminal_view.dart';
 import 'shell_viewmodel.dart';
@@ -52,12 +57,15 @@ class _ShellViewState extends State<ShellView> with SingleTickerProviderStateMix
 
   late final AuthViewModel _auth = context.read<AuthViewModel>();
   late final AppLifecycleListener _lifecycle;
+  late final NoticeStatusViewModel _notices = context.read<NoticeStatusViewModel>();
   Timer? _sessionTimer;
 
   @override
   void initState() {
     super.initState();
     _startSessionChecks();
+    _notices.addListener(_showNoticeWarning);
+    _showNoticeWarning();
     _lifecycle = AppLifecycleListener(
       onResume: () {
         _auth.checkSession();
@@ -65,6 +73,23 @@ class _ShellViewState extends State<ShellView> with SingleTickerProviderStateMix
       },
       onPause: () => _sessionTimer?.cancel(),
     );
+  }
+
+  void _showNoticeWarning() {
+    final warning = _notices.takeWarning();
+    if (warning == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      showConfirmCard(
+        context,
+        title: warning.title,
+        body: warning.body,
+        cancelLabel: 'Cerrar',
+        confirmLabel: warning.canAllow ? 'Permitir' : 'Ver ayuda',
+        confirmColor: context.tokens.accent,
+        onConfirm: () => warning.canAllow ? _notices.askPermission() : showNoticeHelp(context),
+      );
+    });
   }
 
   void _startSessionChecks() {
@@ -75,6 +100,7 @@ class _ShellViewState extends State<ShellView> with SingleTickerProviderStateMix
   @override
   void dispose() {
     _sessionTimer?.cancel();
+    _notices.removeListener(_showNoticeWarning);
     _lifecycle.dispose();
     _controller.dispose();
     super.dispose();
@@ -133,19 +159,26 @@ class _ShellViewState extends State<ShellView> with SingleTickerProviderStateMix
                   AppTopBar(
                     title: vm.active.label,
                     onIcon: _controller.forward,
-                    trailing: vm.active == Section.home
-                        ? TopBarButton(
-                            icon: AppIcon.history,
-                            label: 'Historial de macros',
-                            onTap: () => showRunHistory(context),
-                          )
-                        : null,
+                    trailing: switch (vm.active) {
+                      Section.home => TopBarButton(
+                        icon: AppIcon.history,
+                        label: 'Historial de macros',
+                        onTap: () => showRunHistory(context),
+                      ),
+                      Section.notices => TopBarButton(
+                        icon: AppIcon.rules,
+                        label: 'Reglas de alerta',
+                        onTap: () => showRules(context),
+                      ),
+                      _ => null,
+                    },
                   ),
                   Expanded(
                     child: switch (vm.active) {
                       Section.home => const HomeView(),
                       Section.metrics => const MetricsView(),
                       Section.notes => const NotesView(),
+                      Section.notices => const NoticesView(),
                       Section.terminal => const TerminalView(),
                       Section.settings => const SettingsView(),
                     },
@@ -178,7 +211,7 @@ class _ShellViewState extends State<ShellView> with SingleTickerProviderStateMix
                       onHorizontalDragEnd: _dragEnd,
                       child: AppDrawer(
                         active: vm.active,
-                        paired: vm.isPaired,
+                        connected: vm.connected,
                         onSelect: (s) => _select(vm, s),
                         onClose: _controller.reverse,
                       ),

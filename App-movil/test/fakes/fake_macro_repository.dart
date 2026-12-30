@@ -20,6 +20,7 @@ class FakeMacroRepository implements MacroRepository {
   List<HomeItem> items;
   final history = <MacroRun>[];
   final windows = <bool>[];
+  final notified = <bool>[];
   RunState result = RunState.ok;
   String output = 'hecho';
 
@@ -114,9 +115,10 @@ class FakeMacroRepository implements MacroRepository {
   }
 
   @override
-  Future<StartedRun> run(String id, {required bool window}) async {
+  Future<StartedRun> run(String id, {required bool window, required bool notify}) async {
     _check();
     windows.add(window);
+    notified.add(notify);
     final macros = items.expand((i) => i is Folder ? i.children : [i as Macro]);
     final macro = macros.firstWhere((m) => m.id == id);
     final start = DateTime(2026, 12, 23, 20);

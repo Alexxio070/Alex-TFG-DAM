@@ -7,6 +7,7 @@ import '../../../core/theme/app_tokens.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/modal_card.dart';
 import '../../../data/models/home_item.dart';
+import '../../../data/repositories/auth_repository.dart';
 import '../home_viewmodel.dart';
 import 'macro_form.dart';
 
@@ -57,7 +58,7 @@ class _NewMacroCardState extends State<_NewMacroCard> {
       if (!mounted) return;
       setState(() {
         _saving = false;
-        _error = macroErrorText(error);
+        _error = agentErrorText(error);
       });
     }
   }

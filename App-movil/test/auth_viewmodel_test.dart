@@ -17,12 +17,14 @@ Future<AuthViewModel> arrancar(
   bool emparejada = true,
   Duration pollInterval = const Duration(seconds: 2),
   Future<void> Function()? onForgetDevice,
+  void Function(String)? onSessionLost,
 }) async {
   var paired = emparejada;
   final vm = AuthViewModel(
     repo,
     storage,
     pollInterval: pollInterval,
+    onSessionLost: onSessionLost,
     isPaired: () => paired,
     markPaired: () async => paired = true,
     onForgetDevice: () async {
@@ -52,6 +54,31 @@ Future<AuthViewModel> enLogin(
 }
 
 void main() {
+  test('avisa del motivo cuando el agente deja de aceptar la sesión', () async {
+    final motivos = <String>[];
+    final storage = InMemoryTokenStorage()..write('token-fake');
+    final repo = FakeAuthRepository.loggedIn()..tokenCaducado = true;
+
+    final vm = await arrancar(repo, storage, onSessionLost: motivos.add);
+    vm.handleSessionError(UnpairedException());
+
+    expect(motivos, [kSessionExpiredPopup, kUnpairedReason]);
+  });
+
+  test('con un token guardado y sin respuesta queda a la espera del agente', () async {
+    final storage = InMemoryTokenStorage()..write('token-fake');
+    final repo = FakeAuthRepository.loggedIn()..sinConexion = true;
+    final vm = await arrancar(repo, storage);
+    expect((vm.stage, vm.awaitingAgent), (AuthStage.welcome, true));
+
+    repo.sinConexion = false;
+    await vm.refresh();
+    expect((vm.stage, vm.awaitingAgent), (AuthStage.loggedIn, false));
+
+    await vm.logout();
+    expect(vm.awaitingAgent, isFalse);
+  });
+
   group('bienvenida', () {
     test('sin token arranca en la bienvenida y marca la app como emparejada', () async {
       final vm = await arrancar(FakeAuthRepository(), InMemoryTokenStorage(), emparejada: false);
@@ -721,6 +748,39 @@ void main() {
 
       expect(vm.stage, AuthStage.loggedIn);
       expect(vm.hasSessionNotice, isFalse);
+    });
+
+    test('connected cambia al perder y recuperar la conexión, y avisa solo al cambiar', () async {
+      final repo = FakeAuthRepository();
+      final vm = await conSesion(repo, InMemoryTokenStorage());
+      var avisos = 0;
+      vm.addListener(() => avisos++);
+      expect(vm.connected, isTrue);
+
+      repo.sinConexion = true;
+      await vm.checkSession();
+      await vm.checkSession();
+      expect(vm.connected, isFalse);
+      expect(avisos, 1);
+
+      repo.sinConexion = false;
+      await vm.checkSession();
+      expect(vm.connected, isTrue);
+      expect(avisos, 2);
+    });
+
+    test('un error que responde el agente cuenta como conectado', () async {
+      final repo = _Unreachable(
+        inner: FakeAuthRepository.loggedIn(),
+        error: AgentErrorException('error interno'),
+      )..available = true;
+      final vm = await arrancar(repo, InMemoryTokenStorage()..write('token-fake'));
+
+      repo.available = false;
+      await vm.checkSession();
+
+      expect(vm.stage, AuthStage.loggedIn);
+      expect(vm.connected, isTrue);
     });
   });
 }

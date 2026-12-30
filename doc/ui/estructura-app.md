@@ -1,6 +1,6 @@
 # Estructura de la app Flutter
 
-Documento de la organización de carpetas de `App-movil/lib/` y de cómo encajan las piezas. Arquitectura: **MVVM + provider** (ver `CLAUDE.md`). Árbol verificado leyendo `App-movil/lib/` el 23/12/2026.
+Documento de la organización de carpetas de `App-movil/lib/` y de cómo encajan las piezas. Arquitectura: **MVVM + provider** (ver `CLAUDE.md`). Árbol verificado leyendo `App-movil/lib/` el 30/12/2026.
 
 La interfaz sigue [`interfaz-app.md`](interfaz-app.md), que refleja el código real de cada pantalla. `historico/ui-v1` y `historico/ui-v2` se conservan como historial (el prototipo inicial y la primera especificación de Notas).
 
@@ -21,6 +21,7 @@ lib/
       app_button.dart            botón relleno o con borde
       app_fab.dart               botón flotante circular
       app_icon.dart              iconos SVG del diseño
+      app_search_field.dart      buscador de las listas
       app_segmented.dart         control segmentado
       app_stepper.dart           botones - / valor / +
       app_switch.dart            interruptor 50x30 (área táctil 56x44)
@@ -29,9 +30,10 @@ lib/
       app_top_bar.dart           barra superior de las pantallas: título, un botón a la izquierda y otro opcional a la derecha
       confirm_card.dart          diálogo de confirmación único (showConfirmCard)
       field_label.dart           etiqueta + control, para formularios
+      partition_option.dart      partición con su uso, para elegirla en una lista
       modal_card.dart            diálogo centrado y hoja inferior, con scrim
   data/                          de dónde salen los datos
-    models/                      home_item, macro_run, metrics, note, note_links, settings, auth (enums, constantes y los tipos del contrato de login)
+    models/                      home_item, macro_run, metrics, note, note_links, notice, alert_rule, brand_help (pasos de cada fabricante), settings, auth (enums, constantes y los tipos del contrato de login)
     repositories/                interfaces abstractas, incluidas AuthRepository y TokenStorage; agent_exceptions.dart: errores comunes del agente (inalcanzable, con su causa, y sesión perdida o caducada)
     device_name.dart             nombre del dispositivo que se propone al iniciar sesión o registrar la cuenta (fabricante y modelo del móvil)
     agent_metrics_repository.dart  parte común de los repositorios de métricas del agente (parseo del JSON, loadInfo, loadHistory, watch)
@@ -39,11 +41,13 @@ lib/
     agent_api.dart               peticiones al agente y sus errores, común a la terminal y las macros
     agent_terminal_repository.dart  sesiones de terminal, sobre AgentApi
     agent_macro_repository.dart  macros, carpetas, ejecución e historial, sobre AgentApi
+    agent_notice_repository.dart  avisos del PC (WebSocket de eventos e historial), sobre AgentApi
+    agent_rule_repository.dart   reglas de alerta, sobre AgentApi
     connection_mode_metrics_repository.dart  elige entre HTTP e iroh según el modo de conexión de Ajustes
     connection_mode_auth_repository.dart     lo mismo para la autenticación
     http/                        implementación real contra el agente por HTTPS con la huella fijada (HttpAuthRepository, HttpMetricsRepository, HttpAgentApi; pinned_http_client.dart: cliente de huella fijada y envío común con timeout y errores)
     iroh/                        implementación real contra el agente por un túnel iroh (IrohConnection compartida, IrohAuthRepository, IrohMetricsRepository, IrohAgentApi; iroh_socket.dart: un stream de iroh con forma de Socket)
-    local/                       implementación real con shared_preferences (ajustes) y flutter_secure_storage (token de sesión)
+    local/                       implementación real con shared_preferences (ajustes) y flutter_secure_storage (token de sesión), y el servicio de Android que recibe avisos (AndroidNoticeService)
     fake/                        placeholder: notas de ejemplo mientras el agente no tenga esa parte
   features/                      una carpeta por sección
     shell/                       AppBar, drawer, estado de sesión, navegación
@@ -51,6 +55,8 @@ lib/
     metrics/                     tarjetas, gráficos de área, disco y particiones
     terminal/                    pestañas, xterm.dart y fila de teclas extra
     notes/                       lista de notas, búsqueda y formulario
+    notices/                     historial de avisos (notices_view y su ViewModel); NoticeReceiver: recibe los avisos del PC, también en segundo plano; NoticeStatusViewModel: cortes y permisos que faltan; notice_help_view: ayuda por marca (ver segundo-plano.md)
+    rules/                       reglas de alerta: lista (rules_view), formulario (rule_form_view) y su ViewModel
     settings/                    ajustes
     auth/                        AuthViewModel y LoginView (login, fase 3); widgets/: bienvenida (welcome_view), popup de aviso (info_dialog), formularios de registro y login (con «Volver»), espera de confirmación y avisos
 test/
@@ -81,7 +87,7 @@ Cada sección sigue el mismo patrón:
 | `*_viewmodel.dart` | Estado y acciones (`ChangeNotifier`). Habla con los repositorios. |
 | `widgets/` | Piezas que solo usa esa sección. |
 
-Hay una excepción a «solo usa esa sección»: Ajustes es transversal. `SettingsViewModel` es estado global (unidades, tema, datos de conexión) que leen Métricas, Terminal y los campos de conexión, y `connection_sheet.dart` y `connection_fields.dart`, de `settings/widgets/`, los comparten Ajustes y el login. Por eso `features/auth/` y `features/metrics/` importan de `features/settings/`. Lo demás que usan varias secciones vive en `core/`.
+Hay una excepción a «solo usa esa sección»: Ajustes es transversal. `SettingsViewModel` es estado global (unidades, tema, datos de conexión) que leen Métricas, las reglas de alerta, Terminal y los campos de conexión, y `connection_sheet.dart` y `connection_fields.dart`, de `settings/widgets/`, los comparten Ajustes y el login. Por eso `features/auth/`, `features/metrics/` y `features/rules/` importan de `features/settings/`. Lo demás que usan varias secciones vive en `core/`.
 
 Terminal es la única sección con dos niveles: `TerminalTabsViewModel` gestiona la lista de pestañas, y cada pestaña tiene su propio `TerminalViewModel` (ver `xterm-dart.md`).
 
@@ -108,8 +114,11 @@ Para conectar el agente real basta con escribir la implementación nueva y cambi
 | `TerminalRepository` | crear, listar y cerrar sesiones del agente, y engancharse a una (`attach`), que devuelve un `TerminalLink` con la salida, las teclas y el tamaño; una sola instancia para todas las pestañas | `AgentTerminalRepository`, sobre `HttpAgentApi` o `IrohAgentApi` según el modo |
 | `NotesRepository` | listar (con búsqueda), crear, editar y borrar notas | `FakeNotesRepository` |
 | `AuthRepository` | estado del agente (`/estado`), registro, login, consultar y cancelar una solicitud de login pendiente, comprobar la sesión, cerrar sesión y desemparejar | `ConnectionModeAuthRepository`, que usa `HttpAuthRepository` (modo local) o `IrohAuthRepository` (modo iroh) |
+| `NoticeRepository` | escuchar los avisos del PC a partir de un id; listar el historial con filtros, marcar, borrar y vaciar | `AgentNoticeRepository`, sobre `HttpAgentApi` o `IrohAgentApi` según el modo |
+| `RuleRepository` | listar, crear, editar y borrar las reglas de alerta | `AgentRuleRepository`, sobre `HttpAgentApi` o `IrohAgentApi` según el modo |
+| `NoticeService` | permisos, servicio en primer plano, cortes, ajustes y notificaciones de Android | `AndroidNoticeService`, por un *platform channel* con la parte Kotlin |
 | `TokenStorage` | guardar, leer y borrar el token de sesión | `SecureTokenStorage`, con `flutter_secure_storage` (Android Keystore) |
-| `SettingsRepository` | cargar y guardar tema, acento, unidades, alerta de temperatura, tamaño de fuente, conexión y huella del certificado; `load()` devuelve `null` en el primer arranque | `SharedPreferencesSettingsRepository`, con persistencia local |
+| `SettingsRepository` | cargar y guardar tema, acento, unidades, tamaño de fuente, conexión y huella del certificado; `load()` devuelve `null` en el primer arranque | `SharedPreferencesSettingsRepository`, con persistencia local |
 
 Los ajustes ya no son solo del móvil: se guardan con `SettingsRepository`, pero los lee un único `SettingsViewModel` compartido (registrado en `app_providers.dart`), no cada pantalla por su cuenta. `ShellViewModel` y `NotesViewModel` dependen de `AuthViewModel`, que es quien de verdad sabe si hay sesión.
 

@@ -6,13 +6,14 @@ import '../theme/app_tokens.dart';
 import 'app_button.dart';
 import 'modal_card.dart';
 
-/// Pide confirmar una acción con «Cancelar» y [confirmLabel]; solo llama a [onConfirm] si se
+/// Pide confirmar una acción con [cancelLabel] y [confirmLabel]; solo llama a [onConfirm] si se
 /// confirma. [extra] permite añadir contenido entre el texto y los botones; si no cabe, se desplaza.
 Future<void> showConfirmCard(
   BuildContext context, {
   required String title,
   String? body,
   required String confirmLabel,
+  String cancelLabel = 'Cancelar',
   required VoidCallback onConfirm,
   Color? confirmColor,
   String? semanticsLabel,
@@ -46,7 +47,7 @@ Future<void> showConfirmCard(
                 children: [
                   Expanded(
                     child: AppButton(
-                      label: 'Cancelar',
+                      label: cancelLabel,
                       onPressed: () => Navigator.of(dialogContext).pop(),
                     ),
                   ),

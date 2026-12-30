@@ -9,6 +9,9 @@ import 'data/repositories/auth_repository.dart';
 import 'data/repositories/macro_repository.dart';
 import 'data/repositories/metrics_repository.dart';
 import 'data/repositories/notes_repository.dart';
+import 'data/repositories/notice_repository.dart';
+import 'data/repositories/notice_service.dart';
+import 'data/repositories/rule_repository.dart';
 import 'data/repositories/settings_repository.dart';
 import 'data/repositories/terminal_repository.dart';
 import 'data/repositories/token_storage.dart';
@@ -16,6 +19,8 @@ import 'features/auth/auth_viewmodel.dart';
 import 'features/home/home_viewmodel.dart';
 import 'features/metrics/metrics_viewmodel.dart';
 import 'features/notes/notes_viewmodel.dart';
+import 'features/notices/notice_receiver.dart';
+import 'features/notices/notice_status_viewmodel.dart';
 import 'features/settings/settings_viewmodel.dart';
 import 'features/shell/shell_viewmodel.dart';
 import 'features/terminal/terminal_tabs_viewmodel.dart';
@@ -31,6 +36,9 @@ List<SingleChildWidget> buildProviders({
   required TerminalRepository Function(BuildContext) terminalRepositoryBuilder,
   required SettingsRepository settingsRepository,
   required MetricsRepository Function(BuildContext) metricsRepositoryBuilder,
+  required NoticeRepository Function(BuildContext) noticeRepositoryBuilder,
+  required NoticeService noticeService,
+  required RuleRepository Function(BuildContext) ruleRepositoryBuilder,
 }) {
   return [
     Provider<TokenStorage>(create: (_) => tokenStorage),
@@ -51,6 +59,15 @@ List<SingleChildWidget> buildProviders({
             await settings.setFingerprint('');
             await settings.setIrohId('');
             await settings.setPaired(false);
+            await settings.setLastNoticeId(null);
+          },
+          onSessionLost: (reason) {
+            if (!settings.receiveNotices) return;
+            noticeService.show(
+              id: kSessionLostNoticeId,
+              title: 'Has dejado de recibir avisos',
+              message: reason,
+            );
           },
           isPaired: () => settings.paired,
           markPaired: () => settings.setPaired(true),
@@ -60,6 +77,27 @@ List<SingleChildWidget> buildProviders({
     Provider<MetricsRepository>(create: metricsRepositoryBuilder),
     Provider<TerminalRepository>(create: terminalRepositoryBuilder),
     Provider<MacroRepository>(create: macroRepositoryBuilder),
+    Provider<NoticeRepository>(create: noticeRepositoryBuilder),
+    Provider<RuleRepository>(create: ruleRepositoryBuilder),
+    Provider<NoticeService>(create: (_) => noticeService),
+    Provider(
+      // Sin esperar a una pantalla: con la app cerrada no se dibuja ninguna.
+      lazy: false,
+      create: (context) => NoticeReceiver(
+        context.read<SettingsViewModel>(),
+        () => context.read<AuthViewModel>(),
+        context.read<NoticeRepository>(),
+        noticeService,
+      ),
+      dispose: (_, receiver) => receiver.dispose(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => NoticeStatusViewModel(
+        context.read<SettingsViewModel>(),
+        context.read<NoticeReceiver>(),
+        noticeService,
+      ),
+    ),
     ChangeNotifierProvider(create: (context) => ShellViewModel(context.read<AuthViewModel>())),
     ChangeNotifierProvider(
       create: (context) {
@@ -68,6 +106,7 @@ List<SingleChildWidget> buildProviders({
           context.read<MacroRepository>(),
           context.read<AuthViewModel>(),
           openWindow: () => settings.termWindow,
+          notifyOnFinish: () => settings.notifyOnFinish,
         );
       },
     ),

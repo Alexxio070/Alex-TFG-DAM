@@ -11,9 +11,9 @@ import '../../core/widgets/app_top_bar.dart';
 import '../../core/widgets/confirm_card.dart';
 import '../../data/models/home_item.dart';
 import '../../data/models/macro_run.dart';
+import '../../data/repositories/auth_repository.dart';
 import '../../data/repositories/macro_repository.dart';
 import '../auth/auth_viewmodel.dart';
-import 'home_viewmodel.dart';
 import 'run_history_viewmodel.dart';
 import 'widgets/run_output.dart';
 
@@ -226,7 +226,7 @@ class _RunDetailViewState extends State<_RunDetailView> {
                   const SizedBox(height: 16),
                   switch (snapshot) {
                     AsyncSnapshot(:final error?) => Text(
-                      macroErrorText(error),
+                      agentErrorText(error),
                       style: const TextStyle(fontSize: 13, color: kRed),
                     ),
                     AsyncSnapshot(:final data?) => RunOutput(data.output ?? ''),

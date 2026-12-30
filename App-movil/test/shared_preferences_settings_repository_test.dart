@@ -25,11 +25,11 @@ void main() {
       accent: Color(0xFF3346C7),
       tempUnit: TempUnit.fahrenheit,
       storageUnit: StorageUnit.gib,
-      tempAlert: false,
-      tempLimit: 90,
       termFont: 18,
       termWindow: true,
       notifyOnFinish: true,
+      receiveNotices: true,
+      lastNoticeId: 9,
       connectionMode: ConnectionMode.iroh,
       agentAddress: '192.168.1.50:9000',
       fingerprint: 'a3f5c9d1a3f5c9d1a3f5c9d1a3f5c9d1a3f5c9d1a3f5c9d1a3f5c9d1a3f5c9d1',
@@ -45,11 +45,11 @@ void main() {
     expect(loaded.accent, data.accent);
     expect(loaded.tempUnit, data.tempUnit);
     expect(loaded.storageUnit, data.storageUnit);
-    expect(loaded.tempAlert, data.tempAlert);
-    expect(loaded.tempLimit, data.tempLimit);
     expect(loaded.termFont, data.termFont);
     expect(loaded.termWindow, data.termWindow);
     expect(loaded.notifyOnFinish, data.notifyOnFinish);
+    expect(loaded.receiveNotices, data.receiveNotices);
+    expect(loaded.lastNoticeId, data.lastNoticeId);
     expect(loaded.connectionMode, data.connectionMode);
     expect(loaded.agentAddress, data.agentAddress);
     expect(loaded.fingerprint, data.fingerprint);

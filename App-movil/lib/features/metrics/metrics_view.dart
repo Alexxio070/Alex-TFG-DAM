@@ -57,7 +57,6 @@ class _MetricsViewState extends State<MetricsView> {
         '${unit.format(ramTotal, decimals: unit == StorageUnit.gb ? 0 : 1)} ${unit.label}';
     final fahrenheit = settings.tempUnit == TempUnit.fahrenheit;
     final tempNow = history.last.tempC;
-    final hot = tempNow != null && settings.tempAlert && tempNow > settings.tempLimit;
     final tempDisplay = tempNow == null ? null : settings.tempUnit.fromCelsius(tempNow);
 
     return ListView(
@@ -83,19 +82,9 @@ class _MetricsViewState extends State<MetricsView> {
         else
           MetricCard(
             title: 'Temperatura de CPU',
-            value: Row(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.baseline,
-              textBaseline: TextBaseline.alphabetic,
-              spacing: 8,
-              children: [
-                if (hot) const _HotBadge(),
-                MetricValue(
-                  number: formatNumber(tempDisplay, 0),
-                  unit: fahrenheit ? '°F' : '°C',
-                  color: hot ? kRed : null,
-                ),
-              ],
+            value: MetricValue(
+              number: formatNumber(tempDisplay, 0),
+              unit: fahrenheit ? '°F' : '°C',
             ),
             values: [for (final s in history) s.tempC ?? 0],
             min: 30,
@@ -250,22 +239,6 @@ class _ErrorState extends StatelessWidget {
             AppButton(label: 'Reintentar', fill: t.accent, onPressed: onRetry),
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _HotBadge extends StatelessWidget {
-  const _HotBadge();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(color: kRed, borderRadius: BorderRadius.circular(999)),
-      child: const Text(
-        'Alta',
-        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Colors.white),
       ),
     );
   }

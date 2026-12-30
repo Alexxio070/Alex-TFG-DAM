@@ -16,6 +16,9 @@ const kAccountExistsPopup = 'Este agente ya tiene una cuenta. Inicia sesión.';
 const kNoAccountPopup = 'El agente aún no tiene cuenta. Regístrala.';
 const kRegistrationClosedPopup = 'El registro está cerrado. Ábrelo desde la TUI del PC.';
 
+/// Motivo de [AuthViewModel.onSessionLost] al desemparejar desde el PC, que no tiene popup.
+const kUnpairedReason = 'El PC ha desemparejado este móvil.';
+
 /// En qué punto está el login; [LoginView] muestra una pantalla distinta para cada uno.
 enum AuthStage {
   loading,
@@ -37,6 +40,7 @@ class AuthViewModel extends ChangeNotifier {
     this._tokenStorage, {
     this.pollInterval = const Duration(seconds: 2),
     this.onForgetDevice,
+    this.onSessionLost,
     this.isPaired,
     this.markPaired,
   }) {
@@ -51,11 +55,15 @@ class AuthViewModel extends ChangeNotifier {
   /// iroh) cuando se desempareja o el agente avisa de que ya no está emparejado.
   final Future<void> Function()? onForgetDevice;
 
+  /// Recibe el motivo cuando el agente deja de aceptar la sesión de este móvil.
+  final void Function(String reason)? onSessionLost;
+
   /// Lee y pone la marca de emparejada, que vive en los ajustes.
   final bool Function()? isPaired;
   final Future<void> Function()? markPaired;
 
   String? _token;
+  bool _hasSavedToken = false;
   AuthStage _stage = AuthStage.loading;
   bool _sesionActivaAviso = false;
   bool _checking = false;
@@ -65,6 +73,7 @@ class AuthViewModel extends ChangeNotifier {
   String? _pendingSolicitudId;
   bool _polling = false;
   bool _checkingSession = false;
+  bool _connected = false;
   String? _pendingSesionActivaEn;
   int _pendingSecondsLeft = 0;
   int _blockedSecondsLeft = 0;
@@ -73,9 +82,15 @@ class AuthViewModel extends ChangeNotifier {
 
   String? get token => _token;
   AuthStage get stage => _stage;
+
+  /// Hay una sesión guardada, pero el agente aún no ha respondido para comprobarla.
+  bool get awaitingAgent => _hasSavedToken && _token == null;
   bool get sesionActivaAviso => _sesionActivaAviso;
   bool get paired => isPaired?.call() ?? false;
   bool get checking => _checking;
+
+  /// Si el agente respondió la última vez que se comprobó la sesión.
+  bool get connected => _connected;
 
   /// Devuelve el popup pendiente de que la sesión haya caducado o ya no sea válida, una sola vez;
   /// `null` si no hay ninguno.
@@ -184,24 +199,27 @@ class AuthViewModel extends ChangeNotifier {
 
   Future<bool> _enterWithSavedToken() async {
     final token = await _tokenStorage.read();
+    _hasSavedToken = token != null;
     if (token == null) return false;
     try {
       await _repository.session();
     } on NotAuthenticatedException {
-      await _tokenStorage.clear();
-      _sessionNotice = kSessionInvalidPopup;
+      await _forgetSession();
+      _loseSession(kSessionInvalidPopup);
       return false;
     } on SessionExpiredException {
-      await _tokenStorage.clear();
-      _sessionNotice = kSessionExpiredPopup;
+      await _forgetSession();
+      _loseSession(kSessionExpiredPopup);
       return false;
     } on UnpairedException {
+      onSessionLost?.call(kUnpairedReason);
       await _forgetDevice();
       return false;
     }
     _unreachableCause = null;
     await _markPaired();
     _token = token;
+    _connected = true;
     _stage = AuthStage.loggedIn;
     notifyListeners();
     return true;
@@ -299,7 +317,9 @@ class AuthViewModel extends ChangeNotifier {
 
   Future<void> _enterSession(String token) async {
     await _tokenStorage.write(token);
+    _hasSavedToken = true;
     _token = token;
+    _connected = true;
     _stage = AuthStage.loggedIn;
     notifyListeners();
   }
@@ -419,18 +439,27 @@ class AuthViewModel extends ChangeNotifier {
   }
 
   /// Comprueba con el agente que la sesión sigue abierta; si se ha cerrado, vuelve a la bienvenida
-  /// con su popup. Sin conexión no hace nada.
+  /// con su popup. Sin conexión solo cambia [connected].
   Future<void> checkSession() async {
     if (_stage != AuthStage.loggedIn || _checkingSession) return;
     final token = _token;
     _checkingSession = true;
     try {
       await _repository.session();
+      if (token == _token) _setConnected(true);
     } on Exception catch (e) {
-      if (token == _token) handleSessionError(e);
+      if (token == _token && !handleSessionError(e)) {
+        _setConnected(e is! AgentUnavailableException);
+      }
     } finally {
       _checkingSession = false;
     }
+  }
+
+  void _setConnected(bool value) {
+    if (value == _connected) return;
+    _connected = value;
+    notifyListeners();
   }
 
   /// Reacciona a un 401 de cualquier petición protegida: sin sesión
@@ -441,24 +470,31 @@ class AuthViewModel extends ChangeNotifier {
   /// tratado.
   bool handleSessionError(Object error) {
     if (error is NotAuthenticatedException) {
-      _sessionNotice = kSessionInvalidPopup;
+      _loseSession(kSessionInvalidPopup);
       _forgetSession().then((_) => _toWelcome());
       return true;
     }
     if (error is SessionExpiredException) {
-      _sessionNotice = kSessionExpiredPopup;
+      _loseSession(kSessionExpiredPopup);
       _forgetSession().then((_) => _toWelcome());
       return true;
     }
     if (error is UnpairedException) {
+      onSessionLost?.call(kUnpairedReason);
       _forgetDevice().then((_) => _toWelcome());
       return true;
     }
     return false;
   }
 
+  void _loseSession(String popup) {
+    _sessionNotice = popup;
+    onSessionLost?.call(popup);
+  }
+
   Future<void> _forgetSession() async {
     await _tokenStorage.clear();
+    _hasSavedToken = false;
     _token = null;
   }
 
