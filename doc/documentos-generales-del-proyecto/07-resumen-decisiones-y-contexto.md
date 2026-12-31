@@ -51,7 +51,7 @@ Este documento complementa a los archivos 01–06, 08 y 09. Aquellos describen *
 
 ### 3.2 Seguridad
 - **Registro por QR (12/10/2026):** la TUI muestra un QR con un código de registro de un solo uso (desde la fase 3); la app lo escanea y crea la cuenta. La TUI no crea la cuenta. Detalle en `01-memoria-tecnica.md` §5.1.
-- **Tras escanear (30/12/2026):** se prueba la red local y, si no responde, iroh; solo en ese momento. El cambio automático entre redes es de la fase 9. Lector: `flutter_zxing`, sin ML Kit.
+- **Tras escanear (30/12/2026):** se prueba la red local y, si no responde, iroh; solo en ese momento. El cambio automático entre redes es de la fase 10. Lector: `flutter_zxing`, sin ML Kit.
 - **mDNS (30/12/2026):** el agente se anuncia por defecto, sin datos que identifiquen al PC. mDNS no autentica, así que solo aporta la dirección. Si el PC emparejado cambia de IP, la app guarda la nueva solo si coincide la huella, y solo en modo local.
 - **TLS autofirmado con certificate pinning.** La huella llega en el QR o se escribe a mano comparándola con la que muestra la TUI. Solo en red local (USB/LAN): por iroh no hay TLS propio, porque iroh ya cifra y autentica al agente con su identificador (decisión del 17/11/2026, ver `08`).
 - **2FA descartado** porque choca con la configuración mínima. Se compensa con contraseña robusta, límite de intentos y revocación.
@@ -126,7 +126,7 @@ Con su fecha límite para resolverlas. Cuando una se cierre, se pasa a la secci�
 
 ### 3.10 Plan de fases: terminal y acciones rápidas, y la energía fuera (27/11/2026)
 
-- **Fases en orden de ejecución.** Se renumeran de modo que el número de fase es el orden en que se hacen: 4 Instalación y servicio, 5 Terminal y acciones rápidas, 6 Notificaciones, 7 Descubrimiento, emparejamiento y espacio compartido, 8 Procesos, 9 Pulido (la 7 y la 8 se intercambiaron el 30/12/2026). Detalle y fechas: `04`.
+- **Fases en orden de ejecución.** Se renumeran de modo que el número de fase es el orden en que se hacen: 4 Instalación y servicio, 5 Terminal y acciones rápidas, 6 Notificaciones, 7 Descubrimiento, emparejamiento y espacio compartido, 8 Procesos, 9 Explorador de archivos (provisional), 10 Pulido (la 7 y la 8 se intercambiaron el 30/12/2026; la 9 se añadió el 31/12/2026). Detalle y fechas: `04`.
 - **Terminal y acciones rápidas, en una sola fase.** Ejecutar una acción rápida es abrir una sesión de terminal con su comando, así que no hay un motor de ejecución aparte (ni `os.killpg` propio). Cómo ha quedado: §3.12.
 - **Historial de acciones (tabla `ejecucion`).** Sin tasa de éxito ni duración media. Qué guarda: §3.12.
 - **Notificar al terminar.** Es una opción global de Ajustes, no una casilla por acción. Se guarda desde la fase 5 y funciona desde la fase 6 (30/12/2026).
@@ -163,7 +163,7 @@ Con su fecha límite para resolverlas. Cuando una se cierre, se pasa a la secci�
 - notificaciones del móvil al escritorio;
 - ricing de KDE y personalización en general;
 - portapapeles compartido. Se reconvirtió en **espacio compartido** de notas de texto y enlaces, que el 12/10/2026 pasó a formar parte del TFG (ver 3.5).
-- explorador y transferencia de archivos (12/10/2026): sustituido por el espacio compartido; queda como idea de futuro.
+- explorador y transferencia de archivos (12/10/2026): sustituido por el espacio compartido. Desde el 31/12/2026 es la fase 9, provisional: falta decidir si entra (`04`).
 - **Campo de texto único compartido para Notas (12/10/2026):** era la pantalla del prototipo v1. Se descartó porque no cubría notas de texto y enlaces con CRUD y búsqueda. Lo sustituye la lista de notas de `../ui/historico/ui-v2/`.
 
 **Descartado por complejidad o por chocar con otros requisitos:**

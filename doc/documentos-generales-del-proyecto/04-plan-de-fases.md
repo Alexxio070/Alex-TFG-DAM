@@ -32,7 +32,9 @@ Las fases van numeradas en el orden en que se hacen.
 | 6 | Notificaciones, reglas de alerta y servicio en primer plano | 🟡🔴 | Dic (cerrada el 30/12/2026) |
 | 7 | mDNS, escáner de QR en la app y espacio compartido | 🟡 | Dic (cerrada el 30/12/2026, con pruebas pendientes) |
 | 8 | Procesos | 🟢 | Mediados – finales de abr |
-| 9 | Pulido | 🟢 | May (cierre funcional el 14/05) |
+| 9 (provisional) | Explorador de archivos, por decidir si entra | 🟡 | Entre la 8 y la ronda 2 |
+| **Ronda 2** | Auditoría completa | | Al acabar las funciones, antes del pulido |
+| 10 | Pulido | 🟢 | May (cierre funcional el 14/05) |
 | Memoria | Redacción final | | May – jun |
 | **Defensa** | | | **Primera o segunda semana de junio** |
 | Extra | Temas de terminal (`06-ideas-de-futuro.md`) | 🟢 | Si da tiempo |
@@ -283,7 +285,16 @@ Detalle técnico: `01` §3 (Módulo D). El control de energía (apagar, reinicia
 
 ---
 
-### Fase 9 — Pulido 🟢
+### Fase 9 (provisional) — Explorador de archivos 🟡
+**Duración:** sin estimar. **Todavía no está decidido que entre en el proyecto.** Si no entra, se pasa de la fase 8 a la ronda 2; la numeración no cambia.
+
+**Condición para entrar:** una prueba de velocidad con un archivo de 50 MB, por red local y por el relé de iroh, y que el autor lo confirme.
+
+**Objetivos, si entra:** navegar por los archivos del PC desde el móvil, descargarlos y subirlos. Detalle: `06` §2.
+
+---
+
+### Fase 10 — Pulido 🟢
 **Duración:** ~2 semanas (mayo, hasta el cierre funcional del 14/05)
 
 **Objetivos:**
@@ -301,7 +312,7 @@ Detalle técnico: `01` §3 (Módulo D). El control de energía (apagar, reinicia
 
 ## Si vas con retraso después de la beta
 
-Recortar en este orden (lo primero es lo que menos se pierde):
+La fase 9 es provisional: es lo primero que se quita. Después, recortar en este orden (lo primero es lo que menos se pierde):
 
 1. **Reglas de alerta con CRUD** (fase 6): mantener solo `sysmote notify`.
 2. **Resumen de la salida en el historial** (fase 5): dejar solo el comando y la fecha.
@@ -329,7 +340,7 @@ Lo que no entra estrictamente en ninguna fase (pulidos, auditorías, pruebas pen
 | Ronda | Cuándo | Qué se revisa |
 |---|---|---|
 | 1 | Hito de febrero (al cerrar la fase 5) | Seguridad y código de lo hecho; coherencia de la documentación; prueba completa por iroh fuera de casa; versión 0.2 del agente en PyPI y release del APK |
-| 2 | Antes del cierre funcional (14/05) | Auditoría completa (seguridad, código, interfaz); instalación desde cero; documentación entera |
+| 2 | Al acabar las funciones (fase 8, o la 9 si entra) y antes del pulido (fase 10) | Auditoría completa: seguridad, complejidad innecesaria, módulos, código muerto, arquitectura, funciones que no hacen lo esperado y errores visuales; documentación entera. Primero un informe, sin tocar nada; después, los arreglos que elija el autor. La instalación desde cero se prueba en la fase 10 |
 | 3 | Final, antes de entregar la memoria | README, licencias e historial de git; APK firmado y versión final del agente; copia de seguridad de los informes de auditoría |
 
 ### Cajón de sueltas
@@ -390,7 +401,7 @@ Si la red lo permite, hacerlo todo desde datos móviles contra el PC de casa a t
 | Registro / login | Registro con código y login: fase 3 (el QR lo muestra la TUI) · Escáner de QR en la app: fase 7 |
 | CRUD de 2 entidades relacionadas | **Fase 5** (grupo y acción rápida) · refuerzo en la fase 6 (regla de alerta) y la fase 7 (nota) |
 | Lógica de negocio | Búsqueda de procesos (fase 8), historial de acciones (fase 5), umbrales (fase 6) |
-| Gestión de errores | Todas las fases · revisión en la fase 9 |
+| Gestión de errores | Todas las fases · revisión en la fase 10 |
 | BD de 3–4 tablas con relaciones, `schema.sql`, repositorios | Fase 3 (5 tablas) · fase 5 (8 tablas) · fase 6 (10 tablas) · fase 7 (11 tablas) |
 | Documentación completa | Material por fase · redacción final |
 | Elemento diferenciador | P2P con iroh (fase 2), terminal remota (fase 5), servicios en segundo plano y notificaciones (fase 6), cámara/QR (fase 7) |

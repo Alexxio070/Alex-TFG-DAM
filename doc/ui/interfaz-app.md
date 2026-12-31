@@ -242,7 +242,7 @@ En modo local y con un PC emparejado, si la conexión falla (sin respuesta, sin 
   - **Mismo PC** (coinciden la huella y el identificador iroh): «¿Actualizar la conexión?». Conserva la sesión.
   - **Otro PC:** «¿Cambiar de PC?». Cierra la sesión en el anterior y borra el token y el último aviso recibido antes de guardar la conexión nueva, para no mandar el token a otro equipo.
 - **Código de registro:** solo está en memoria; no se guarda en el móvil.
-- **Límite:** el modo solo se elige al escanear. Si se emparejó por red local, fuera de casa hay que cambiar a iroh en Ajustes (automático en la fase 9).
+- **Límite:** el modo solo se elige al escanear. Si se emparejó por red local, fuera de casa hay que cambiar a iroh en Ajustes (automático en la fase 10).
 
 Construida con el mismo sistema visual que el resto de la app (`AppTextField`, con un `obscureText` nuevo para la contraseña; `AppButton`; tokens). El token se guarda con `TokenStorage` (Android Keystore vía `flutter_secure_storage`), se mantiene en memoria para las peticiones y se borra al cerrar sesión, desemparejar o si el agente devuelve `401`, y nunca por un fallo de red. Cerrar sesión y desemparejar también olvidan lo local aunque el PC esté apagado o ya no reconozca el token.
 

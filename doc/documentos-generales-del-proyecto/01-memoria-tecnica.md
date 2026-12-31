@@ -105,7 +105,7 @@ En la app se llaman **macros** y aparecen como una **cuadrícula de botones** en
 - La app pide las notas al agente al abrir la pantalla del espacio compartido y al deslizar hacia abajo para recargar; no hace falta actualización al momento, porque es una app pensada para usarla lejos del PC.
 - **Longitud máxima:** 10 000 caracteres por nota.
 - Las imágenes quedan fuera del alcance (ver `06`).
-- El explorador y la transferencia de archivos quedan fuera del alcance (ver `06`).
+- El explorador y la transferencia de archivos no forman parte del alcance por ahora: son una fase provisional (`04`, fase 9; detalle en `06` §2).
 
 Rutas de la API: ver «API REST (resumen)» al final de esta sección.
 

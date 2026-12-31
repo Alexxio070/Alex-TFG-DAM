@@ -40,6 +40,7 @@ Un modo adicional de la app, pensado para cuando estás en la misma habitación 
 *(El espacio compartido de notas de texto y enlaces entre el móvil y el PC sí forma parte del TFG, fase 7, desde el 12/10/2026. Aquí queda lo que se dejó fuera.)*
 
 ### Explorador y transferencia de archivos 🟡
+- **Fase 9, provisional, desde el 31/12/2026:** falta decidir si entra en el TFG (`04`).
 - Navegar por el sistema de archivos del PC desde el móvil, descargar archivos al móvil y subirlos al PC (por ejemplo, a la carpeta de descargas del usuario).
 - Los permisos los aplica el sistema operativo; si algo requiere root, la app avisa de que hay que usar la terminal (el agente nunca usa `sudo`).
 - Hay que normalizar y validar cada ruta para evitar accesos fuera de lo permitido.

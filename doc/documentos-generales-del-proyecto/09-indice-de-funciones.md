@@ -52,7 +52,7 @@ Abreviaturas: `01` [memoria técnica](01-memoria-tecnica.md), `02` [necesidades 
 | Multi-dispositivo | Idea futura (pendiente de investigar) | `06` §4 |
 | Wake-on-LAN | Descartada (queda como idea) | `07` §4 · `06` §6 |
 | «Modo cercanía» (multimedia, volumen, batería, enlaces al PC) | Descartada (queda como idea) | `07` §4 · `06` §1 |
-| Explorador y transferencia de archivos | Descartada (queda como idea) | `07` §4 · `06` §2 |
+| Explorador y transferencia de archivos | Pendiente de decidir (fase 9 provisional) | `04` fase 9 · `07` §4 · `06` §2 |
 | Alertas con Firebase | Descartada | `07` §4 · `01` §3 Módulo G |
 | Historial de los comandos de la terminal | Descartada (23/12/2026) | `07` §3.3, §4 |
 | Temas de terminal | Idea futura («si da tiempo») | `04` resumen · `06` §5 |

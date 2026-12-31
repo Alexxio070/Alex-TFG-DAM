@@ -164,7 +164,8 @@ Proyectos existentes que resuelven partes del problema. Para cada uno se indica 
 | 6 (Notificaciones, reglas de alerta y servicio en primer plano) | iroh-ssh-android (servicio en primer plano), KDE Connect |
 | 7 (mDNS, QR, registro y espacio compartido) | LocalSend (idea del descubrimiento en red local, aunque no usa mDNS), KDE Connect (emparejamiento) |
 | 8 (Procesos) | psutil, Cockpit |
-| 9 (Pulido) | LocalSend (organización de un proyecto Flutter grande) |
+| 9 (Explorador de archivos, provisional) | LocalSend (transferencia de archivos) |
+| 10 (Pulido) | LocalSend (organización de un proyecto Flutter grande) |
 | Memoria | KDE Connect, Cockpit, RustDesk, clientes SSH |
 
 ---

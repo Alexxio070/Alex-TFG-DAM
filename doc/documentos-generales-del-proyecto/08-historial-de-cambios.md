@@ -127,6 +127,7 @@ Este documento recoge, por orden cronológico, las cosas que **originalmente era
 | 30/12/2026 | App | Crear la cuenta e iniciar sesión, sin campos innecesarios | Aplicado |
 | 30/12/2026 | Plan / Documentación | La fase 7 se da por cerrada | Aplicado en la documentación |
 | 30/12/2026 | Documentación | Revisión completa de la documentación tras la fase 7 | Aplicado |
+| 31/12/2026 | Plan | Explorador de archivos como fase 9 provisional, auditoría completa antes del pulido y Pulido como fase 10 | Aplicado en la documentación; falta decidir si el explorador entra |
 
 ---
 
@@ -1177,3 +1178,11 @@ Correcciones aplicadas tras revisar todos los documentos frente al código:
 - **Referencias:** los documentos ya no remiten a `CLAUDE.md`, que no está en el repositorio.
 - **Pendiente:** las capturas de las pantallas nuevas, la tabla de casos de prueba para la memoria y, en el código, el aviso de versión y la lista de `/capacidades`.
 - **Afecta a:** `01`, `02`, `03`, `04`, `06`, `07`, `09`, `doc/agente/`, `doc/iroh/`, `doc/terminal/`, `doc/ui/`, los README y esta entrada. El código no cambia.
+
+### 31/12/2026 — Explorador de archivos provisional, auditoría antes del pulido y Pulido como fase 10
+
+- **Qué era:** el explorador de archivos estaba descartado, como idea de futuro; la fase 9 era Pulido, y la auditoría completa (ronda 2) solo tenía como fecha «antes del cierre funcional».
+- **Qué es ahora:** la fase 9 es el explorador de archivos, provisional, y Pulido pasa a ser la 10. La ronda 2 se hace al acabar las funciones y antes del pulido: primero un informe y después los arreglos que elija el autor.
+- **Por qué:** la auditoría se hace una sola vez, con todas las funciones acabadas, y el pulido, las capturas y el manual parten de un código ya ordenado.
+- **Falta decidir:** si el explorador entra. Depende de una prueba de velocidad (50 MB, por red local y por el relé de iroh). Si no entra, la numeración no cambia.
+- **Afecta a:** `01`, `04`, `05`, `06`, `07`, `09`, `doc/ui/interfaz-app.md` y esta entrada. Las entradas anteriores conservan sus números de fase.
